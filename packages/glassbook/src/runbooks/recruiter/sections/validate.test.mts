@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import type { CandidateItem, ClaimVerdict, JobSpec } from '@srcbook/shared';
 import { createLogger } from '../../../logger.mjs';
 import { UsageMeter } from '../../../cost.mjs';
+import { SONAR_MODEL } from '../perplexity.mjs';
 import { enrichmentDescriptionsOf, parseCandidateItem } from '../websets-client.mjs';
 import {
   deriveClaims,
@@ -176,6 +177,7 @@ describe('runValidate', () => {
       summary: 'from a prior run',
       evidence: [],
       independentEvidence: true,
+      sonar: { model: SONAR_MODEL },
     }));
     let calls = 0;
     const counting: ClaimValidator = async (claim, person) => {
@@ -185,6 +187,34 @@ describe('runValidate', () => {
     const result = await runValidate(ctx, counting);
     expect(result.ok).toBe(true);
     expect(calls).toBe(allClaims.length - 2);
+  });
+
+  it('re-validates verdicts produced by an older validator model on resume', async () => {
+    // Codex P2 on PR #11: settling on claimId alone let pre-calibration
+    // (sonar-pro, no date anchor) verdicts survive --resume-from untouched.
+    const ctx = makeCtx([fixtureCandidate]);
+    const allClaims = deriveClaims(fixtureCandidate);
+    ctx.state.verdicts = allClaims.map((c, i) => ({
+      claimId: c.claimId,
+      verdict: 'confirmed' as const,
+      summary: 'from a pre-calibration run',
+      evidence: [],
+      independentEvidence: true,
+      // First claim: older model. Second claim: failed call (no stamp). Rest: current.
+      ...(i === 0
+        ? { sonar: { model: 'sonar-pro' } }
+        : i === 1
+          ? {}
+          : { sonar: { model: SONAR_MODEL } }),
+    }));
+    let calls = 0;
+    const counting: ClaimValidator = async (claim, person) => {
+      calls += 1;
+      return confirming(claim, person);
+    };
+    const result = await runValidate(ctx, counting);
+    expect(result.ok).toBe(true);
+    expect(calls).toBe(2); // the stale-model verdict and the unstamped one re-enter the queue
   });
 
   it('re-validates previously-skipped claims when fresh budget is available', async () => {

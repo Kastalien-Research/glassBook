@@ -302,4 +302,47 @@ describe('runRecruiterRunbook', () => {
       'wenrich_new',
     ]);
   });
+
+  it('plan-only: writes plan.json after intake and stops before any webset exists', async () => {
+    const emitter = fakeEmitter();
+    const runDir = await fs.mkdtemp(Path.join(os.tmpdir(), 'recruiter-plan-'));
+    let createCalled = false;
+    const deps = happyDeps(emitter, {
+      websetCreate: (async () => {
+        createCalled = true;
+        return err(makeError('WebsetError', 'should not run'));
+      }) as RecruiterDeps['websetCreate'],
+    });
+    const result = await runRecruiterRunbook(config({ planOnly: true, runDir }), quiet, deps);
+
+    expect(result.ok).toBe(true);
+    expect(createCalled).toBe(false);
+    expect(result.state.websetId).toBeUndefined();
+    expect(result.state.report).toBeUndefined();
+    const plan = JSON.parse(await fs.readFile(Path.join(runDir, 'plan.json'), 'utf8'));
+    expect(plan).toEqual(websetSpec);
+    expect(emitter.sections.map((s) => s.title)).toContain('Plan — Awaiting approval');
+    await fs.rm(runDir, { recursive: true, force: true });
+  });
+
+  it('an approved plan skips intake planning and drives the webset from it', async () => {
+    const emitter = fakeEmitter();
+    let intakeCalled = false;
+    const deps = happyDeps(emitter, {
+      intake: (async () => {
+        intakeCalled = true;
+        return err(makeError('PlanningError', 'should not run'));
+      }) as RecruiterDeps['intake'],
+    });
+    const edited: WebsetSpec = {
+      ...websetSpec,
+      criteria: [{ description: 'Is based in Texas or a bordering state' }],
+    };
+    const result = await runRecruiterRunbook(config({ plan: edited }), quiet, deps);
+
+    expect(result.ok).toBe(true);
+    expect(intakeCalled).toBe(false);
+    expect(result.state.websetSpec).toEqual(edited);
+    expect(result.state.websetId).toBe('webset_1');
+  });
 });

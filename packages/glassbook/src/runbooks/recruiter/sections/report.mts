@@ -31,6 +31,9 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
     jobSpec: ctx.state.jobSpec,
     websetId: ctx.state.websetId ?? '',
     ...(ctx.state.notebookDir !== undefined ? { notebookDir: ctx.state.notebookDir } : {}),
+    // The webset definition's count is what discovery actually asked for — an
+    // approved/edited plan (--plan) may differ from config.count's CLI default.
+    requestedCount: ctx.state.websetSpec?.count ?? ctx.config.count,
     discovered: ctx.state.candidates.length + ctx.state.websetsRejected.length,
     candidates: surviving,
     dropped,

@@ -95,6 +95,23 @@ describe('buildRunReport', () => {
     expect(buildRunReport(ctx).notebookDir).toBe('/tmp/audit-notebook');
   });
 
+  it('requestedCount tracks the webset definition, not the CLI count default', () => {
+    // A direct `--plan` run creates the webset from plan.count while config.count
+    // stays at Commander's default; the report must follow what discovery
+    // actually asked for (Codex P2 on PR #12).
+    const { ctx } = makeCtx(verdictsFor());
+    ctx.state.websetSpec = {
+      query: 'q',
+      criteria: [{ description: 'c' }],
+      enrichments: [],
+      count: 40,
+      entityType: 'person',
+    };
+    expect(buildRunReport(ctx).requestedCount).toBe(40); // config.count is 10
+    ctx.state.websetSpec = undefined;
+    expect(buildRunReport(ctx).requestedCount).toBe(10); // adoption path falls back
+  });
+
   it('handles null enrichment values end-to-end (report + CSV, no throw)', () => {
     const { ctx } = makeCtx(verdictsFor());
     ctx.state.candidates = ctx.state.candidates.map((c, i) =>

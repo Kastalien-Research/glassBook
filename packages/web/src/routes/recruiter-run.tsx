@@ -3,13 +3,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type {
   CandidateReport,
   ClaimVerdict,
+  RecruiterPlan,
   RunReport,
   WebsetsRejectedItem,
 } from '@srcbook/shared';
 import { cn } from '@/lib/utils';
 import { Button } from '@srcbook/components/src/components/ui/button';
-import { ChevronDown, ChevronRight, Download, Loader2 } from 'lucide-react';
+import { Input } from '@srcbook/components/src/components/ui/input';
+import { Textarea } from '@srcbook/components/src/components/ui/textarea';
+import { ChevronDown, ChevronRight, Download, Loader2, Plus, X } from 'lucide-react';
 import {
+  approveRecruiterRun,
   createSession,
   getRecruiterRunStatus,
   recruiterRunCsvUrl,
@@ -100,6 +104,13 @@ export default function RecruiterRun() {
         <p className="text-sm text-tertiary-foreground font-mono">{status.runId}</p>
       </div>
       {status.state === 'running' && <RunningView status={status} />}
+      {status.state === 'awaiting-approval' && (
+        <PlanApprovalView
+          status={status}
+          runId={runId}
+          onApproved={() => setRetryKey((key) => key + 1)}
+        />
+      )}
       {status.state === 'failed' && <FailedView status={status} />}
       {status.state === 'succeeded' && <SucceededView status={status} runId={runId} />}
     </div>
@@ -150,6 +161,193 @@ function RunningView({ status }: { status: RecruiterRunStatusResponseType }) {
       ) : (
         <p className="text-sm text-tertiary-foreground">Waiting for the first progress event…</p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The criteria-review checkpoint: the planned Webset definition, editable, with
+ * nothing purchased yet. Approving spawns the execution phase (addendum D1).
+ */
+function PlanApprovalView({
+  status,
+  runId,
+  onApproved,
+}: {
+  status: RecruiterRunStatusResponseType;
+  runId: string;
+  onApproved: () => void;
+}) {
+  const initial = status.plan;
+  const [query, setQuery] = useState(initial?.query ?? '');
+  const [criteria, setCriteria] = useState<string[]>(
+    initial?.criteria.map((criterion) => criterion.description) ?? [],
+  );
+  const [enrichments, setEnrichments] = useState(initial?.enrichments ?? []);
+  const [count, setCount] = useState(String(initial?.count ?? 25));
+  const [approving, setApproving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!initial) {
+    return (
+      <ErrorBanner message="The run is awaiting approval but no plan was returned. Re-submit the form." />
+    );
+  }
+
+  const trimmedCriteria = criteria.map((criterion) => criterion.trim()).filter(Boolean);
+  const parsedCount = Number.parseInt(count, 10);
+  const valid =
+    query.trim().length > 0 &&
+    trimmedCriteria.length >= 1 &&
+    trimmedCriteria.length <= 5 &&
+    Number.isFinite(parsedCount) &&
+    parsedCount > 0;
+
+  async function approve() {
+    if (!valid || approving) return;
+    const plan: RecruiterPlan = {
+      query: query.trim(),
+      criteria: trimmedCriteria.map((description) => ({ description })),
+      enrichments: enrichments
+        .map((enrichment) => ({ ...enrichment, description: enrichment.description.trim() }))
+        .filter((enrichment) => enrichment.description.length > 0),
+      count: parsedCount,
+      entityType: 'person',
+    };
+    setApproving(true);
+    setError(null);
+    try {
+      await approveRecruiterRun(runId, plan);
+      onApproved();
+    } catch (e) {
+      console.error(e);
+      setError(e instanceof Error ? e.message : 'Approval failed');
+      setApproving(false);
+    }
+  }
+
+  return (
+    <div className="border rounded-md p-6 space-y-5">
+      <div className="space-y-1">
+        <h5 className="font-medium">Review the search plan</h5>
+        <p className="text-sm text-tertiary-foreground">
+          Nothing has been purchased yet. Criteria are hard requirements — a candidate refuted on
+          any of them is dropped, so make each one say exactly what you mean (equivalences
+          included). Edit freely, then approve to start discovery.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">Search query</span>
+        <Textarea
+          rows={2}
+          value={query}
+          disabled={approving}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">
+          Criteria <span className="text-tertiary-foreground font-normal">(1–5, drop-gating)</span>
+        </span>
+        {criteria.map((criterion, index) => (
+          <div key={index} className="flex items-start gap-2">
+            <Textarea
+              rows={2}
+              value={criterion}
+              disabled={approving}
+              onChange={(e) =>
+                setCriteria(criteria.map((value, i) => (i === index ? e.target.value : value)))
+              }
+            />
+            <Button
+              variant="icon"
+              size="icon"
+              disabled={approving || criteria.length <= 1}
+              onClick={() => setCriteria(criteria.filter((_, i) => i !== index))}
+              title="Remove criterion"
+            >
+              <X size={16} />
+            </Button>
+          </div>
+        ))}
+        <Button
+          variant="secondary"
+          className="self-start flex items-center gap-1.5"
+          disabled={approving || criteria.length >= 5}
+          onClick={() => setCriteria([...criteria, ''])}
+        >
+          <Plus size={16} />
+          Add criterion
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">
+          Enrichments{' '}
+          <span className="text-tertiary-foreground font-normal">
+            (data columns; a refuted value corrects the cell, never drops)
+          </span>
+        </span>
+        {enrichments.length === 0 && (
+          <p className="text-sm text-tertiary-foreground">No enrichments planned.</p>
+        )}
+        {enrichments.map((enrichment, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <Input
+              value={enrichment.description}
+              disabled={approving}
+              onChange={(e) =>
+                setEnrichments(
+                  enrichments.map((value, i) =>
+                    i === index ? { ...value, description: e.target.value } : value,
+                  ),
+                )
+              }
+            />
+            <span className="text-[13px] text-tertiary-foreground font-mono">
+              {enrichment.format}
+            </span>
+            <Button
+              variant="icon"
+              size="icon"
+              disabled={approving}
+              onClick={() => setEnrichments(enrichments.filter((_, i) => i !== index))}
+              title="Remove enrichment"
+            >
+              <X size={16} />
+            </Button>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-1.5 max-w-48">
+        <span className="text-sm font-medium">Target candidate count</span>
+        <Input
+          type="number"
+          min={1}
+          value={count}
+          disabled={approving}
+          onChange={(e) => setCount(e.target.value)}
+        />
+      </div>
+
+      {error !== null && (
+        <div className="bg-error text-error-foreground rounded-sm text-sm font-medium px-3 py-2">
+          {error}
+        </div>
+      )}
+
+      <Button className="flex items-center gap-2" disabled={!valid || approving} onClick={approve}>
+        {approving ? (
+          <>
+            <Loader2 size={16} className="animate-spin" /> Starting discovery
+          </>
+        ) : (
+          'Approve & run'
+        )}
+      </Button>
     </div>
   );
 }
@@ -207,8 +405,17 @@ function SucceededView({
     );
   }
 
+  const shortfall =
+    report.requestedCount !== undefined && report.discovered < report.requestedCount;
+
   return (
     <div className="space-y-6">
+      {shortfall && (
+        <div className="bg-sb-yellow-20 text-sb-yellow-80 rounded-sm text-sm font-medium px-3 py-2">
+          Discovery shortfall: found {report.discovered} of {report.requestedCount} requested
+          candidates. Consider loosening the criteria and re-running.
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <TotalsLine report={report} />
         <div className="flex items-center gap-2">

@@ -119,6 +119,8 @@ export const RunReportSchema = z.object({
   websetId: z.string(),
   /** Local path of the audit notebook, so the results page can open it. */
   notebookDir: z.string().optional(),
+  /** Target candidate count the run was asked for; surfaces discovery shortfall. */
+  requestedCount: z.number().int().positive().optional(),
   discovered: z.number().int().nonnegative(),
   candidates: z.array(CandidateReportSchema),
   dropped: z.array(CandidateReportSchema),
@@ -157,13 +159,42 @@ export const RecruiterProgressEventSchema = z.object({
 
 export type RecruiterProgressEvent = z.infer<typeof RecruiterProgressEventSchema>;
 
+/**
+ * The planned Webset definition crossing the web ↔ api ↔ CLI boundary at the
+ * criteria-review checkpoint (addendum D1): `--plan-only` writes it, a human
+ * approves/edits it, `--plan` executes it. Bounds are Websets API limits.
+ * @kastalien-research/glassbook's WebsetSpecSchema is this schema — keep in sync.
+ */
+export const RecruiterPlanSchema = z.object({
+  query: z.string().min(1),
+  criteria: z
+    .array(z.object({ description: z.string().min(1) }))
+    .min(1)
+    .max(5),
+  enrichments: z
+    .array(
+      z.object({
+        description: z.string().min(1),
+        format: z.enum(['text', 'number', 'date', 'url', 'email', 'phone', 'options']),
+        options: z.array(z.string()).optional(),
+      }),
+    )
+    .max(10),
+  count: z.number().int().positive(),
+  entityType: z.literal('person'),
+});
+
+export type RecruiterPlan = z.infer<typeof RecruiterPlanSchema>;
+
 /** What GET /api/recruiter/runs/:runId returns while the web app polls. */
 export const RecruiterRunStatusSchema = z.object({
   runId: z.string(),
-  state: z.enum(['running', 'succeeded', 'failed']),
+  state: z.enum(['running', 'awaiting-approval', 'succeeded', 'failed']),
   websetId: z.string().optional(),
   latest: RecruiterProgressEventSchema.optional(),
   notebookDir: z.string().optional(),
+  /** Present in 'awaiting-approval': the plan awaiting human review. */
+  plan: RecruiterPlanSchema.optional(),
   error: z.object({ tag: z.string(), message: z.string() }).optional(),
 });
 

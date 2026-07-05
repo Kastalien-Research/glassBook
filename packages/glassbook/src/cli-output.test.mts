@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, makeError } from './types.mjs';
-import { formatRunSummary, parsePositiveInt } from './cli-output.mjs';
+import { formatRunSummary, parsePositiveInt, recruitFlagConflict } from './cli-output.mjs';
 import type { RunResult } from './orchestrator.mjs';
 
 describe('parsePositiveInt', () => {
@@ -70,6 +70,30 @@ describe('formatRunSummary', () => {
 
     expect(formatRunSummary(result({ ok: false, state }))).toContain(
       'Failure: EvaluationRejected: review did not approve',
+    );
+  });
+});
+
+describe('recruitFlagConflict', () => {
+  it('allows the coherent combinations', () => {
+    expect(recruitFlagConflict({})).toBeUndefined();
+    expect(recruitFlagConflict({ planOnly: true })).toBeUndefined();
+    expect(recruitFlagConflict({ plan: 'plan.json' })).toBeUndefined();
+    expect(recruitFlagConflict({ webset: 'ws_1', resumeFrom: 'x.json' })).toBeUndefined();
+  });
+
+  it('rejects plan-only combined with any webset source', () => {
+    expect(recruitFlagConflict({ planOnly: true, webset: 'ws_1' })).toContain('--plan-only');
+    expect(recruitFlagConflict({ planOnly: true, plan: 'p.json' })).toContain('--plan-only');
+    expect(recruitFlagConflict({ planOnly: true, resumeFrom: 'x.json' })).toContain('--plan-only');
+  });
+
+  it('rejects plan combined with webset or resume (silent override hazards)', () => {
+    expect(recruitFlagConflict({ plan: 'p.json', webset: 'ws_1' })).toContain('--webset');
+    // Greptile P1 on PR #12: resumed state adopts its websetId before the plan
+    // branch, so --plan would be silently ignored.
+    expect(recruitFlagConflict({ plan: 'p.json', resumeFrom: 'x.json' })).toContain(
+      '--resume-from',
     );
   });
 });
