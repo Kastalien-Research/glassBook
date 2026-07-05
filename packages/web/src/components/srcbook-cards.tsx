@@ -1,4 +1,4 @@
-import { Sparkles, Circle, PlusIcon, Trash2, Import } from 'lucide-react';
+import { Sparkles, Circle, PlusIcon, Trash2, Import, UserSearch } from 'lucide-react';
 import { Button } from '@srcbook/components/src/components/ui/button';
 import { CodeLanguageType } from '@srcbook/shared';
 import { SrcbookLogo } from './logos';
@@ -232,6 +232,20 @@ export function CreateSrcbookButton(props: {
         </Button>
       </div>
     </div>
+  );
+}
+
+export function RecruiterUtilityButton(props: { onClick: () => void }) {
+  return (
+    <CardContainer
+      onClick={() => props.onClick()}
+      className="active:translate-y-0.5 hover:border-foreground"
+    >
+      <div className="flex flex-col h-full items-start justify-between">
+        <UserSearch size={20} />
+        <h5 className="font-medium leading-[18px]">Recruiter Utility</h5>
+      </div>
+    </CardContainer>
   );
 }
 
