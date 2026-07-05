@@ -148,8 +148,14 @@ export async function runValidate(
 ): Promise<Result<ValidateOutput>> {
   // 'skipped' means no validation was purchased — such claims must re-enter the
   // queue on a resumed run with fresh budget, so only settled verdicts count.
+  // A verdict is settled only if the validator that produced it is the current
+  // one: resuming from a sidecar written under an older model (or a failed call,
+  // which carries no stamp) re-purchases the claim rather than trusting a
+  // verdict this pipeline no longer stands behind.
   const existing = new Set(
-    ctx.state.verdicts.filter((v) => v.verdict !== 'skipped').map((v) => v.claimId),
+    ctx.state.verdicts
+      .filter((v) => v.verdict !== 'skipped' && v.sonar?.model === SONAR_MODEL)
+      .map((v) => v.claimId),
   );
   const persons = new Map(ctx.state.candidates.map((c) => [c.itemId, personContextOf(c)]));
 
