@@ -40,6 +40,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { randomUUID } from 'node:crypto';
 import { requireMcpBearerToken } from './mcp-auth.mjs';
 import { requireLocalMcpRequest } from './mcp-local-only.mjs';
+import { createRecruiterRouter } from './recruiter.mjs';
 
 const app: Application = express();
 
@@ -426,6 +427,8 @@ router.all('/mcp', requireLocalMcpRequest, requireMcpBearerToken, cors(), async 
 
   await transport.handleRequest(req, res, req.body);
 });
+
+router.use('/recruiter', createRecruiterRouter());
 
 app.use('/api', router);
 
