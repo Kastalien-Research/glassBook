@@ -98,7 +98,12 @@ export async function runRecruiterRunbook(
 
   const progress = (phase: RecruiterPhase, message: string): void => {
     logger.info(`[${phase}] ${message}`);
-    config.onProgress?.({ phase, message });
+    config.onProgress?.({
+      phase,
+      message,
+      // Stamped once known so machine consumers can resume a failed run.
+      ...(state.websetId ? { websetId: state.websetId } : {}),
+    });
   };
 
   const finalize = async (): Promise<void> => {

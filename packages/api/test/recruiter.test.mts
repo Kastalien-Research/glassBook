@@ -144,6 +144,8 @@ describe('recruiter routes', () => {
         phase: 'websetCollect',
         message: 'collected 5',
         itemsDiscovered: 5,
+        // websetId is a schema field since the CLI stamps it for resumability.
+        websetId: 'ws_live',
       });
       expect(body.websetId).toBe('ws_live');
     });

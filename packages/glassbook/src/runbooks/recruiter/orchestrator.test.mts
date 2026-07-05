@@ -156,6 +156,20 @@ describe('runRecruiterRunbook', () => {
     expect((sidecar.verdicts as unknown[]).length).toBe(1);
   });
 
+  it('progress events carry the websetId once known (resume signal for machine consumers)', async () => {
+    const emitter = fakeEmitter();
+    const events: { phase: string; websetId?: string }[] = [];
+    const result = await runRecruiterRunbook(
+      config({ onProgress: (e) => events.push(e) }),
+      quiet,
+      happyDeps(emitter),
+    );
+    expect(result.ok).toBe(true);
+    const afterCreate = events.filter((e) => e.phase === 'validate' || e.phase === 'report');
+    expect(afterCreate.length).toBeGreaterThan(0);
+    expect(afterCreate.every((e) => e.websetId === 'webset_1')).toBe(true);
+  });
+
   it('adopting an existing webset skips intake and websetCreate', async () => {
     const emitter = fakeEmitter();
     let intakeCalled = false;
