@@ -55,6 +55,20 @@ describe('parseCandidateItem (S1 fixture)', () => {
   it('fails loudly when an enrichmentId is missing from the webset list', () => {
     expect(() => parseCandidateItem(rawItems[0], new Map())).toThrow(/missing from the webset/);
   });
+
+  it('fails loudly when an item has no source URL (never emits url: "")', () => {
+    const item = structuredClone(rawItems[0]) as { properties: Record<string, unknown> };
+    delete item.properties.url;
+    expect(() => parseCandidateItem(item, descriptions)).toThrow(/no URL/);
+  });
+
+  it('preserves nested person fields beyond name (workHistory, position, …)', () => {
+    const parsed = parseCandidateItem(rawItems[0], descriptions);
+    const person = parsed.properties.person as Record<string, unknown>;
+    const rawPerson = (rawItems[0] as { properties: { person: Record<string, unknown> } })
+      .properties.person;
+    expect(Object.keys(person).sort()).toEqual(Object.keys(rawPerson).sort());
+  });
 });
 
 describe('createWebset', () => {

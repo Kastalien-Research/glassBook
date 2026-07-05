@@ -202,7 +202,9 @@ const RawItemSchema = z.object({
     .object({
       url: z.string().optional(),
       description: z.string().optional(),
-      person: z.object({ name: z.string() }).partial().optional(),
+      // Passthrough so location/position/company/workHistory/etc. survive the
+      // parse — validation prompts and row detail read them from properties.
+      person: z.object({ name: z.string() }).partial().passthrough().optional(),
     })
     .passthrough(),
   evaluations: z.array(
@@ -244,11 +246,14 @@ export function parseCandidateItem(
   if (!name) {
     throw new Error(`webset item ${item.id} has no person name or description to identify it by`);
   }
+  if (!item.properties.url) {
+    throw new Error(`webset item ${item.id} has no URL to identify its source`);
+  }
 
   return CandidateItemSchema.parse({
     itemId: item.id,
     name,
-    url: item.properties.url ?? '',
+    url: item.properties.url,
     properties: item.properties,
     criteria: item.evaluations,
     enrichments: item.enrichments.map((e) => {

@@ -63,7 +63,7 @@ export type CandidateEnrichment = z.infer<typeof CandidateEnrichmentSchema>;
 export const CandidateItemSchema = z.object({
   itemId: z.string(),
   name: z.string().min(1),
-  url: z.string(),
+  url: z.string().min(1),
   properties: z.record(z.unknown()),
   criteria: z.array(CriterionEvaluationSchema),
   enrichments: z.array(CandidateEnrichmentSchema),
