@@ -95,6 +95,24 @@ describe('validateClaim verdict mapping (fact-checker translation table)', () =>
     expect(independent.independentEvidence).toBe(true);
   });
 
+  it('independence is stance-aware: an outside supporting URL cannot legitimize a refutation', async () => {
+    const mixed = await validateClaim(claim, person, {
+      apiKey: 'k',
+      fetchFn: sonarReply({
+        supported: false,
+        confidence: 'high',
+        evidence: [
+          // The only refuting source is Websets' own citation…
+          { url: 'https://www.linkedin.com/in/jane-doe', stance: 'refutes', excerpt: 'x' },
+          // …and the outside URL merely supports.
+          { url: 'https://conference-bio.example.com', stance: 'supports', excerpt: 'y' },
+        ],
+      }),
+    });
+    expect(mixed.verdict).toBe('refuted');
+    expect(mixed.independentEvidence).toBe(false); // reducer will downgrade this
+  });
+
   it('never throws: a garbage response becomes unverifiable with the error recorded', async () => {
     const garbage: typeof fetch = async () =>
       new Response('{"choices":[{"message":{"content":"not json at all"}}]}', { status: 200 });

@@ -81,6 +81,11 @@ export interface RecruiterRunConfig {
   readonly outFile?: string;
   /** Progress sink; the CLI turns these into NDJSON stdout lines. */
   readonly onProgress?: (event: RecruiterProgressEvent) => void;
+  /**
+   * Path to a prior run's recruiter-run.json. Hydrates the local store and the
+   * verdict overlay so already-settled claims are never re-purchased (§6 resume).
+   */
+  readonly resumeFrom?: string;
   /** Webset poll cadence override (default: client constant, probe-validated). */
   readonly pollIntervalMs?: number;
   /** Webset poll overall cap (default 45 min; runs can exceed 20 min). */

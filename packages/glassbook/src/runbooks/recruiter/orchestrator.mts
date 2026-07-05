@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import type { RecruiterPhase } from '@srcbook/shared';
 import { NotebookEmitter } from '../../emitter.mjs';
 import { createLogger, type Logger } from '../../logger.mjs';
@@ -9,7 +10,7 @@ import { runWebsetCreate, runWebsetCollect } from './sections/webset.mjs';
 import { runValidate, type ClaimValidator } from './sections/validate.mjs';
 import { validateClaim } from './perplexity.mjs';
 import { makeWebsetsApi, type WebsetsApi } from './websets-client.mjs';
-import { mergeCandidates, mergeRejected } from './store.mjs';
+import { mergeCollect, mergeVerdicts, parseResumeState } from './store.mjs';
 import {
   initialRecruiterState,
   serializeRecruiterState,
@@ -111,13 +112,37 @@ export async function runRecruiterRunbook(
     return { ok: false, notebookDir: emitter.dir, state };
   };
 
-  // 1. Intake — skipped entirely when adopting an existing Webset (--webset).
-  if (config.websetId) {
-    state.websetId = config.websetId;
-    progress('intake', `adopting existing webset ${config.websetId}; intake skipped`);
+  // 0. Resume — hydrate the local store + verdict overlay from a prior sidecar,
+  // so settled claims are never re-purchased (design.md §6).
+  if (config.resumeFrom) {
+    try {
+      const resumed = parseResumeState(JSON.parse(await fs.readFile(config.resumeFrom, 'utf8')));
+      state.candidates = resumed.candidates;
+      state.websetsRejected = resumed.websetsRejected;
+      state.verdicts = resumed.verdicts;
+      if (!config.websetId && resumed.websetId) state.websetId = resumed.websetId;
+      progress(
+        'intake',
+        `resumed prior state: ${resumed.candidates.length} candidates, ` +
+          `${resumed.verdicts.length} verdicts${resumed.websetId ? `, webset ${resumed.websetId}` : ''}`,
+      );
+    } catch (e) {
+      return fail(
+        makeError(
+          'ConfigError',
+          `could not load resume state from ${config.resumeFrom}: ${e instanceof Error ? e.message : String(e)}`,
+        ),
+      );
+    }
+  }
+
+  // 1. Intake — skipped entirely when adopting an existing Webset (--webset or resume).
+  if (config.websetId) state.websetId = config.websetId;
+  if (state.websetId) {
+    progress('intake', `adopting existing webset ${state.websetId}; intake skipped`);
     await emitter.section(
       'Intake — Skipped',
-      `Adopting existing Webset \`${config.websetId}\`; the definition is not re-planned.`,
+      `Adopting existing Webset \`${state.websetId}\`; the definition is not re-planned.`,
     );
   } else {
     progress('intake', 'translating job spec into a webset definition');
@@ -152,8 +177,12 @@ export async function runRecruiterRunbook(
     websetCollect(ctx, api, config.onProgress),
   );
   if (!collectR.ok) return fail(collectR.error);
-  state.candidates = mergeCandidates(state.candidates, collectR.value.candidates);
-  state.websetsRejected = mergeRejected(state.websetsRejected, collectR.value.websetsRejected);
+  const merged = mergeCollect(
+    { candidates: state.candidates, websetsRejected: state.websetsRejected },
+    { accepted: collectR.value.candidates, rejected: collectR.value.websetsRejected },
+  );
+  state.candidates = merged.candidates;
+  state.websetsRejected = merged.websetsRejected;
   state.collectTimedOut = collectR.value.timedOut;
   state.cells.push(collectR.value.cell);
   progress(
@@ -173,7 +202,7 @@ export async function runRecruiterRunbook(
     validate(ctx, validatorR.value, config.onProgress),
   );
   if (!validateR.ok) return fail(validateR.error);
-  state.verdicts.push(...validateR.value.verdicts);
+  state.verdicts = mergeVerdicts(state.verdicts, validateR.value.verdicts);
   state.sonarCostUsd += validateR.value.sonarCostUsd;
   state.cells.push(...validateR.value.cells);
   progress(

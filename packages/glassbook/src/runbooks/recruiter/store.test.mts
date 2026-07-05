@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { CandidateItem } from '@srcbook/shared';
-import { mergeCandidates, mergeRejected, splitByWebsetsVerdict } from './store.mjs';
+import {
+  mergeCandidates,
+  mergeCollect,
+  mergeRejected,
+  mergeVerdicts,
+  parseResumeState,
+  splitByWebsetsVerdict,
+} from './store.mjs';
 
 function candidate(overrides: Partial<CandidateItem> = {}): CandidateItem {
   return {
@@ -125,5 +132,88 @@ describe('mergeRejected', () => {
     );
     expect(merged).toHaveLength(2);
     expect(merged.find((r) => r.itemId === 'a')?.reasoning).toBe('new');
+  });
+});
+
+describe('mergeCollect — status transitions never leave stale rows', () => {
+  it('an item that moves accepted → rejected leaves the candidate store', () => {
+    const result = mergeCollect(
+      { candidates: [candidate()], websetsRejected: [] },
+      {
+        accepted: [],
+        rejected: [
+          { itemId: 'witem_1', name: 'Jane Doe', url: 'u', reasoning: 'moved out of Texas' },
+        ],
+      },
+    );
+    expect(result.candidates).toHaveLength(0);
+    expect(result.websetsRejected).toHaveLength(1);
+  });
+
+  it('an item that moves rejected → accepted leaves the rejected store', () => {
+    const result = mergeCollect(
+      {
+        candidates: [],
+        websetsRejected: [{ itemId: 'witem_1', name: 'Jane Doe', url: 'u', reasoning: 'old' }],
+      },
+      { accepted: [candidate()], rejected: [] },
+    );
+    expect(result.websetsRejected).toHaveLength(0);
+    expect(result.candidates).toHaveLength(1);
+  });
+});
+
+describe('mergeVerdicts', () => {
+  it('upserts by claimId so a re-validated claim replaces its skipped placeholder', () => {
+    const merged = mergeVerdicts(
+      [
+        {
+          claimId: 'c1',
+          verdict: 'skipped',
+          summary: 'budget exhausted',
+          evidence: [],
+          independentEvidence: false,
+        },
+      ],
+      [
+        {
+          claimId: 'c1',
+          verdict: 'confirmed',
+          summary: 'validated on resume',
+          evidence: [],
+          independentEvidence: true,
+        },
+      ],
+    );
+    expect(merged).toHaveLength(1);
+    expect(merged[0]?.verdict).toBe('confirmed');
+  });
+});
+
+describe('parseResumeState', () => {
+  it('round-trips the resumable slice of a sidecar and tolerates extra keys', () => {
+    const sidecar = {
+      jobSpec: { jobTitle: 'x' }, // extra keys from the full sidecar are fine
+      websetId: 'webset_1',
+      candidates: [candidate()],
+      websetsRejected: [],
+      verdicts: [
+        {
+          claimId: 'c1',
+          verdict: 'confirmed',
+          summary: 'ok',
+          evidence: [],
+          independentEvidence: true,
+        },
+      ],
+    };
+    const resumed = parseResumeState(sidecar);
+    expect(resumed.websetId).toBe('webset_1');
+    expect(resumed.candidates).toHaveLength(1);
+    expect(resumed.verdicts).toHaveLength(1);
+  });
+
+  it('fails loudly on a malformed sidecar', () => {
+    expect(() => parseResumeState({ candidates: [{ nonsense: true }] })).toThrow();
   });
 });

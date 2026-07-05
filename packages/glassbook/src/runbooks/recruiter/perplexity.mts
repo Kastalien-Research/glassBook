@@ -149,12 +149,19 @@ export async function validateClaim(
           ? 'confirmed'
           : 'refuted';
 
+    // Independence is stance-aware: the evidence backing THIS verdict must go
+    // beyond Websets' own citations. A supporting URL from elsewhere cannot
+    // legitimize a refutation whose only refuting source is Websets' citation
+    // (the drop-gating invariant, design.md §4).
+    const verdictStance = verdict === 'refuted' ? 'refutes' : 'supports';
     return {
       claimId: claim.claimId,
       verdict,
       summary: parsed.summary,
       evidence: parsed.evidence,
-      independentEvidence: parsed.evidence.some((e) => !claim.websetsReferences.includes(e.url)),
+      independentEvidence: parsed.evidence.some(
+        (e) => e.stance === verdictStance && !claim.websetsReferences.includes(e.url),
+      ),
       sonar: { model: SONAR_MODEL, usage: response.usage },
     };
   } catch (e) {

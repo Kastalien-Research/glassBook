@@ -146,7 +146,11 @@ export async function runValidate(
   validator: ClaimValidator,
   onProgress?: (event: RecruiterProgressEvent) => void,
 ): Promise<Result<ValidateOutput>> {
-  const existing = new Set(ctx.state.verdicts.map((v) => v.claimId));
+  // 'skipped' means no validation was purchased — such claims must re-enter the
+  // queue on a resumed run with fresh budget, so only settled verdicts count.
+  const existing = new Set(
+    ctx.state.verdicts.filter((v) => v.verdict !== 'skipped').map((v) => v.claimId),
+  );
   const persons = new Map(ctx.state.candidates.map((c) => [c.itemId, personContextOf(c)]));
 
   // Criteria first — they gate drops, so the budget is spent where it decides.

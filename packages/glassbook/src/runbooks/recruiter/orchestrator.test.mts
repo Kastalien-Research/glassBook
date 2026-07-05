@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import Path from 'node:path';
 import type { CandidateItem, JobSpec } from '@srcbook/shared';
 import { createLogger } from '../../logger.mjs';
 import { ok, err, makeError } from '../../types.mjs';
@@ -165,6 +168,61 @@ describe('runRecruiterRunbook', () => {
     const sidecar = emitter.persisted['recruiter-run.json'] as Record<string, unknown>;
     expect(sidecar.websetId).toBe('webset_1');
     expect(emitter.sections.some((s) => s.title === 'Outcome — Failed')).toBe(true);
+  });
+
+  it('hydrates candidates and the verdict overlay from a prior sidecar (--resume-from)', async () => {
+    const dir = await fs.mkdtemp(Path.join(os.tmpdir(), 'recruiter-resume-'));
+    const sidecarPath = Path.join(dir, 'recruiter-run.json');
+    const priorVerdict = {
+      claimId: 'crit-0-witem_1',
+      verdict: 'confirmed',
+      summary: 'settled in a prior run',
+      evidence: [],
+      independentEvidence: true,
+    };
+    await fs.writeFile(
+      sidecarPath,
+      JSON.stringify({
+        websetId: 'webset_prior',
+        candidates: [candidate],
+        websetsRejected: [],
+        verdicts: [priorVerdict],
+      }),
+    );
+
+    const emitter = fakeEmitter();
+    let intakeCalled = false;
+    let verdictsSeenByValidate = -1;
+    const deps = happyDeps(emitter, {
+      intake: (async () => {
+        intakeCalled = true;
+        return err(makeError('PlanningError', 'should not run'));
+      }) as RecruiterDeps['intake'],
+      websetCreate: async () => err(makeError('WebsetError', 'should not run')),
+      validate: async (ctx) => {
+        verdictsSeenByValidate = ctx.state.verdicts.length;
+        return ok({ verdicts: [], sonarCostUsd: 0, cells: [] });
+      },
+    });
+    const result = await runRecruiterRunbook(config({ resumeFrom: sidecarPath }), quiet, deps);
+
+    expect(result.ok).toBe(true);
+    expect(intakeCalled).toBe(false); // websetId adopted from the sidecar
+    expect(result.state.websetId).toBe('webset_prior');
+    expect(verdictsSeenByValidate).toBe(1); // overlay hydrated before validation ran
+    expect(result.state.verdicts).toContainEqual(priorVerdict);
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  it('fails loudly when --resume-from points at a missing or malformed sidecar', async () => {
+    const emitter = fakeEmitter();
+    const result = await runRecruiterRunbook(
+      config({ resumeFrom: '/nonexistent/recruiter-run.json' }),
+      quiet,
+      happyDeps(emitter),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.state.failures[0]?._tag).toBe('ConfigError');
   });
 
   it('re-collection merges into the local store without disturbing the verdict overlay', async () => {

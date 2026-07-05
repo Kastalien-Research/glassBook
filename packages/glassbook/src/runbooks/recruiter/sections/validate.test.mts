@@ -187,6 +187,27 @@ describe('runValidate', () => {
     expect(calls).toBe(allClaims.length - 2);
   });
 
+  it('re-validates previously-skipped claims when fresh budget is available', async () => {
+    const ctx = makeCtx([fixtureCandidate]);
+    const allClaims = deriveClaims(fixtureCandidate);
+    // Simulate a prior budget-exhausted run: every claim carries a skipped verdict.
+    ctx.state.verdicts = allClaims.map((c) => ({
+      claimId: c.claimId,
+      verdict: 'skipped' as const,
+      summary: 'validation budget exhausted (--max-validations)',
+      evidence: [],
+      independentEvidence: false,
+    }));
+    let calls = 0;
+    const counting: ClaimValidator = async (claim, person) => {
+      calls += 1;
+      return confirming(claim, person);
+    };
+    const result = await runValidate(ctx, counting);
+    expect(result.ok).toBe(true);
+    expect(calls).toBe(allClaims.length); // skipped ≠ settled — all re-enter the queue
+  });
+
   it('marks claims beyond the budget as skipped, never silently passed', async () => {
     const ctx = makeCtx([fixtureCandidate], 2);
     const result = await runValidate(ctx, confirming);

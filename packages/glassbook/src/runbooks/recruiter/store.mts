@@ -1,4 +1,12 @@
-import type { CandidateItem, WebsetsRejectedItem } from '@srcbook/shared';
+import z from 'zod';
+import {
+  CandidateItemSchema,
+  ClaimVerdictSchema,
+  WebsetsRejectedItemSchema,
+  type CandidateItem,
+  type ClaimVerdict,
+  type WebsetsRejectedItem,
+} from '@srcbook/shared';
 
 /**
  * Local-store semantics (design.md §3.3): the sidecar copy of Webset data is the
@@ -70,4 +78,63 @@ export function mergeRejected(
   const byId = new Map(existing.map((r) => [r.itemId, r]));
   for (const r of incoming) byId.set(r.itemId, r);
   return [...byId.values()];
+}
+
+/**
+ * Reconcile a fresh collection into both stores at once. The latest collect is
+ * authoritative for membership: an item Websets now rejects leaves the candidate
+ * store, and an item it now accepts leaves the rejected store — no stale rows
+ * survive a status transition across resumed runs.
+ */
+export function mergeCollect(
+  existing: {
+    candidates: readonly CandidateItem[];
+    websetsRejected: readonly WebsetsRejectedItem[];
+  },
+  latest: { accepted: readonly CandidateItem[]; rejected: readonly WebsetsRejectedItem[] },
+): { candidates: CandidateItem[]; websetsRejected: WebsetsRejectedItem[] } {
+  const rejectedNow = new Set(latest.rejected.map((r) => r.itemId));
+  const acceptedNow = new Set(latest.accepted.map((c) => c.itemId));
+  return {
+    candidates: mergeCandidates(existing.candidates, latest.accepted).filter(
+      (c) => !rejectedNow.has(c.itemId),
+    ),
+    websetsRejected: mergeRejected(existing.websetsRejected, latest.rejected).filter(
+      (r) => !acceptedNow.has(r.itemId),
+    ),
+  };
+}
+
+/**
+ * Upsert verdicts into the overlay by claimId; incoming wins. This is what lets
+ * a re-validated claim replace its prior 'skipped' placeholder instead of
+ * duplicating the claimId in the overlay.
+ */
+export function mergeVerdicts(
+  existing: readonly ClaimVerdict[],
+  incoming: readonly ClaimVerdict[],
+): ClaimVerdict[] {
+  const byId = new Map(existing.map((v) => [v.claimId, v]));
+  for (const v of incoming) byId.set(v.claimId, v);
+  return [...byId.values()];
+}
+
+const ResumeStateSchema = z
+  .object({
+    websetId: z.string().optional(),
+    candidates: z.array(CandidateItemSchema).default([]),
+    websetsRejected: z.array(WebsetsRejectedItemSchema).default([]),
+    verdicts: z.array(ClaimVerdictSchema).default([]),
+  })
+  .passthrough();
+
+export type ResumeState = z.infer<typeof ResumeStateSchema>;
+
+/**
+ * Parse a prior run's recruiter-run.json sidecar into the resumable slice of
+ * state (design.md §6: the verdict overlay survives resume so already-settled
+ * claims are never re-purchased). Fails loudly on a malformed sidecar.
+ */
+export function parseResumeState(raw: unknown): ResumeState {
+  return ResumeStateSchema.parse(raw);
 }
