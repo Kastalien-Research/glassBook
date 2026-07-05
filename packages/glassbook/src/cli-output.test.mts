@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, makeError } from './types.mjs';
-import { formatRunSummary } from './cli-output.mjs';
+import { formatRunSummary, parsePositiveInt } from './cli-output.mjs';
 import type { RunResult } from './orchestrator.mjs';
+
+describe('parsePositiveInt', () => {
+  it('accepts plain positive integers', () => {
+    expect(parsePositiveInt('25')).toBe(25);
+    expect(parsePositiveInt(' 200 ')).toBe(200);
+  });
+
+  it('rejects everything that would become NaN or a disabled budget cap', () => {
+    for (const raw of ['abc', '12abc', '-3', '0', '1.5', '', 'NaN', 'Infinity']) {
+      expect(parsePositiveInt(raw)).toBeUndefined();
+    }
+  });
+});
 
 function result(overrides: Partial<RunResult> = {}): RunResult {
   const state = initialState({

@@ -8,6 +8,7 @@ import { makeError, type GlassbookError, type Result } from '../../types.mjs';
 import { runIntake } from './sections/intake.mjs';
 import { runWebsetCreate, runWebsetCollect } from './sections/webset.mjs';
 import { runValidate, type ClaimValidator } from './sections/validate.mjs';
+import { runReport } from './sections/report.mjs';
 import { validateClaim } from './perplexity.mjs';
 import { makeWebsetsApi, type WebsetsApi } from './websets-client.mjs';
 import { mergeCollect, mergeVerdicts, parseResumeState } from './store.mjs';
@@ -43,6 +44,7 @@ export interface RecruiterDeps {
   readonly websetCreate?: typeof runWebsetCreate;
   readonly websetCollect?: typeof runWebsetCollect;
   readonly validate?: typeof runValidate;
+  readonly report?: typeof runReport;
   /** Real default reads EXA_API_KEY; tests inject a fake. */
   readonly api?: WebsetsApi;
   /** Real default calls Sonar with PERPLEXITY_API_KEY; tests inject a stub. */
@@ -84,6 +86,7 @@ export async function runRecruiterRunbook(
   const websetCreate = deps.websetCreate ?? runWebsetCreate;
   const websetCollect = deps.websetCollect ?? runWebsetCollect;
   const validate = deps.validate ?? runValidate;
+  const report = deps.report ?? runReport;
 
   const state = initialRecruiterState(config);
   const emitter = await createEmitter(`glassBook Recruiter: ${config.jobSpec.jobTitle}`);
@@ -95,7 +98,12 @@ export async function runRecruiterRunbook(
 
   const progress = (phase: RecruiterPhase, message: string): void => {
     logger.info(`[${phase}] ${message}`);
-    config.onProgress?.({ phase, message });
+    config.onProgress?.({
+      phase,
+      message,
+      // Stamped once known so machine consumers can resume a failed run.
+      ...(state.websetId ? { websetId: state.websetId } : {}),
+    });
   };
 
   const finalize = async (): Promise<void> => {
@@ -210,10 +218,22 @@ export async function runRecruiterRunbook(
     `${validateR.value.verdicts.length} claims processed ($${validateR.value.sonarCostUsd.toFixed(2)} Sonar)`,
   );
 
-  // 5. report: implementation-plan step 9.
+  // 5. report — reduce store + overlay into the deliverables.
+  progress('report', 'assembling candidate table');
+  const reportR = await runResultSection('report', () => report(ctx));
+  if (!reportR.ok) return fail(reportR.error);
+  state.report = reportR.value.report;
+  state.cells.push(reportR.value.cell);
+  const t = reportR.value.report.totals;
+  progress(
+    'report',
+    `discovered ${reportR.value.report.discovered} → ${t.verified} verified, ${t.flagged} flagged, ` +
+      `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Sonar $${t.sonarCostUsd.toFixed(2)}`,
+  );
+
   await emitter.section(
-    'Status — Partial pipeline',
-    'The report section is not yet implemented; this run ends after validation with the verdict overlay persisted.',
+    'Outcome — Completed',
+    `Report written to \`${reportR.value.reportPath}\`; CSV at \`${reportR.value.csvPath}\`.`,
   );
   await finalize();
   return { ok: true, notebookDir: emitter.dir, state };

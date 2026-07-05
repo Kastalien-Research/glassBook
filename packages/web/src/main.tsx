@@ -5,6 +5,7 @@ import './index.css';
 import Layout, { loader as configLoader } from './Layout';
 import LayoutNavbar from './LayoutNavbar';
 import Home, { loader as homeLoader } from './routes/home';
+import RecruiterRun from './routes/recruiter-run';
 import Session from './routes/session';
 import Settings from './routes/settings';
 import Secrets from './routes/secrets';
@@ -67,6 +68,11 @@ const router = createBrowserRouter([
           {
             path: '/settings',
             element: <Settings />,
+            errorElement: <ErrorPage />,
+          },
+          {
+            path: '/recruiter/runs/:runId',
+            element: <RecruiterRun />,
             errorElement: <ErrorPage />,
           },
         ],

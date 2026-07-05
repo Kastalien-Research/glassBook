@@ -117,6 +117,8 @@ export type WebsetsRejectedItem = z.infer<typeof WebsetsRejectedItemSchema>;
 export const RunReportSchema = z.object({
   jobSpec: JobSpecSchema,
   websetId: z.string(),
+  /** Local path of the audit notebook, so the results page can open it. */
+  notebookDir: z.string().optional(),
   discovered: z.number().int().nonnegative(),
   candidates: z.array(CandidateReportSchema),
   dropped: z.array(CandidateReportSchema),
@@ -146,6 +148,8 @@ export type RecruiterPhase = z.infer<typeof RecruiterPhaseSchema>;
 export const RecruiterProgressEventSchema = z.object({
   phase: RecruiterPhaseSchema,
   message: z.string(),
+  /** Present once a Webset exists, so a failed run stays resumable (--webset). */
+  websetId: z.string().optional(),
   itemsDiscovered: z.number().int().nonnegative().optional(),
   claimsValidated: z.number().int().nonnegative().optional(),
   claimsTotal: z.number().int().nonnegative().optional(),

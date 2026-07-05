@@ -12,12 +12,14 @@ import type { ExampleSrcbookType, SessionType } from '@/types';
 import { useState } from 'react';
 import { ImportSrcbookModal } from '@/components/import-export-srcbook-modal';
 import GenerateSrcbookModal from '@/components/generate-srcbook-modal';
+import RecruiterUtilityModal from '@/components/recruiter-utility-modal';
 import {
   MainCTACard,
   SrcbookCard,
   GenerateSrcbookButton,
   CreateSrcbookButton,
   ImportSrcbookButton,
+  RecruiterUtilityButton,
 } from '@/components/srcbook-cards';
 import DeleteSrcbookModal from '@/components/delete-srcbook-dialog';
 import { ExternalLink } from 'lucide-react';
@@ -53,6 +55,7 @@ export default function Home() {
 
   const [showImportSrcbookModal, setShowImportSrcbookModal] = useState(false);
   const [showGenSrcbookModal, setShowGenSrcbookModal] = useState(false);
+  const [showRecruiterModal, setShowRecruiterModal] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [srcbookToDelete, setSrcbookToDelete] = useState<SessionType | undefined>(undefined);
 
@@ -89,6 +92,7 @@ export default function Home() {
         openSrcbook={openSrcbook}
       />
       <ImportSrcbookModal open={showImportSrcbookModal} onOpenChange={setShowImportSrcbookModal} />
+      <RecruiterUtilityModal open={showRecruiterModal} setOpen={setShowRecruiterModal} />
 
       <div>
         <h4 className="h4 mx-auto mb-6">New Notebook</h4>
@@ -96,6 +100,7 @@ export default function Home() {
           <CreateSrcbookButton defaultLanguage={defaultLanguage} onSubmit={onCreateSrcbook} />
           <GenerateSrcbookButton onClick={() => setShowGenSrcbookModal(true)} />
           <ImportSrcbookButton onClick={() => setShowImportSrcbookModal(true)} />
+          <RecruiterUtilityButton onClick={() => setShowRecruiterModal(true)} />
         </div>
       </div>
 

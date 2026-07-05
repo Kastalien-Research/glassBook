@@ -3,6 +3,9 @@ import type {
   CodeLanguageType,
   MarkdownCellType,
   CodeCellType,
+  JobSpec,
+  RecruiterRunStatus,
+  RunReport,
   SecretWithAssociatedSessions,
 } from '@srcbook/shared';
 import { SessionType, ExampleSrcbookType } from '@/types';
@@ -393,6 +396,88 @@ export async function loadSrcbookExamples(): Promise<SrcbookExamplesResponse> {
   }
 
   return response.json();
+}
+
+// Recruiter runs
+interface CreateRecruiterRunRequestType {
+  jobSpec: JobSpec;
+  count?: number;
+}
+
+interface CreateRecruiterRunResponseType {
+  runId: string;
+}
+
+export async function createRecruiterRun(
+  request: CreateRecruiterRunRequestType,
+): Promise<CreateRecruiterRunResponseType> {
+  const response = await fetch(API_BASE_URL + '/recruiter/runs', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    console.error(response);
+    throw new Error(recruiterErrorMessage(body, response.status));
+  }
+
+  return response.json();
+}
+
+function recruiterErrorMessage(body: string, status: number): string {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const issues = extractZodIssues(parsed);
+    if (issues.length > 0) {
+      return issues.join('; ');
+    }
+  } catch {
+    // Not JSON; fall through to the raw body.
+  }
+  return body || `Request failed with status ${status}`;
+}
+
+function extractZodIssues(parsed: unknown): string[] {
+  const candidates = [parsed];
+  if (typeof parsed === 'object' && parsed !== null) {
+    const record = parsed as Record<string, unknown>;
+    candidates.push(record.issues, record.result, record.error);
+  }
+  const issues = candidates.find(Array.isArray);
+  if (!issues) {
+    return [];
+  }
+  const messages: string[] = [];
+  for (const issue of issues as Array<{ path?: Array<string | number>; message?: string }>) {
+    if (typeof issue?.message !== 'string') continue;
+    const path = issue.path?.join('.');
+    messages.push(path ? `${path}: ${issue.message}` : issue.message);
+  }
+  return messages;
+}
+
+export type RecruiterRunStatusResponseType = RecruiterRunStatus & { report?: RunReport };
+
+export async function getRecruiterRunStatus(
+  runId: string,
+): Promise<RecruiterRunStatusResponseType> {
+  const response = await fetch(API_BASE_URL + '/recruiter/runs/' + runId, {
+    method: 'GET',
+    headers: { 'content-type': 'application/json' },
+  });
+
+  if (!response.ok) {
+    console.error(response);
+    throw new Error('Request failed');
+  }
+
+  return response.json();
+}
+
+export function recruiterRunCsvUrl(runId: string): string {
+  return `${API_BASE_URL}/recruiter/runs/${runId}/csv`;
 }
 
 type FeedbackRequestType = {

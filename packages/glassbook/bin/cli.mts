@@ -2,10 +2,13 @@
 import Path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
+import { JobSpecSchema } from '@srcbook/shared';
 import { runGlassbook } from '../src/orchestrator.mjs';
+import { runRecruiterRunbook } from '../src/runbooks/recruiter/orchestrator.mjs';
+import type { RecruiterRunConfig } from '../src/runbooks/recruiter/types.mjs';
 import { createLogger } from '../src/logger.mjs';
-import { formatRunSummary } from '../src/cli-output.mjs';
+import { formatRunSummary, parsePositiveInt } from '../src/cli-output.mjs';
 import { getTemplate, codebaseUpdateTemplate } from '../src/templates/codebase-update.mjs';
 import { replayRun } from '../src/replay.mjs';
 import type { RunConfig } from '../src/types.mjs';
@@ -165,6 +168,101 @@ program
       } else {
         logger.error(message);
       }
+      process.exit(1);
+    }
+  });
+
+interface RecruitOptions {
+  params: string;
+  count: number;
+  webset?: string;
+  resumeFrom?: string;
+  maxValidations: number;
+  runDir?: string;
+  progress?: string;
+  out?: string;
+  envFile?: string;
+  quiet?: boolean;
+}
+
+/** Commander arg parser: reject anything that isn't a plain positive integer.
+ * A NaN limit would silently disable the validation spending cap. */
+function positiveIntArg(raw: string): number {
+  const value = parsePositiveInt(raw);
+  if (value === undefined) {
+    throw new InvalidArgumentError('must be a positive integer');
+  }
+  return value;
+}
+
+program
+  .command('recruit')
+  .description('Run the recruiter runbook: Websets discovery + independent claim validation')
+  .requiredOption('--params <path>', 'JobSpec JSON file (see @srcbook/shared JobSpecSchema)')
+  .option('--count <n>', 'target Webset size', positiveIntArg, 25)
+  .option('--webset <id>', 'adopt an existing Webset (skips intake + create)')
+  .option('--resume-from <path>', "a prior run's recruiter-run.json to hydrate state from")
+  .option('--max-validations <n>', 'ceiling on Sonar validation calls', positiveIntArg, 200)
+  .option('--run-dir <path>', 'where report.json / candidates.csv land (default: notebook dir)')
+  .option('--progress <mode>', "'ndjson' emits progress events on stdout, logs on stderr")
+  .option('-o, --out <file>', 'also write the exported .src.md to this path')
+  .option('--env-file <path>', 'load API keys from a .env file')
+  .option('-q, --quiet', 'reduce logging', false)
+  .action(async (opts: RecruitOptions) => {
+    loadEnv(opts.envFile);
+
+    let rawParams: unknown;
+    try {
+      rawParams = JSON.parse(fs.readFileSync(opts.params, 'utf8'));
+    } catch (e) {
+      process.stderr.write(
+        `Error: could not read params file ${opts.params}: ${e instanceof Error ? e.message : String(e)}\n`,
+      );
+      process.exit(1);
+    }
+    const jobSpec = JobSpecSchema.safeParse(rawParams);
+    if (!jobSpec.success) {
+      process.stderr.write('Error: invalid JobSpec:\n');
+      for (const issue of jobSpec.error.issues) {
+        process.stderr.write(`  - ${issue.path.join('.') || '(root)'}: ${issue.message}\n`);
+      }
+      process.exit(1);
+    }
+
+    const ndjson = opts.progress === 'ndjson';
+    // In ndjson mode stdout carries exactly one JSON event per line; all human
+    // logging moves to stderr so machine consumers can parse the stream.
+    const logger = createLogger(!opts.quiet, ndjson ? process.stderr : process.stdout);
+
+    const config: RecruiterRunConfig = {
+      jobSpec: jobSpec.data,
+      count: opts.count,
+      maxValidations: opts.maxValidations,
+      ...(opts.webset ? { websetId: opts.webset } : {}),
+      ...(opts.resumeFrom ? { resumeFrom: Path.resolve(opts.resumeFrom) } : {}),
+      ...(opts.runDir ? { runDir: Path.resolve(opts.runDir) } : {}),
+      ...(opts.out ? { outFile: Path.resolve(opts.out) } : {}),
+      ...(ndjson
+        ? { onProgress: (e: unknown) => process.stdout.write(`${JSON.stringify(e)}\n`) }
+        : {}),
+    };
+
+    try {
+      const result = await runRecruiterRunbook(config, logger);
+      const t = result.state.report?.totals;
+      if (t) {
+        logger.success(
+          `discovered ${result.state.report?.discovered} → ${t.verified} verified, ` +
+            `${t.flagged} flagged, ${t.dropped} dropped, ${t.websetsRejected} websets-rejected ` +
+            `· Sonar $${t.sonarCostUsd.toFixed(2)}`,
+        );
+      }
+      logger.info(`Notebook: ${result.notebookDir}`);
+      if (result.state.websetId)
+        logger.info(`Webset: ${result.state.websetId} (reusable via --webset)`);
+      process.exit(result.ok ? 0 : 1);
+    } catch (e) {
+      process.stderr.write(`unexpected error: ${e instanceof Error ? e.message : String(e)}\n`);
       process.exit(1);
     }
   });

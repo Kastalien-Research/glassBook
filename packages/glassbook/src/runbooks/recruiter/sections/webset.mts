@@ -94,6 +94,7 @@ export async function runWebsetCollect(
       onProgress?.({
         phase: 'websetCollect',
         message: `webset ${p.status}: found ${p.found ?? 0}, analyzed ${p.analyzed ?? 0}`,
+        websetId,
         ...(p.found !== undefined ? { itemsDiscovered: p.found } : {}),
       });
     },
