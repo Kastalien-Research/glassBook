@@ -65,11 +65,20 @@ export class NotebookEmitter {
     await fs.writeFile(path, this.exportSrcMd(), 'utf8');
   }
 
+  /** Persist any JSON-serializable sidecar next to the notebook (e.g. recruiter-run.json). */
+  async persistJson(filename: string, value: unknown): Promise<void> {
+    await writeJsonFile(this.session.dir, filename, value);
+  }
+
   /** Persist the machine-readable state for deterministic replay/re-evaluation. */
   async persistState(state: GlassbookState): Promise<void> {
-    const sidecar = Path.join(this.session.dir, 'glassbook.json');
-    await fs.writeFile(sidecar, JSON.stringify(serializeState(state), null, 2), 'utf8');
+    await this.persistJson('glassbook.json', serializeState(state));
   }
+}
+
+/** Write a pretty-printed JSON file into `dir`. Exported for the runbook orchestrators. */
+export async function writeJsonFile(dir: string, filename: string, value: unknown): Promise<void> {
+  await fs.writeFile(Path.join(dir, filename), JSON.stringify(value, null, 2), 'utf8');
 }
 
 function serializeError(e: GlassbookError) {

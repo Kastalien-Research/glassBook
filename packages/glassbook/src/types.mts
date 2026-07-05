@@ -27,7 +27,9 @@ export type GlassbookErrorTag =
   | 'ExecutionError'
   | 'EvaluationRejected'
   | 'GitError'
-  | 'SubagentError';
+  | 'SubagentError'
+  | 'WebsetError'
+  | 'ValidationError';
 
 export interface GlassbookError {
   readonly _tag: GlassbookErrorTag;
