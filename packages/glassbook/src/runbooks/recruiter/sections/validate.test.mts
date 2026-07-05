@@ -1,0 +1,238 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import type { CandidateItem, ClaimVerdict, JobSpec } from '@srcbook/shared';
+import { createLogger } from '../../../logger.mjs';
+import { UsageMeter } from '../../../cost.mjs';
+import { enrichmentDescriptionsOf, parseCandidateItem } from '../websets-client.mjs';
+import {
+  deriveClaims,
+  finalizeVerdict,
+  personContextOf,
+  reduceCandidate,
+  runValidate,
+  type ClaimValidator,
+} from './validate.mjs';
+import {
+  initialRecruiterState,
+  type RecruiterEmitter,
+  type RecruiterRunConfig,
+  type RecruiterSectionContext,
+} from '../types.mjs';
+
+const rawItems = JSON.parse(
+  fs.readFileSync(new URL('../fixtures/items-raw.json', import.meta.url), 'utf8'),
+) as unknown[];
+const rawWebset = JSON.parse(
+  fs.readFileSync(new URL('../fixtures/webset-raw.json', import.meta.url), 'utf8'),
+);
+const descriptions = enrichmentDescriptionsOf(rawWebset);
+const fixtureCandidate = parseCandidateItem(rawItems[0], descriptions);
+
+const jobSpec: JobSpec = {
+  jobTitle: 'Engineer',
+  jobDescription: 'x',
+  requiredCredentials: [],
+};
+
+function makeCtx(candidates: CandidateItem[], maxValidations = 200) {
+  const config: RecruiterRunConfig = { jobSpec, count: 10, maxValidations };
+  const state = initialRecruiterState(config);
+  state.candidates = candidates;
+  const emitter: RecruiterEmitter = {
+    dir: '/tmp/fake',
+    async section() {},
+    async evidence() {},
+    async persistJson() {},
+    async writeSrcMd() {},
+  };
+  const ctx: RecruiterSectionContext = {
+    config,
+    state,
+    emitter,
+    logger: createLogger(false),
+    meter: new UsageMeter(),
+  };
+  return ctx;
+}
+
+const confirming: ClaimValidator = async (claim) => ({
+  claimId: claim.claimId,
+  verdict: 'confirmed',
+  summary: 'checks out',
+  evidence: [{ url: 'https://independent.example.com', stance: 'supports', excerpt: 'x' }],
+  independentEvidence: true,
+});
+
+describe('deriveClaims (S1 fixture)', () => {
+  it('produces one claim per criterion and per non-null enrichment, with Websets references', () => {
+    const claims = deriveClaims(fixtureCandidate);
+    const criteria = claims.filter((c) => c.source.kind === 'criterion');
+    const enrichments = claims.filter((c) => c.source.kind === 'enrichment');
+    expect(criteria).toHaveLength(3);
+    expect(enrichments.length).toBe(
+      fixtureCandidate.enrichments.filter((e) => e.values && e.values.length > 0).length,
+    );
+    for (const c of claims) expect(c.text).toContain(fixtureCandidate.name);
+    expect(criteria[0]?.websetsReferences.length).toBeGreaterThan(0);
+  });
+
+  it('derives person context for validator anchoring from preserved properties', () => {
+    const person = personContextOf(fixtureCandidate);
+    expect(person.name).toBe(fixtureCandidate.name);
+    expect(person.url).toContain('linkedin.com');
+  });
+});
+
+describe('finalizeVerdict — independence downgrade', () => {
+  it('downgrades a refutation with no independent evidence to unverifiable', () => {
+    const refuted: ClaimVerdict = {
+      claimId: 'c1',
+      verdict: 'refuted',
+      summary: 'stale profile says otherwise',
+      evidence: [],
+      independentEvidence: false,
+    };
+    const finalized = finalizeVerdict(refuted);
+    expect(finalized.verdict).toBe('unverifiable');
+    expect(finalized.summary).toContain('downgraded');
+  });
+
+  it('leaves independently-evidenced refutations alone', () => {
+    const refuted: ClaimVerdict = {
+      claimId: 'c1',
+      verdict: 'refuted',
+      summary: 'registry disagrees',
+      evidence: [],
+      independentEvidence: true,
+    };
+    expect(finalizeVerdict(refuted).verdict).toBe('refuted');
+  });
+});
+
+describe('reduceCandidate — the filtering policy', () => {
+  const claims = deriveClaims(fixtureCandidate);
+  const confirmAll = claims.map((c) => ({
+    claimId: c.claimId,
+    verdict: 'confirmed' as const,
+    summary: 'ok',
+    evidence: [],
+    independentEvidence: true,
+  }));
+
+  it('all confirmed → verified', () => {
+    const report = reduceCandidate(fixtureCandidate, confirmAll);
+    expect(report.status).toBe('verified');
+    expect(report.validationSkipped).toBe(false);
+  });
+
+  it('a refuted criterion claim → dropped', () => {
+    const verdicts = confirmAll.map((v) =>
+      v.claimId.startsWith('crit-0') ? { ...v, verdict: 'refuted' as const } : v,
+    );
+    expect(reduceCandidate(fixtureCandidate, verdicts).status).toBe('dropped');
+  });
+
+  it('a refuted enrichment claim corrects the cell but keeps the row', () => {
+    const verdicts = confirmAll.map((v) =>
+      v.claimId.startsWith('enr-') ? { ...v, verdict: 'refuted' as const } : v,
+    );
+    expect(reduceCandidate(fixtureCandidate, verdicts).status).toBe('kept-flagged');
+  });
+
+  it('a skipped criterion claim can never yield verified', () => {
+    const verdicts = confirmAll.filter((v) => !v.claimId.startsWith('crit-0'));
+    const report = reduceCandidate(fixtureCandidate, verdicts);
+    expect(report.status).toBe('kept-flagged');
+    expect(report.validationSkipped).toBe(true);
+  });
+
+  it('unverifiable never drops a candidate', () => {
+    const verdicts = confirmAll.map((v) => ({ ...v, verdict: 'unverifiable' as const }));
+    expect(reduceCandidate(fixtureCandidate, verdicts).status).toBe('kept-flagged');
+  });
+});
+
+describe('runValidate', () => {
+  it('validates criteria before enrichments and reports progress', async () => {
+    const order: string[] = [];
+    const validator: ClaimValidator = async (claim) => {
+      order.push(claim.source.kind);
+      return confirming(claim, personContextOf(fixtureCandidate));
+    };
+    const ctx = makeCtx([fixtureCandidate]);
+    const result = await runValidate(ctx, validator);
+    expect(result.ok).toBe(true);
+    const firstEnrichment = order.indexOf('enrichment');
+    const lastCriterion = order.lastIndexOf('criterion');
+    if (firstEnrichment !== -1) expect(lastCriterion).toBeLessThan(firstEnrichment);
+  });
+
+  it('is incremental: claims with existing verdicts are not re-purchased', async () => {
+    const ctx = makeCtx([fixtureCandidate]);
+    const allClaims = deriveClaims(fixtureCandidate);
+    ctx.state.verdicts = allClaims.slice(0, 2).map((c) => ({
+      claimId: c.claimId,
+      verdict: 'confirmed' as const,
+      summary: 'from a prior run',
+      evidence: [],
+      independentEvidence: true,
+    }));
+    let calls = 0;
+    const counting: ClaimValidator = async (claim, person) => {
+      calls += 1;
+      return confirming(claim, person);
+    };
+    const result = await runValidate(ctx, counting);
+    expect(result.ok).toBe(true);
+    expect(calls).toBe(allClaims.length - 2);
+  });
+
+  it('re-validates previously-skipped claims when fresh budget is available', async () => {
+    const ctx = makeCtx([fixtureCandidate]);
+    const allClaims = deriveClaims(fixtureCandidate);
+    // Simulate a prior budget-exhausted run: every claim carries a skipped verdict.
+    ctx.state.verdicts = allClaims.map((c) => ({
+      claimId: c.claimId,
+      verdict: 'skipped' as const,
+      summary: 'validation budget exhausted (--max-validations)',
+      evidence: [],
+      independentEvidence: false,
+    }));
+    let calls = 0;
+    const counting: ClaimValidator = async (claim, person) => {
+      calls += 1;
+      return confirming(claim, person);
+    };
+    const result = await runValidate(ctx, counting);
+    expect(result.ok).toBe(true);
+    expect(calls).toBe(allClaims.length); // skipped ≠ settled — all re-enter the queue
+  });
+
+  it('marks claims beyond the budget as skipped, never silently passed', async () => {
+    const ctx = makeCtx([fixtureCandidate], 2);
+    const result = await runValidate(ctx, confirming);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const skipped = result.value.verdicts.filter((v) => v.verdict === 'skipped');
+      const executed = result.value.verdicts.filter((v) => v.verdict !== 'skipped');
+      expect(executed).toHaveLength(2);
+      expect(skipped.length).toBe(deriveClaims(fixtureCandidate).length - 2);
+    }
+  });
+
+  it('applies the independence downgrade to validator output', async () => {
+    const dependentRefuter: ClaimValidator = async (claim) => ({
+      claimId: claim.claimId,
+      verdict: 'refuted',
+      summary: 'same-source refutation',
+      evidence: [],
+      independentEvidence: false,
+    });
+    const ctx = makeCtx([fixtureCandidate]);
+    const result = await runValidate(ctx, dependentRefuter);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.verdicts.every((v) => v.verdict === 'unverifiable')).toBe(true);
+    }
+  });
+});
