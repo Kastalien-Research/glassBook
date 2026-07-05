@@ -237,7 +237,7 @@ function PlanApprovalView({
         </p>
       </div>
 
-      <label className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">Search query</span>
         <Textarea
           rows={2}
@@ -245,7 +245,7 @@ function PlanApprovalView({
           disabled={approving}
           onChange={(e) => setQuery(e.target.value)}
         />
-      </label>
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium">
@@ -322,7 +322,7 @@ function PlanApprovalView({
         ))}
       </div>
 
-      <label className="flex flex-col gap-1.5 max-w-48">
+      <div className="flex flex-col gap-1.5 max-w-48">
         <span className="text-sm font-medium">Target candidate count</span>
         <Input
           type="number"
@@ -331,7 +331,7 @@ function PlanApprovalView({
           disabled={approving}
           onChange={(e) => setCount(e.target.value)}
         />
-      </label>
+      </div>
 
       {error !== null && (
         <div className="bg-error text-error-foreground rounded-sm text-sm font-medium px-3 py-2">
