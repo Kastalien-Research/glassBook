@@ -75,6 +75,9 @@ function defaultSpawnCli(args: string[]): RecruiterChild {
   const binPath = resolveGlassbookBin();
   const child = spawn(process.execPath, [binPath, ...args], {
     stdio: ['ignore', 'pipe', 'pipe'],
+    // Silence @srcbook/api's startup session-scan warnings in the headless CLI;
+    // they otherwise pollute the stderr tail we surface as the failure message.
+    env: { ...process.env, SRCBOOK_QUIET: '1' },
   });
   const { stdout, stderr } = child;
   if (stdout === null || stderr === null) {
