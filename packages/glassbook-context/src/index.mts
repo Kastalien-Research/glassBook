@@ -175,10 +175,7 @@ export function selectContextSpans(args: {
 /** A cellIds filter matches only refs that declare an overlapping cell id; refs with no
  * declared cellIds are excluded rather than included by default, so a caller-supplied
  * filter can't be silently widened to the whole document set. */
-function matchesCellIds(
-  ref: NotebookContextRef,
-  cellIds: readonly string[] | undefined,
-): boolean {
+function matchesCellIds(ref: NotebookContextRef, cellIds: readonly string[] | undefined): boolean {
   if (!cellIds || cellIds.length === 0) return true;
   return (ref.cellIds ?? []).some((id) => cellIds.includes(id));
 }

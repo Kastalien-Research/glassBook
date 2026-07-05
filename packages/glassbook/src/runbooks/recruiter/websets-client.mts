@@ -218,7 +218,10 @@ const RawItemSchema = z.object({
       z.object({
         enrichmentId: z.string(),
         format: z.string(),
-        result: z.array(z.string()).nullish().transform((v) => v ?? null),
+        result: z
+          .array(z.string())
+          .nullish()
+          .transform((v) => v ?? null),
         reasoning: nullableString,
         references: z.array(RawReferenceSchema),
       }),

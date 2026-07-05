@@ -85,7 +85,10 @@ export async function runRecruiterRunbook(
     if (!intakeR.ok) return fail(intakeR.error);
     state.websetSpec = intakeR.value.websetSpec;
     state.cells.push(intakeR.value.cell);
-    progress('intake', `webset definition ready (${intakeR.value.websetSpec.criteria.length} criteria)`);
+    progress(
+      'intake',
+      `webset definition ready (${intakeR.value.websetSpec.criteria.length} criteria)`,
+    );
   }
 
   // 2-5. websetCreate / websetCollect / validate / report: subsequent rungs.

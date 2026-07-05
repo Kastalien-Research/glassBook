@@ -76,7 +76,11 @@ export async function runIntake(
       ...websetSpec.enrichments.map((e) => `- ${e.description} (${e.format})`),
     ].join('\n'),
   );
-  await ctx.emitter.evidence('Intake — full definition', 'json', JSON.stringify(websetSpec, null, 2));
+  await ctx.emitter.evidence(
+    'Intake — full definition',
+    'json',
+    JSON.stringify(websetSpec, null, 2),
+  );
 
   const cell: RecruiterCell = {
     section: 'intake',

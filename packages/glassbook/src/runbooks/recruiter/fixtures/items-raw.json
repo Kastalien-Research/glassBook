@@ -110,9 +110,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Electrical Engineer at Lubbock Power and Light"
-        ],
+        "result": ["Electrical Engineer at Lubbock Power and Light"],
         "reasoning": "LinkedIn profile shows the current role as Electrical Engineer at Lubbock Power and Light (LP&L). This matches the requested format and capitalization for the 'Title and Employer' enrichment.",
         "references": [
           {
@@ -132,9 +130,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "7"
-        ],
+        "result": ["7"],
         "reasoning": "The professional engineering experience started in July 2018 (Electrical Engineering Associate). As of 2026-07-04, the period from July 2018 to July 2026 is 7 years and approximately 11 months, which corresponds to 7 full years of experience. Therefore, the answer is 7.",
         "references": [
           {
@@ -149,9 +145,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "PE"
-        ],
+        "result": ["PE"],
         "reasoning": "The LinkedIn About section states Paul Koberlein has a Professional Engineering License in Texas, which maps to the standard license abbreviation PE. Therefore, the Certifications value should be PE.",
         "references": [
           {
@@ -330,9 +324,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Alternative Energy Resource Manager at American Electric Power"
-        ],
+        "result": ["Alternative Energy Resource Manager at American Electric Power"],
         "reasoning": "Current LinkedIn profile shows the user as 'Alternative Energy Resource Manager' at 'American Electric Power' as the current role. Formatting as '<Job Title> at <Employer>' yields 'Alternative Energy Resource Manager at American Electric Power'.",
         "references": [
           {
@@ -352,9 +344,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "12"
-        ],
+        "result": ["12"],
         "reasoning": "Breakdown of engineering experience from the Experience section:\n\n- Alternative Energy Resource Manager (11/2021 – Present) listed as 4 years 5 months\n\n- Customer Design Manager (4/2019 – 10/2021) listed as 2 years 6 months\n\n- Distribution Planning Engineer (10/2013 – 4/2019) listed as 5 years 6 months\n\nConvert each to months: 4y5m = 53 months, 2y6m = 30 months, 5y6m = 66 months. Total months = 53 + 30 + 66 = 149 months.\n\nConvert to years: 149 months ÷ 12 = 12 years with 5 months remaining (i.e., 12y5m).\n\nFor the requested plain number of years, we take the integer part: 12 years.\n\nTherefore, the answer is 12.",
         "references": [
           {
@@ -369,9 +359,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "PE, Being an Effective Team Member"
-        ],
+        "result": ["PE, Being an Effective Team Member"],
         "reasoning": "LinkedIn profile highlights list two certifications: Professional Engineer (PE) and a LinkedIn Learning certificate titled 'Being an Effective Team Member'. Therefore the certifications are: PE, Being an Effective Team Member.",
         "references": [
           {
@@ -606,9 +594,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Senior Power Systems Engineer at Electric Power Engineers"
-        ],
+        "result": ["Senior Power Systems Engineer at Electric Power Engineers"],
         "reasoning": "Based on the LinkedIn profile highlights, the current role is Senior Power Systems Engineer at Electric Power Engineers. Therefore, the answer is Senior Power Systems Engineer at Electric Power Engineers.",
         "references": [
           {
@@ -633,9 +619,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "6"
-        ],
+        "result": ["6"],
         "reasoning": "From the Experience section, durations (in months) are: Aug-2024 to Present = 23 months; Aug-2021 to Jul-2024 = 35 months; Jan-2021 to May-2021 = 4 months; May-2020 to Jan-2021 = 8 months; Mar-2019 to Aug-2019 = 5 months; Jun-2017 to Jul-2017 = 1 month; May-2016 to Jun-2016 = 1 month; May-2016 to May-2016 = 0 months. Total = 23 + 35 + 4 + 8 + 5 + 1 + 1 + 0 = 77 months. 77 months = 6 years and 5 months (since 77 ÷ 12 = 6.4167). Therefore, the answer is 6.",
         "references": [
           {
@@ -770,9 +754,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Senior Power Systems Engineer at Electric Power Engineers"
-        ],
+        "result": ["Senior Power Systems Engineer at Electric Power Engineers"],
         "reasoning": "Based on the LinkedIn highlights for Juan Barrera, the current role shown is Senior Power Systems Engineer at Electric Power Engineers, which matches the requested format '<Job Title> at <Employer>'. Therefore the enrichment is the exact string. Supporting sources are the LinkedIn profile and the EPE company page in the highlights.",
         "references": [
           {
@@ -792,9 +774,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "7"
-        ],
+        "result": ["7"],
         "reasoning": "From the profile highlights: Senior Power Systems Engineer at Electric Power Engineers (Nov 2024 - Present) = 1 year 7 months, and Transmission Planning Engineer at Xcel Energy (Jun 2019 - Nov 2024) = 5 years 5 months. Sum: 1y7m + 5y5m = 6y12m = 7y0m, i.e., 7 years of professional engineering experience. Therefore, the answer is 7.",
         "references": [
           {
@@ -1044,9 +1024,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Power Systems Engineer III at Electric Power Engineers, Inc"
-        ],
+        "result": ["Power Systems Engineer III at Electric Power Engineers, Inc"],
         "reasoning": "From Meet Patel's LinkedIn highlights, the current title is 'Power Systems Engineer III' and the employer is 'Electric Power Engineers, Inc'. This is evidenced by the highlighted line 'Power Systems Engineer III at Electric Power Engineers, Inc' and the 'Power Systems Engineer III (Current)' entry, confirming the current role. Therefore, the Title and Employer enrichment should be 'Power Systems Engineer III at Electric Power Engineers, Inc'.",
         "references": [
           {
@@ -1066,9 +1044,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "5"
-        ],
+        "result": ["5"],
         "reasoning": "From the Experience section, engineer roles and dates are:\n\n- Power Systems Engineer I: Jul 2021 – Dec 2023 = 2 years 5 months (29 months)\n\n- Power Systems Engineer II: Jan 2024 – Dec 2024 = 11 months\n\n- Power Systems Engineer III: Jan 2025 – Present (as of 2026-07-04) = 1 year 6 months = 18 months\n\nEngineering-related internships/trainees:\n\n- Elecon Engineering (May 2017 – Jun 2017) = 1 month\n\n- L&T Power (May 2018 – Jun 2018) = 1 month\n\n- ABB Trainee (Dec 2018 – Dec 2018) = 0 months\n\nTotal months = 29 + 11 + 18 + 1 + 1 + 0 = 60 months = 5 years.\n\nTherefore, the answer is 5.",
         "references": [
           {
@@ -1287,9 +1263,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Power Systems Engineer III at Electric Power Engineers"
-        ],
+        "result": ["Power Systems Engineer III at Electric Power Engineers"],
         "reasoning": "From LinkedIn profile highlights, the current role is Power Systems Engineer III at Electric Power Engineers.",
         "references": [
           {
@@ -1314,9 +1288,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "7"
-        ],
+        "result": ["7"],
         "reasoning": "From the LinkedIn highlights for Aditya Kumar, the profile explicitly lists Total Experience: 7 years and 11 months. To express as a plain number of years (as requested), convert to an integer by taking the full-year count (i.e., floor of 7.916... years), which equals 7. Therefore, the numeric value for the Experience (Years) enrichment is 7.",
         "references": [
           {
@@ -1592,9 +1564,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Power System Analytics Engineer at Zero-Emission Grid"
-        ],
+        "result": ["Power System Analytics Engineer at Zero-Emission Grid"],
         "reasoning": "Based on the LinkedIn highlights, the current role is Power System Analytics Engineer at Zero-Emission Grid.",
         "references": [
           {
@@ -1614,9 +1584,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "5"
-        ],
+        "result": ["5"],
         "reasoning": "From the Experience section, enumerate durations:\n\n- Engineer Intern at Mustakbal Clean Tech: 7/2020–9/2020 = 2 months\n\n- Operations And Maintenance Engineer at Mustakbal Clean Tech: 9/2020–8/2021 = 11 months\n\n- Graduate Research Assistant at UT Austin: 1/2022–6/2022 = 5 months\n\n- Transmission Reliability Engineer Intern at LCRA: 6/2022–8/2022 = 2 months\n\n- Strategic Initiatives Graduate Intern at LCRA: 1/2023–5/2023 = 4 months\n\n- Senior Analyst – Energy Transition at CLEAResult: 7/2023–1/2026 = 2 years 6 months = 30 months\n\n- Practice Consultant – Energy Transition at CLEAResult: 1/2026–4/2026 = 3 months\n\n- Power System Analytics Engineer at Zero-Emission Grid: 4/2026–Present (as of 2026-07-04) ≈ 3 months\n\nTotal months = 2 + 11 + 5 + 2 + 4 + 30 + 3 + 3 = 60 months.\n\n60 months = 5 years.\n\nTherefore, the answer is 5.",
         "references": [
           {
@@ -1794,9 +1762,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "GMS Application Engineer, Sr. at ERCOT"
-        ],
+        "result": ["GMS Application Engineer, Sr. at ERCOT"],
         "reasoning": "The LinkedIn profile lists the current role as 'GMS Application Engineer, Sr. at ERCOT', which matches the requested '<Job Title> at <Employer>' format. The employer ERCOT is explicitly named, and the profile page confirms the current position.",
         "references": [
           {
@@ -1816,9 +1782,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "6.75"
-        ],
+        "result": ["6.75"],
         "reasoning": "Engineering roles: Sep 2019 to Oct 2025 is 6 years 1 month (GE Vernova). Oct 2025 to Present is 8 months (ERCOT). Total = 6 years 1 month + 8 months = 6 years 9 months. 9 months = 0.75 year. Therefore, the total professional engineering experience is 6.75 years.",
         "references": [
           {
@@ -2113,9 +2077,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Senior Power Systems Engineer at Electric Power Engineers"
-        ],
+        "result": ["Senior Power Systems Engineer at Electric Power Engineers"],
         "reasoning": "Current role identified on the LinkedIn profile as Senior Power Systems Engineer at Electric Power Engineers, which matches the requested format.",
         "references": [
           {
@@ -2135,9 +2097,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "6"
-        ],
+        "result": ["6"],
         "reasoning": "From the LinkedIn highlights, Total Experience is listed as 6 years and 8 months. Convert to years: 6 + (8/12) = 6.666... years. The requested output is a plain integer year value, so we take the full years completed, which is 6 years. Therefore, the answer is 6.",
         "references": [
           {
@@ -2360,9 +2320,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "Power System Engineer II at Electric Power Engineers"
-        ],
+        "result": ["Power System Engineer II at Electric Power Engineers"],
         "reasoning": "From the LinkedIn profile: 'Current position: Power System Engineer II' and 'Power System Engineer II at Electric Power Engineers' indicate current title and employer.",
         "references": [
           {
@@ -2377,9 +2335,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "number",
-        "result": [
-          "7"
-        ],
+        "result": ["7"],
         "reasoning": "Durations for engineering roles from the Experience section (excluding teaching):\n\n- Power System Engineer II at Electric Power Engineers: Jan 2023 - Present = 3 years 5 months\n\n- Transmission Analyst Intern at RWE: Jun 2022 - Sep 2022 = 3 months\n\n- Corporate Project Engineer at Minerva Foods Latam: Sep 2019 - Aug 2021 = 1 year 11 months\n\n- Lead Project Engineer at CIMEM S.R.L.: Jun 2018 - Aug 2019 = 1 year 2 months\n\n- Project Engineer at Sistemas Integrales de Electrónica y Electricidad: Sep 2017 - May 2018 = 8 months\n\n- Projects and Automation Assistant at Record Electric SAECA: Feb 2016 - May 2016 = 3 months\n\nTotal duration = 41 + 3 + 23 + 14 + 8 + 3 = 92 months.\n\n92 months / 12 = 7.666... years. Rounding down to full years yields 7 years of professional engineering experience.\n\nTherefore, the answer is 7.",
         "references": [
           {
@@ -2394,9 +2350,7 @@
         "object": "enrichment_result",
         "status": "completed",
         "format": "text",
-        "result": [
-          "PE, PI, CCNA"
-        ],
+        "result": ["PE, PI, CCNA"],
         "reasoning": "Certifications listed on Sebastian Granado's LinkedIn profile include: Electrical Professional Engineer (ANDE, Paraguay), Profesional Ingeniero (Ministerio de Obras Públicas y Comunicaciones), and Cisco Certified Network Associate (CCNA). Therefore, the Certifications are PE, PI, CCNA.",
         "references": [
           {
