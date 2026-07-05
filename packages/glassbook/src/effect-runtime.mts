@@ -36,7 +36,7 @@ export async function effectToResult<A>(effect: GlassbookEffect<A>): Promise<Res
 }
 
 export function resultSectionEffect<A>(
-  section: SectionId,
+  section: string,
   run: () => Promise<Result<A>>,
 ): GlassbookEffect<A> {
   return Effect.tryPromise({
@@ -51,7 +51,7 @@ export function resultSectionEffect<A>(
 }
 
 export function runResultSection<A>(
-  section: SectionId,
+  section: string,
   run: () => Promise<Result<A>>,
 ): Promise<Result<A>> {
   return effectToResult(resultSectionEffect(section, run));
