@@ -1,6 +1,6 @@
 import { runPlanSubagent } from '../../../subagent.mjs';
 import { makeError, ok, err, type Result } from '../../../types.mjs';
-import { IntakePlanSchema, WebsetSpecSchema, type WebsetSpec } from '../schemas.mjs';
+import { IntakePlanModelSchema, WebsetSpecSchema, type WebsetSpec } from '../schemas.mjs';
 import {
   consumeRecruiterBudget,
   type RecruiterCell,
@@ -40,7 +40,7 @@ export async function runIntake(
   const planR = await planFn({
     system: SYSTEM,
     prompt: `Job specification:\n${JSON.stringify(ctx.config.jobSpec, null, 2)}`,
-    schema: IntakePlanSchema,
+    schema: IntakePlanModelSchema,
     schemaName: 'webset_plan',
     role: 'planner',
     meter: ctx.meter,
