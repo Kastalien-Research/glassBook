@@ -1,4 +1,10 @@
-import type { JobSpec, RecruiterProgressEvent } from '@srcbook/shared';
+import type {
+  CandidateItem,
+  ClaimVerdict,
+  JobSpec,
+  RecruiterProgressEvent,
+  WebsetsRejectedItem,
+} from '@srcbook/shared';
 import type { Logger } from '../../logger.mjs';
 import type { UsageMeter } from '../../cost.mjs';
 import { makeError, ok, err, type GlassbookError, type Result } from '../../types.mjs';
@@ -75,6 +81,10 @@ export interface RecruiterRunConfig {
   readonly outFile?: string;
   /** Progress sink; the CLI turns these into NDJSON stdout lines. */
   readonly onProgress?: (event: RecruiterProgressEvent) => void;
+  /** Webset poll cadence override (default: client constant, probe-validated). */
+  readonly pollIntervalMs?: number;
+  /** Webset poll overall cap (default 45 min; runs can exceed 20 min). */
+  readonly pollTimeoutMs?: number;
 }
 
 /** Typed input-processing-output record, mirroring GlassbookCell over this pipeline. */
@@ -90,6 +100,16 @@ export interface RecruiterState {
   notebookDir?: string;
   websetSpec?: WebsetSpec;
   websetId?: string;
+  /** The local store: parsed Webset items (design.md §3.3). */
+  candidates: CandidateItem[];
+  /** Items Websets itself rejected (a criterion 'no'); never validated. */
+  websetsRejected: WebsetsRejectedItem[];
+  /** Verdict overlay keyed by claimId; survives re-collection merges. */
+  verdicts: ClaimVerdict[];
+  /** True when collect hit the poll timeout and the store is partial. */
+  collectTimedOut?: boolean;
+  /** Summed Sonar spend (USD) across validation calls. */
+  sonarCostUsd: number;
   cells: RecruiterCell[];
   budgets: RecruiterBudgets;
   usage?: { totals: unknown; byRole: unknown };
@@ -99,6 +119,10 @@ export interface RecruiterState {
 export function initialRecruiterState(config: RecruiterRunConfig): RecruiterState {
   return {
     jobSpec: config.jobSpec,
+    candidates: [],
+    websetsRejected: [],
+    verdicts: [],
+    sonarCostUsd: 0,
     cells: [],
     budgets: defaultRecruiterBudgets(config.maxValidations),
     failures: [],
@@ -131,6 +155,11 @@ export function serializeRecruiterState(state: RecruiterState): Record<string, u
     notebookDir: state.notebookDir,
     websetSpec: state.websetSpec,
     websetId: state.websetId,
+    candidates: state.candidates,
+    websetsRejected: state.websetsRejected,
+    verdicts: state.verdicts,
+    collectTimedOut: state.collectTimedOut,
+    sonarCostUsd: state.sonarCostUsd,
     cells: state.cells,
     budgets: state.budgets,
     usage: state.usage,
