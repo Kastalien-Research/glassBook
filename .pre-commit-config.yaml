@@ -1,8 +1,16 @@
-# Pre-push gate: everything CI's "Build and Test" enforces, run locally before
-# any push. Install with: prek install --hook-type pre-push
+# Local gates. Install both stages with: prek install
+# - pre-commit: prettier on the staged files only (fast)
+# - pre-push: everything CI's "Build and Test" enforces
+default_install_hook_types: [pre-commit, pre-push]
 repos:
   - repo: local
     hooks:
+      - id: prettier-staged
+        name: prettier (staged files)
+        entry: pnpm exec prettier --write --ignore-unknown
+        language: system
+        pass_filenames: true
+        stages: [pre-commit]
       - id: pre-pr-gate
         name: pre-PR gate (check-format + lint + check-types + test)
         entry: bash -c 'pnpm check-format && pnpm lint && pnpm check-types && pnpm test'
