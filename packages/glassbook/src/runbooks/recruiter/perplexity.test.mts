@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildValidationPrompt, validateClaim } from './perplexity.mjs';
+import { buildValidationPrompt, extractSonarJson, validateClaim } from './perplexity.mjs';
 import type { CandidateClaim } from './schemas.mjs';
 
 const claim: CandidateClaim = {
@@ -43,13 +43,35 @@ function sonarReply(body: {
     )) as typeof fetch;
 }
 
-describe('buildValidationPrompt (S2-frozen shape)', () => {
+describe('buildValidationPrompt (S2-frozen shape + date anchor)', () => {
   it('anchors the person and carries the disambiguation + tolerance clauses', () => {
-    const prompt = buildValidationPrompt(claim, person);
+    const prompt = buildValidationPrompt(claim, person, new Date('2026-07-05T12:00:00Z'));
     expect(prompt).toContain(person.url);
     expect(prompt).toContain('Power Systems Engineer');
     expect(prompt).toContain('not a namesake');
     expect(prompt).toContain('approximately N');
+  });
+
+  it('anchors the current date so duration/recency claims are computed against today', () => {
+    // Without this, Sonar computes "X years of experience to present" against its
+    // training-era date (observed: a true 5-10y claim refuted as "roughly 4 years").
+    const prompt = buildValidationPrompt(claim, person, new Date('2026-07-05T12:00:00Z'));
+    expect(prompt).toContain("Today's date is 2026-07-05");
+  });
+});
+
+describe('extractSonarJson (reasoning models wrap JSON in <think> blocks)', () => {
+  it('passes plain JSON through', () => {
+    expect(extractSonarJson('{"a":1}')).toBe('{"a":1}');
+  });
+
+  it('strips a <think> block preceding the JSON', () => {
+    const content = '<think>\nLet me check {dates} carefully…\n</think>\n\n{"supported":true}';
+    expect(extractSonarJson(content)).toBe('{"supported":true}');
+  });
+
+  it('throws when no JSON object is present', () => {
+    expect(() => extractSonarJson('<think>hmm</think> no json here')).toThrow();
   });
 });
 
@@ -111,6 +133,33 @@ describe('validateClaim verdict mapping (fact-checker translation table)', () =>
     });
     expect(mixed.verdict).toBe('refuted');
     expect(mixed.independentEvidence).toBe(false); // reducer will downgrade this
+  });
+
+  it('parses a reasoning-model response that prefixes the JSON with a <think> block', async () => {
+    const thinking: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '<think>\ncomputing years since May 2020…\n</think>\n' +
+                  JSON.stringify({
+                    supported: true,
+                    confidence: 'high',
+                    summary: 'over six years to date',
+                    evidence: [],
+                  }),
+              },
+            },
+          ],
+          usage: { cost: { total_cost: 0.014 } },
+        }),
+        { status: 200 },
+      );
+    const verdict = await validateClaim(claim, person, { apiKey: 'k', fetchFn: thinking });
+    expect(verdict.verdict).toBe('confirmed');
+    expect(verdict.summary).toBe('over six years to date');
   });
 
   it('never throws: a garbage response becomes unverifiable with the error recorded', async () => {

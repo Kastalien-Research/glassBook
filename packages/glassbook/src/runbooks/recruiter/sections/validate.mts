@@ -6,7 +6,7 @@ import type {
 } from '@srcbook/shared';
 import { ok, type Result } from '../../../types.mjs';
 import type { CandidateClaim } from '../schemas.mjs';
-import { sonarCostOf, type PersonContext } from '../perplexity.mjs';
+import { SONAR_MODEL, sonarCostOf, type PersonContext } from '../perplexity.mjs';
 import {
   consumeRecruiterBudget,
   type RecruiterCell,
@@ -189,7 +189,7 @@ export async function runValidate(
       cells.push({
         section: 'validate',
         input: { claim },
-        processing: { validator: 'sonar-pro', independentEvidence: verdict.independentEvidence },
+        processing: { validator: SONAR_MODEL, independentEvidence: verdict.independentEvidence },
         output: { verdict: verdict.verdict, summary: verdict.summary, evidence: verdict.evidence },
       });
       onProgress?.({

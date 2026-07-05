@@ -9,9 +9,15 @@ import type { CandidateClaim } from './schemas.mjs';
  * (specs/recruiter-runbook/scratch/findings.md): person-context anchoring won the
  * shape tournament decisively (87% of real claims settled, zero planted falsehoods
  * falsely confirmed), plus a numeric-tolerance clause for "approximately N" claims.
+ *
+ * Two post-S2 calibrations from the first live UI run (run 7bpavoa9bq6jvv2buob2n8mgtk):
+ * the prompt now anchors today's date (Sonar otherwise computes "years to present"
+ * against its training-era date — a true 5-10y-experience claim was refuted as
+ * "roughly 4 years"), and the model is sonar-reasoning-pro (CoT settles multi-step
+ * temporal claims that sonar-pro answered incoherently).
  */
 
-export const SONAR_MODEL = 'sonar-pro';
+export const SONAR_MODEL = 'sonar-reasoning-pro';
 
 export interface PersonContext {
   readonly name: string;
@@ -30,8 +36,12 @@ const NUMERIC_TOLERANCE =
   'For numeric claims phrased as "approximately N", treat values within ±1 year (for ' +
   'durations) or ±20% (for other quantities) as satisfying the claim.';
 
-/** The S2-frozen prompt (shape C + tolerance). Exported so tests can pin it. */
-export function buildValidationPrompt(claim: CandidateClaim, person: PersonContext): string {
+/** The S2-frozen prompt (shape C + tolerance) plus the date anchor. Exported so tests can pin it. */
+export function buildValidationPrompt(
+  claim: CandidateClaim,
+  person: PersonContext,
+  now: Date,
+): string {
   return [
     'Fact-check this claim about a specific person.',
     '',
@@ -43,7 +53,23 @@ export function buildValidationPrompt(claim: CandidateClaim, person: PersonConte
     '',
     DISAMBIGUATION,
     NUMERIC_TOLERANCE,
+    `Today's date is ${now.toISOString().slice(0, 10)}. Evaluate claims about durations, ` +
+      'years of experience, ages, or recency by computing against this date.',
   ].join('\n');
+}
+
+/**
+ * Sonar reasoning models emit a `<think>` block before the JSON object and
+ * `response_format` does not strip it (docs.perplexity.ai/guides/structured-outputs).
+ * Extract the JSON payload; plain JSON passes through untouched.
+ */
+export function extractSonarJson(content: string): string {
+  const thinkEnd = content.lastIndexOf('</think>');
+  const body = thinkEnd === -1 ? content : content.slice(thinkEnd + '</think>'.length);
+  const start = body.indexOf('{');
+  const end = body.lastIndexOf('}');
+  if (start === -1 || end < start) throw new Error('no JSON object in Sonar response');
+  return body.slice(start, end + 1);
 }
 
 const SonarResponseSchema = z.object({
@@ -96,6 +122,8 @@ export interface ValidateClaimOptions {
   /** Injected for tests. */
   readonly fetchFn?: typeof fetch;
   readonly retries?: number;
+  /** Injected for tests; defaults to the wall clock. Anchors the prompt's date. */
+  readonly now?: Date;
 }
 
 /** Extract Sonar's total cost (USD) from a verdict's provenance, if present. */
@@ -127,7 +155,12 @@ export async function validateClaim(
           },
           body: JSON.stringify({
             model: SONAR_MODEL,
-            messages: [{ role: 'user', content: buildValidationPrompt(claim, person) }],
+            messages: [
+              {
+                role: 'user',
+                content: buildValidationPrompt(claim, person, opts.now ?? new Date()),
+              },
+            ],
             response_format: RESPONSE_FORMAT,
             web_search_options: { search_context_size: 'medium' },
           }),
@@ -141,7 +174,9 @@ export async function validateClaim(
       { retries: opts.retries },
     );
 
-    const parsed = SonarResponseSchema.parse(JSON.parse(response.choices[0]!.message.content));
+    const parsed = SonarResponseSchema.parse(
+      JSON.parse(extractSonarJson(response.choices[0]!.message.content)),
+    );
     const verdict =
       parsed.confidence === 'low' || parsed.confidence === 'insufficient_evidence'
         ? 'unverifiable' // `supported` is unreliable here and is deliberately ignored
