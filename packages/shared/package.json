@@ -9,6 +9,7 @@
     "build": "tsc",
     "dev": "tsc --incremental --watch --project .",
     "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
     "check-types": "tsc",
     "prepublishOnly": "npm run build"
   },
@@ -18,6 +19,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.0.1",
+    "vitest": "^2.0.5"
   }
 }
