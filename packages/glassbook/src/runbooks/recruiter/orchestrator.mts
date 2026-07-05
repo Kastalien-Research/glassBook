@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import Path from 'node:path';
 import type { RecruiterPhase } from '@srcbook/shared';
 import { NotebookEmitter } from '../../emitter.mjs';
 import { createLogger, type Logger } from '../../logger.mjs';
@@ -144,13 +145,22 @@ export async function runRecruiterRunbook(
     }
   }
 
-  // 1. Intake — skipped entirely when adopting an existing Webset (--webset or resume).
+  // 1. Intake — skipped entirely when adopting an existing Webset (--webset or
+  // resume) or when executing an approved plan (--plan, checkpoint phase 2).
   if (config.websetId) state.websetId = config.websetId;
   if (state.websetId) {
     progress('intake', `adopting existing webset ${state.websetId}; intake skipped`);
     await emitter.section(
       'Intake — Skipped',
       `Adopting existing Webset \`${state.websetId}\`; the definition is not re-planned.`,
+    );
+  } else if (config.plan) {
+    state.websetSpec = config.plan;
+    progress('intake', `executing approved plan (${config.plan.criteria.length} criteria)`);
+    await emitter.section(
+      'Intake — Approved plan',
+      `Executing a human-approved Webset definition; intake planning skipped.\n\n` +
+        `\`\`\`json\n${JSON.stringify(config.plan, null, 2)}\n\`\`\``,
     );
   } else {
     progress('intake', 'translating job spec into a webset definition');
@@ -162,6 +172,24 @@ export async function runRecruiterRunbook(
       'intake',
       `webset definition ready (${intakeR.value.websetSpec.criteria.length} criteria)`,
     );
+  }
+
+  // Checkpoint (addendum D1): persist the plan for human review and stop. The
+  // caller re-enters with --plan <edited plan.json> to execute.
+  if (config.planOnly) {
+    const planDir = config.runDir ?? emitter.dir;
+    const planPath = Path.join(planDir, 'plan.json');
+    await fs.mkdir(planDir, { recursive: true });
+    await fs.writeFile(planPath, `${JSON.stringify(state.websetSpec, null, 2)}\n`);
+    await emitter.section(
+      'Plan — Awaiting approval',
+      `Webset definition written to \`${planPath}\`; no discovery has been purchased. ` +
+        `Approve or edit it, then execute with \`glassbook recruit --plan ${planPath}\`.\n\n` +
+        `\`\`\`json\n${JSON.stringify(state.websetSpec, null, 2)}\n\`\`\``,
+    );
+    progress('intake', `plan written to ${planPath}; awaiting approval`);
+    await finalize();
+    return { ok: true, notebookDir: emitter.dir, state };
   }
 
   // Websets access is needed from here on.

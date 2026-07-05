@@ -31,6 +31,7 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
     jobSpec: ctx.state.jobSpec,
     websetId: ctx.state.websetId ?? '',
     ...(ctx.state.notebookDir !== undefined ? { notebookDir: ctx.state.notebookDir } : {}),
+    requestedCount: ctx.config.count,
     discovered: ctx.state.candidates.length + ctx.state.websetsRejected.length,
     candidates: surviving,
     dropped,

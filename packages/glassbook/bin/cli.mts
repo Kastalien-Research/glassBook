@@ -6,6 +6,7 @@ import { Command, InvalidArgumentError } from 'commander';
 import { JobSpecSchema } from '@srcbook/shared';
 import { runGlassbook } from '../src/orchestrator.mjs';
 import { runRecruiterRunbook } from '../src/runbooks/recruiter/orchestrator.mjs';
+import { WebsetSpecSchema, type WebsetSpec } from '../src/runbooks/recruiter/schemas.mjs';
 import type { RecruiterRunConfig } from '../src/runbooks/recruiter/types.mjs';
 import { createLogger } from '../src/logger.mjs';
 import { formatRunSummary, parsePositiveInt } from '../src/cli-output.mjs';
@@ -176,6 +177,8 @@ interface RecruitOptions {
   params: string;
   count: number;
   webset?: string;
+  planOnly?: boolean;
+  plan?: string;
   resumeFrom?: string;
   maxValidations: number;
   runDir?: string;
@@ -201,6 +204,12 @@ program
   .requiredOption('--params <path>', 'JobSpec JSON file (see @srcbook/shared JobSpecSchema)')
   .option('--count <n>', 'target Webset size', positiveIntArg, 25)
   .option('--webset <id>', 'adopt an existing Webset (skips intake + create)')
+  .option(
+    '--plan-only',
+    'stop after intake: write the planned webset definition to <run-dir>/plan.json for review',
+    false,
+  )
+  .option('--plan <path>', 'execute an approved/edited plan.json (skips intake planning)')
   .option('--resume-from <path>', "a prior run's recruiter-run.json to hydrate state from")
   .option('--max-validations <n>', 'ceiling on Sonar validation calls', positiveIntArg, 200)
   .option('--run-dir <path>', 'where report.json / candidates.csv land (default: notebook dir)')
@@ -229,6 +238,40 @@ program
       process.exit(1);
     }
 
+    // The checkpoint flags only make sense on a fresh planning/execution pass.
+    if (opts.planOnly && (opts.webset || opts.plan || opts.resumeFrom)) {
+      process.stderr.write(
+        'Error: --plan-only cannot be combined with --webset/--plan/--resume-from\n',
+      );
+      process.exit(1);
+    }
+    if (opts.plan && opts.webset) {
+      process.stderr.write('Error: --plan and --webset both define the webset; pass one\n');
+      process.exit(1);
+    }
+
+    let planSpec: WebsetSpec | undefined;
+    if (opts.plan) {
+      let rawPlan: unknown;
+      try {
+        rawPlan = JSON.parse(fs.readFileSync(opts.plan, 'utf8'));
+      } catch (e) {
+        process.stderr.write(
+          `Error: could not read plan file ${opts.plan}: ${e instanceof Error ? e.message : String(e)}\n`,
+        );
+        process.exit(1);
+      }
+      const parsedPlan = WebsetSpecSchema.safeParse(rawPlan);
+      if (!parsedPlan.success) {
+        process.stderr.write('Error: invalid plan:\n');
+        for (const issue of parsedPlan.error.issues) {
+          process.stderr.write(`  - ${issue.path.join('.') || '(root)'}: ${issue.message}\n`);
+        }
+        process.exit(1);
+      }
+      planSpec = parsedPlan.data;
+    }
+
     const ndjson = opts.progress === 'ndjson';
     // In ndjson mode stdout carries exactly one JSON event per line; all human
     // logging moves to stderr so machine consumers can parse the stream.
@@ -239,6 +282,8 @@ program
       count: opts.count,
       maxValidations: opts.maxValidations,
       ...(opts.webset ? { websetId: opts.webset } : {}),
+      ...(opts.planOnly ? { planOnly: true } : {}),
+      ...(planSpec ? { plan: planSpec } : {}),
       ...(opts.resumeFrom ? { resumeFrom: Path.resolve(opts.resumeFrom) } : {}),
       ...(opts.runDir ? { runDir: Path.resolve(opts.runDir) } : {}),
       ...(opts.out ? { outFile: Path.resolve(opts.out) } : {}),
@@ -249,12 +294,25 @@ program
 
     try {
       const result = await runRecruiterRunbook(config, logger);
-      const t = result.state.report?.totals;
-      if (t) {
+      const rep = result.state.report;
+      if (rep) {
+        const t = rep.totals;
         logger.success(
-          `discovered ${result.state.report?.discovered} → ${t.verified} verified, ` +
+          `discovered ${rep.discovered} → ${t.verified} verified, ` +
             `${t.flagged} flagged, ${t.dropped} dropped, ${t.websetsRejected} websets-rejected ` +
             `· Sonar $${t.sonarCostUsd.toFixed(2)}`,
+        );
+        if (rep.requestedCount !== undefined && rep.discovered < rep.requestedCount) {
+          logger.warn(
+            `discovery shortfall: ${rep.discovered} of ${rep.requestedCount} requested ` +
+              `candidates found — consider loosening criteria and re-running`,
+          );
+        }
+      }
+      if (opts.planOnly && result.ok) {
+        logger.success(
+          `Plan: ${Path.join(opts.runDir ? Path.resolve(opts.runDir) : result.notebookDir, 'plan.json')} ` +
+            `(execute with --plan)`,
         );
       }
       logger.info(`Notebook: ${result.notebookDir}`);

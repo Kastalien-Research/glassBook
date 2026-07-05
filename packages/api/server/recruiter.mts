@@ -9,9 +9,11 @@ import cors from 'cors';
 import z from 'zod';
 import {
   JobSpecSchema,
+  RecruiterPlanSchema,
   RecruiterProgressEventSchema,
   RunReportSchema,
   randomid,
+  type RecruiterPlan,
   type RecruiterProgressEvent,
   type RecruiterRunStatus,
   type RunReport,
@@ -33,7 +35,14 @@ const RunOptionsSchema = z.object({
   websetId: z.string().min(1).optional(),
   maxValidations: z.number().int().nonnegative().optional(),
   resumeFrom: z.string().min(1).optional(),
+  /**
+   * Criteria-review checkpoint (addendum D1): plan only, enter
+   * 'awaiting-approval', and wait for POST /runs/:runId/approve.
+   */
+  planOnly: z.boolean().optional(),
 });
+
+type RunOptions = z.infer<typeof RunOptionsSchema>;
 
 /** Minimal child-process surface so tests can substitute a fake. */
 export interface RecruiterChild extends EventEmitter {
@@ -50,10 +59,15 @@ export interface RecruiterDeps {
 
 interface RunEntry {
   runId: string;
-  state: 'running' | 'succeeded' | 'failed';
+  state: 'running' | 'awaiting-approval' | 'succeeded' | 'failed';
+  /** Which artifact the current child produces: a plan.json or the full run. */
+  phase: 'plan' | 'execute';
   runDir: string;
+  jobSpecPath: string;
+  options: RunOptions;
   websetId?: string;
   latest?: RecruiterProgressEvent;
+  plan?: RecruiterPlan;
   report?: RunReport;
   error?: { tag: string; message: string };
 }
@@ -155,6 +169,11 @@ function wireChild(entry: RunEntry, child: RecruiterChild): void {
   });
 }
 
+async function readRunPlan(runDir: string): Promise<RecruiterPlan> {
+  const raw = await fsPromises.readFile(Path.join(runDir, 'plan.json'), 'utf8');
+  return RecruiterPlanSchema.parse(JSON.parse(raw));
+}
+
 async function finalizeRun(
   entry: RunEntry,
   code: number | null,
@@ -165,16 +184,22 @@ async function finalizeRun(
   }
   if (code === 0) {
     try {
-      const report = await readRunReport(entry.runDir);
-      entry.report = report;
-      entry.websetId = report.websetId;
-      entry.state = 'succeeded';
+      if (entry.phase === 'plan') {
+        entry.plan = await readRunPlan(entry.runDir);
+        entry.state = 'awaiting-approval';
+      } else {
+        const report = await readRunReport(entry.runDir);
+        entry.report = report;
+        entry.websetId = report.websetId;
+        entry.state = 'succeeded';
+      }
     } catch (e) {
       const error = e as Error;
+      const artifact = entry.phase === 'plan' ? 'plan.json' : 'report.json';
       entry.state = 'failed';
       entry.error = {
-        tag: 'report-error',
-        message: `glassbook recruit exited 0 but ${entry.runDir}/report.json is unreadable: ${error.message}`,
+        tag: entry.phase === 'plan' ? 'plan-error' : 'report-error',
+        message: `glassbook recruit exited 0 but ${entry.runDir}/${artifact} is unreadable: ${error.message}`,
       };
     }
     return;
@@ -195,6 +220,9 @@ function runStatus(entry: RunEntry): RecruiterRunStatus & { report?: RunReport }
     state: entry.state,
     ...(entry.websetId !== undefined ? { websetId: entry.websetId } : {}),
     ...(entry.latest !== undefined ? { latest: entry.latest } : {}),
+    ...(entry.state === 'awaiting-approval' && entry.plan !== undefined
+      ? { plan: entry.plan }
+      : {}),
     ...(entry.error !== undefined ? { error: entry.error } : {}),
     ...(entry.state === 'succeeded' && entry.report !== undefined ? { report: entry.report } : {}),
     ...(entry.state === 'succeeded' && entry.report?.notebookDir !== undefined
@@ -237,7 +265,13 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
         })),
       });
     }
-    const { count, websetId, maxValidations, resumeFrom } = options.data;
+    const { count, websetId, maxValidations, resumeFrom, planOnly } = options.data;
+    if (planOnly === true && (websetId !== undefined || resumeFrom !== undefined)) {
+      return res.status(400).json({
+        error: true,
+        result: 'planOnly cannot be combined with websetId or resumeFrom',
+      });
+    }
 
     const runId = randomid();
     const runDir = Path.join(runsDir, runId);
@@ -246,6 +280,9 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
     await fsPromises.writeFile(jobSpecPath, JSON.stringify(parsed.data, null, 2));
 
     const args = ['recruit', '--params', jobSpecPath, '--progress', 'ndjson', '--run-dir', runDir];
+    if (planOnly === true) {
+      args.push('--plan-only');
+    }
     if (websetId !== undefined) {
       args.push('--webset', websetId);
     }
@@ -259,8 +296,86 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
       args.push('--max-validations', String(maxValidations));
     }
 
-    const entry: RunEntry = { runId, state: 'running', runDir };
+    const entry: RunEntry = {
+      runId,
+      state: 'running',
+      phase: planOnly === true ? 'plan' : 'execute',
+      runDir,
+      jobSpecPath,
+      options: options.data,
+    };
     runs.set(runId, entry);
+
+    try {
+      const child = spawnCli(args);
+      wireChild(entry, child);
+    } catch (e) {
+      const error = e as Error;
+      entry.state = 'failed';
+      entry.error = { tag: 'spawn-error', message: error.message };
+    }
+
+    return res.json({ runId });
+  });
+
+  // Checkpoint approval: accept the (possibly edited) plan and start execution.
+  // Approval state is session-bound: if the api restarts between plan and
+  // approve, the run must be re-submitted (no discovery was purchased yet).
+  router.post('/runs/:runId/approve', async (req, res) => {
+    const { runId } = req.params;
+    if (!isValidRunId(runId)) {
+      return res.status(400).json({ error: true, result: `Invalid runId: ${runId}` });
+    }
+    const entry = runs.get(runId);
+    if (entry === undefined) {
+      return res.status(404).json({ error: true, result: `Unknown recruiter run: ${runId}` });
+    }
+    if (entry.state !== 'awaiting-approval') {
+      return res.status(409).json({
+        error: true,
+        result: `Run ${runId} is ${entry.state}, not awaiting-approval`,
+      });
+    }
+
+    const body = (req.body ?? {}) as { plan?: unknown };
+    const plan = RecruiterPlanSchema.safeParse(body.plan);
+    if (!plan.success) {
+      return res.status(400).json({
+        error: true,
+        result: 'Invalid plan',
+        issues: plan.error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        })),
+      });
+    }
+
+    const planPath = Path.join(entry.runDir, 'plan.json');
+    await fsPromises.writeFile(planPath, JSON.stringify(plan.data, null, 2));
+
+    const args = [
+      'recruit',
+      '--params',
+      entry.jobSpecPath,
+      '--progress',
+      'ndjson',
+      '--run-dir',
+      entry.runDir,
+      '--plan',
+      planPath,
+      // The approved plan's count is authoritative (the human may have edited
+      // it); keep the report's requestedCount in step with it.
+      '--count',
+      String(plan.data.count),
+    ];
+    if (entry.options.maxValidations !== undefined) {
+      args.push('--max-validations', String(entry.options.maxValidations));
+    }
+
+    entry.plan = plan.data;
+    entry.phase = 'execute';
+    entry.state = 'running';
+    delete entry.latest;
 
     try {
       const child = spawnCli(args);

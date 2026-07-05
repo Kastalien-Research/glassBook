@@ -4,6 +4,7 @@ import type {
   MarkdownCellType,
   CodeCellType,
   JobSpec,
+  RecruiterPlan,
   RecruiterRunStatus,
   RunReport,
   SecretWithAssociatedSessions,
@@ -402,6 +403,8 @@ export async function loadSrcbookExamples(): Promise<SrcbookExamplesResponse> {
 interface CreateRecruiterRunRequestType {
   jobSpec: JobSpec;
   count?: number;
+  /** Stop at the criteria-review checkpoint; approve via approveRecruiterRun. */
+  planOnly?: boolean;
 }
 
 interface CreateRecruiterRunResponseType {
@@ -474,6 +477,20 @@ export async function getRecruiterRunStatus(
   }
 
   return response.json();
+}
+
+export async function approveRecruiterRun(runId: string, plan: RecruiterPlan): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/recruiter/runs/${runId}/approve`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ plan }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    console.error(response);
+    throw new Error(recruiterErrorMessage(body, response.status));
+  }
 }
 
 export function recruiterRunCsvUrl(runId: string): string {

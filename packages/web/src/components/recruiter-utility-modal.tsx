@@ -97,7 +97,13 @@ export default function RecruiterUtilityModal({
     setStatus('loading');
 
     try {
-      const { runId } = await createRecruiterRun({ jobSpec, count: candidateCount });
+      // The UI flow always goes through the criteria-review checkpoint: no
+      // discovery credits are spent before a human has seen the criteria.
+      const { runId } = await createRecruiterRun({
+        jobSpec,
+        count: candidateCount,
+        planOnly: true,
+      });
       navigate(`/recruiter/runs/${runId}`);
     } catch (error) {
       console.error(error);

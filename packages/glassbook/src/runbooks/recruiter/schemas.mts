@@ -1,4 +1,5 @@
 import z from 'zod';
+import { RecruiterPlanSchema } from '@srcbook/shared';
 
 /**
  * Pipeline-internal shapes for the recruiter runbook. Report-facing shapes
@@ -49,11 +50,12 @@ export const IntakePlanModelSchema = z.object({
   ),
 });
 
-/** The full Webset definition: the intake plan plus run-level parameters. */
-export const WebsetSpecSchema = IntakePlanSchema.extend({
-  count: z.number().int().positive(),
-  entityType: z.literal('person'),
-});
+/**
+ * The full Webset definition: the intake plan plus run-level parameters. Since the
+ * criteria-review checkpoint this shape crosses the web ↔ api ↔ CLI boundary, so
+ * the schema lives in @srcbook/shared (RecruiterPlanSchema) and is aliased here.
+ */
+export const WebsetSpecSchema = RecruiterPlanSchema;
 
 export type WebsetSpec = z.infer<typeof WebsetSpecSchema>;
 

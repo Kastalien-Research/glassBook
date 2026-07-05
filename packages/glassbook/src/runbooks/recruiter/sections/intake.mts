@@ -21,7 +21,8 @@ A Webset is created from:
 - criteria (1-5): HARD REQUIREMENTS, each a single statement verifiable about a person from public web sources (e.g. "Has between 4 and 8 years of professional engineering experience", "Holds an active PE license in Texas", "Is based in the Dallas-Fort Worth area"). Every hard requirement in the job spec (years of experience, licenses/certifications, location, role) must land here. Do not spend criteria on nice-to-haves.
 - enrichments (0-10): OPTIONAL-BUT-WANTED data columns to extract per candidate (e.g. current job title and employer as text, years of professional experience as number, licenses/certifications held as text). Include columns a recruiter needs to evaluate and contact the candidate; do not duplicate a criterion as an enrichment unless the extracted value itself is useful in the spreadsheet.
 
-Each criterion and each enrichment description must stand alone: it is evaluated per-candidate with no other context.`;
+Each criterion and each enrichment description must stand alone: it is evaluated per-candidate with no other context.
+Each criterion must express exactly ONE requirement. Never fuse independent requirements into a single criterion (no "X; also Y", no "X and does not Y") — split them; they are evaluated and enforced individually.`;
 
 export interface IntakeOutput {
   readonly websetSpec: WebsetSpec;

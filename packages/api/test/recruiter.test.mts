@@ -35,6 +35,16 @@ const validBody = {
   jobSpec: { jobTitle: 'Staff Engineer', jobDescription: 'Build the recruiter pipeline' },
 };
 
+function makePlan() {
+  return {
+    query: 'substation engineers near Knoxville',
+    criteria: [{ description: 'Holds an active PE license' }],
+    enrichments: [{ description: 'Current job title and employer', format: 'text' }],
+    count: 25,
+    entityType: 'person',
+  };
+}
+
 describe('recruiter routes', () => {
   let runsDir: string;
   let children: FakeChild[];
@@ -206,6 +216,99 @@ describe('recruiter routes', () => {
   it('404s for a runId with no memory entry and no report on disk', async () => {
     const { status } = await getStatus('doesnotexist');
     expect(status).toBe(404);
+  });
+
+  it('planOnly: spawns with --plan-only, surfaces the plan as awaiting-approval', async () => {
+    const runId = await startRun({ ...validBody, count: 7, planOnly: true });
+    const runDir = Path.join(runsDir, runId);
+
+    expect(spawnedArgs[0]).toContain('--plan-only');
+    expect((await getStatus(runId)).body.state).toBe('running');
+
+    fs.writeFileSync(Path.join(runDir, 'plan.json'), JSON.stringify(makePlan()));
+    children[0]!.emit('close', 0);
+
+    await vi.waitFor(async () => {
+      const { body } = await getStatus(runId);
+      expect(body.state).toBe('awaiting-approval');
+      expect((body.plan as { query: string }).query).toBe('substation engineers near Knoxville');
+    });
+  });
+
+  it('approve: writes the edited plan, respawns with --plan, and runs to succeeded', async () => {
+    const runId = await startRun({ ...validBody, maxValidations: 9, planOnly: true });
+    const runDir = Path.join(runsDir, runId);
+    fs.writeFileSync(Path.join(runDir, 'plan.json'), JSON.stringify(makePlan()));
+    children[0]!.emit('close', 0);
+    await vi.waitFor(async () => {
+      expect((await getStatus(runId)).body.state).toBe('awaiting-approval');
+    });
+
+    const edited = { ...makePlan(), count: 40 };
+    const response = await fetch(`${baseUrl}/runs/${runId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: edited }),
+    });
+    expect(response.status).toBe(200);
+
+    // The edited plan is on disk and the second child runs it.
+    const planOnDisk = JSON.parse(fs.readFileSync(Path.join(runDir, 'plan.json'), 'utf8'));
+    expect(planOnDisk.count).toBe(40);
+    expect(spawnedArgs).toHaveLength(2);
+    const args = spawnedArgs[1]!;
+    expect(args).not.toContain('--plan-only');
+    expect(args[args.indexOf('--plan') + 1]).toBe(Path.join(runDir, 'plan.json'));
+    expect(args[args.indexOf('--count') + 1]).toBe('40');
+    expect(args[args.indexOf('--max-validations') + 1]).toBe('9');
+    expect((await getStatus(runId)).body.state).toBe('running');
+
+    fs.writeFileSync(Path.join(runDir, 'report.json'), JSON.stringify(makeRunReport('ws_appr')));
+    children[1]!.emit('close', 0);
+    await vi.waitFor(async () => {
+      const { body } = await getStatus(runId);
+      expect(body.state).toBe('succeeded');
+      expect(body.websetId).toBe('ws_appr');
+    });
+  });
+
+  it('approve: 409 unless awaiting-approval, 400 on an invalid plan', async () => {
+    const runId = await startRun({ ...validBody, planOnly: true });
+    const runDir = Path.join(runsDir, runId);
+
+    // Still running the plan phase → 409.
+    const early = await fetch(`${baseUrl}/runs/${runId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: makePlan() }),
+    });
+    expect(early.status).toBe(409);
+
+    fs.writeFileSync(Path.join(runDir, 'plan.json'), JSON.stringify(makePlan()));
+    children[0]!.emit('close', 0);
+    await vi.waitFor(async () => {
+      expect((await getStatus(runId)).body.state).toBe('awaiting-approval');
+    });
+
+    // Zero criteria violates the plan schema → 400, run still awaiting.
+    const invalid = await fetch(`${baseUrl}/runs/${runId}/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: { ...makePlan(), criteria: [] } }),
+    });
+    expect(invalid.status).toBe(400);
+    expect((await getStatus(runId)).body.state).toBe('awaiting-approval');
+    expect(spawnedArgs).toHaveLength(1);
+  });
+
+  it('rejects planOnly combined with websetId', async () => {
+    const response = await fetch(`${baseUrl}/runs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...validBody, planOnly: true, websetId: 'ws_1' }),
+    });
+    expect(response.status).toBe(400);
+    expect(children).toHaveLength(0);
   });
 
   it('404s on the csv route before candidates.csv exists, then serves it as a download', async () => {

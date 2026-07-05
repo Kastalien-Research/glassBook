@@ -74,6 +74,13 @@ export interface RecruiterRunConfig {
   readonly count: number;
   /** Adopt an existing Webset (skips intake + websetCreate). */
   readonly websetId?: string;
+  /**
+   * Stop after intake: write the planned Webset definition to
+   * `<runDir>/plan.json` and exit, awaiting approval (checkpoint, addendum D1).
+   */
+  readonly planOnly?: boolean;
+  /** An approved/edited plan to execute; skips intake planning. */
+  readonly plan?: WebsetSpec;
   /** Ceiling on Sonar validation calls; sets the validate budget. */
   readonly maxValidations: number;
   /** Where report.json / candidates.csv land (defaults to the notebook dir). */
