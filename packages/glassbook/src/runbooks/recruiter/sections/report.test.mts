@@ -94,6 +94,22 @@ describe('buildRunReport', () => {
     ctx.state.notebookDir = '/tmp/audit-notebook';
     expect(buildRunReport(ctx).notebookDir).toBe('/tmp/audit-notebook');
   });
+
+  it('handles null enrichment values end-to-end (report + CSV, no throw)', () => {
+    const { ctx } = makeCtx(verdictsFor());
+    ctx.state.candidates = ctx.state.candidates.map((c, i) =>
+      i === 0
+        ? {
+            ...c,
+            enrichments: c.enrichments.map((e, j) =>
+              j === 0 ? { ...e, values: null, reasoning: null } : e,
+            ),
+          }
+        : c,
+    );
+    const csv = reportToCsv(buildRunReport(ctx));
+    expect(csv).toContain('Profile URL'); // produced, not thrown
+  });
 });
 
 describe('reportToCsv', () => {
