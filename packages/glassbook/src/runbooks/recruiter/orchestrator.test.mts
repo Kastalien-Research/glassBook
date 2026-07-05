@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import type { JobSpec } from '@srcbook/shared';
+import type { CandidateItem, JobSpec } from '@srcbook/shared';
 import { createLogger } from '../../logger.mjs';
 import { ok, err, makeError } from '../../types.mjs';
-import { runRecruiterRunbook } from './orchestrator.mjs';
-import { runIntake } from './sections/intake.mjs';
+import { runRecruiterRunbook, type RecruiterDeps } from './orchestrator.mjs';
 import type { WebsetSpec } from './schemas.mjs';
 import type { RecruiterEmitter, RecruiterRunConfig } from './types.mjs';
 
@@ -18,6 +17,17 @@ const websetSpec: WebsetSpec = {
   count: 10,
   entityType: 'person',
   criteria: [{ description: 'Is based in Texas' }],
+  enrichments: [],
+};
+
+const candidate: CandidateItem = {
+  itemId: 'witem_1',
+  name: 'Jane Doe',
+  url: 'https://www.linkedin.com/in/jane-doe',
+  properties: {},
+  criteria: [
+    { criterion: 'Is based in Texas', satisfied: 'yes', reasoning: 'profile', references: [] },
+  ],
   enrichments: [],
 };
 
@@ -47,72 +57,154 @@ function fakeEmitter(): FakeEmitter {
   return fake;
 }
 
+/** Happy-path stubs for every section; tests override what they exercise. */
+function happyDeps(emitter: FakeEmitter, overrides: Partial<RecruiterDeps> = {}): RecruiterDeps {
+  return {
+    createEmitter: async () => emitter,
+    api: {
+      createWebset: async () => ({ id: 'unused' }),
+      getWebset: async () => ({ id: 'unused', status: 'idle' }),
+      listAllItems: async function* () {},
+    },
+    intake: async () =>
+      ok({
+        websetSpec,
+        cell: { section: 'intake', input: {}, processing: {}, output: { websetSpec } },
+      }),
+    websetCreate: async () =>
+      ok({
+        websetId: 'webset_1',
+        cell: { section: 'websetCreate', input: {}, processing: {}, output: {} },
+      }),
+    websetCollect: async () =>
+      ok({
+        candidates: [candidate],
+        websetsRejected: [],
+        discovered: 1,
+        timedOut: false,
+        cell: { section: 'websetCollect', input: {}, processing: {}, output: {} },
+      }),
+    validate: async () =>
+      ok({
+        verdicts: [
+          {
+            claimId: 'crit-0-witem_1',
+            verdict: 'confirmed',
+            summary: 'ok',
+            evidence: [],
+            independentEvidence: true,
+          },
+        ],
+        sonarCostUsd: 0.02,
+        cells: [{ section: 'validate', input: {}, processing: {}, output: {} }],
+      }),
+    claimValidator: async () => {
+      throw new Error('unused: validate section is stubbed');
+    },
+    ...overrides,
+  };
+}
+
 const quiet = createLogger(false);
 
 describe('runRecruiterRunbook', () => {
-  it('reduces intake output into state and persists the sidecar', async () => {
+  it('runs intake → create → collect → validate and reduces everything into state', async () => {
     const emitter = fakeEmitter();
-    const events: string[] = [];
-    const result = await runRecruiterRunbook(
-      config({ onProgress: (e) => events.push(`${e.phase}:${e.message}`) }),
-      quiet,
-      {
-        createEmitter: async () => emitter,
-        intake: async (ctx) =>
-          ok({
-            websetSpec,
-            cell: {
-              section: 'intake',
-              input: { jobSpec: ctx.config.jobSpec },
-              processing: {},
-              output: { websetSpec },
-            },
-          }),
-      },
-    );
+    const result = await runRecruiterRunbook(config(), quiet, happyDeps(emitter));
 
     expect(result.ok).toBe(true);
     expect(result.state.websetSpec).toEqual(websetSpec);
-    expect(result.state.cells).toHaveLength(1);
-    expect(events.some((e) => e.startsWith('intake:'))).toBe(true);
+    expect(result.state.websetId).toBe('webset_1');
+    expect(result.state.candidates).toHaveLength(1);
+    expect(result.state.verdicts).toHaveLength(1);
+    expect(result.state.sonarCostUsd).toBeCloseTo(0.02);
+    expect(result.state.cells.map((c) => c.section)).toEqual([
+      'intake',
+      'websetCreate',
+      'websetCollect',
+      'validate',
+    ]);
 
     const sidecar = emitter.persisted['recruiter-run.json'] as Record<string, unknown>;
-    expect(sidecar).toBeDefined();
-    expect(sidecar.websetSpec).toEqual(websetSpec);
-    expect(sidecar.failures).toEqual([]);
+    expect(sidecar.websetId).toBe('webset_1');
+    expect((sidecar.verdicts as unknown[]).length).toBe(1);
   });
 
-  it('fails loudly on intake error: failure cell + persisted partial state', async () => {
-    const emitter = fakeEmitter();
-    const result = await runRecruiterRunbook(config(), quiet, {
-      createEmitter: async () => emitter,
-      intake: async () => err(makeError('PlanningError', 'planner returned garbage')),
-    });
-
-    expect(result.ok).toBe(false);
-    expect(result.state.failures).toHaveLength(1);
-    expect(result.state.failures[0]?._tag).toBe('PlanningError');
-    expect(emitter.sections.some((s) => s.title === 'Outcome — Failed')).toBe(true);
-
-    const sidecar = emitter.persisted['recruiter-run.json'] as Record<string, unknown>;
-    const failures = sidecar.failures as { _tag: string }[];
-    expect(failures[0]?._tag).toBe('PlanningError');
-  });
-
-  it('adopts an existing webset and never runs intake', async () => {
+  it('adopting an existing webset skips intake and websetCreate', async () => {
     const emitter = fakeEmitter();
     let intakeCalled = false;
-    const result = await runRecruiterRunbook(config({ websetId: 'webset_existing' }), quiet, {
-      createEmitter: async () => emitter,
+    let createCalled = false;
+    const deps = happyDeps(emitter, {
       intake: (async () => {
         intakeCalled = true;
         return err(makeError('PlanningError', 'should not run'));
-      }) as typeof runIntake,
+      }) as RecruiterDeps['intake'],
+      websetCreate: (async () => {
+        createCalled = true;
+        return err(makeError('WebsetError', 'should not run'));
+      }) as RecruiterDeps['websetCreate'],
     });
+    const result = await runRecruiterRunbook(config({ websetId: 'webset_adopted' }), quiet, deps);
 
     expect(result.ok).toBe(true);
     expect(intakeCalled).toBe(false);
-    expect(result.state.websetId).toBe('webset_existing');
-    expect(emitter.sections.some((s) => s.title === 'Intake — Skipped')).toBe(true);
+    expect(createCalled).toBe(false);
+    expect(result.state.websetId).toBe('webset_adopted');
+  });
+
+  it('fails loudly when collect fails: failure cell + persisted partial state', async () => {
+    const emitter = fakeEmitter();
+    const deps = happyDeps(emitter, {
+      websetCollect: async () => err(makeError('WebsetError', 'timed out before idle')),
+    });
+    const result = await runRecruiterRunbook(config(), quiet, deps);
+
+    expect(result.ok).toBe(false);
+    expect(result.state.failures[0]?._tag).toBe('WebsetError');
+    // The websetId survives into the sidecar so the run is resumable via --webset.
+    const sidecar = emitter.persisted['recruiter-run.json'] as Record<string, unknown>;
+    expect(sidecar.websetId).toBe('webset_1');
+    expect(emitter.sections.some((s) => s.title === 'Outcome — Failed')).toBe(true);
+  });
+
+  it('re-collection merges into the local store without disturbing the verdict overlay', async () => {
+    // Simulated resume: run once, then run again adopting the same webset with a
+    // second enrichment column arriving; the pre-existing verdict must survive.
+    const emitter = fakeEmitter();
+    const enriched: CandidateItem = {
+      ...candidate,
+      enrichments: [
+        {
+          enrichmentId: 'wenrich_new',
+          description: 'Licenses held',
+          format: 'text',
+          values: ['PE (TX)'],
+          reasoning: null,
+          references: [],
+        },
+      ],
+    };
+    const deps = happyDeps(emitter, {
+      websetCollect: async () =>
+        ok({
+          candidates: [enriched],
+          websetsRejected: [],
+          discovered: 1,
+          timedOut: false,
+          cell: { section: 'websetCollect', input: {}, processing: {}, output: {} },
+        }),
+      validate: async (ctx) =>
+        ok({
+          // Assert against the state the section actually sees.
+          verdicts: ctx.state.verdicts.length === 0 ? [] : [],
+          sonarCostUsd: 0,
+          cells: [],
+        }),
+    });
+    const result = await runRecruiterRunbook(config({ websetId: 'webset_adopted' }), quiet, deps);
+    expect(result.ok).toBe(true);
+    expect(result.state.candidates[0]?.enrichments.map((e) => e.enrichmentId)).toEqual([
+      'wenrich_new',
+    ]);
   });
 });

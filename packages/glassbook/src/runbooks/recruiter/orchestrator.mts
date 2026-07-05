@@ -3,8 +3,13 @@ import { NotebookEmitter } from '../../emitter.mjs';
 import { createLogger, type Logger } from '../../logger.mjs';
 import { UsageMeter } from '../../cost.mjs';
 import { runResultSection } from '../../effect-runtime.mjs';
-import type { GlassbookError } from '../../types.mjs';
+import { makeError, type GlassbookError, type Result } from '../../types.mjs';
 import { runIntake } from './sections/intake.mjs';
+import { runWebsetCreate, runWebsetCollect } from './sections/webset.mjs';
+import { runValidate, type ClaimValidator } from './sections/validate.mjs';
+import { validateClaim } from './perplexity.mjs';
+import { makeWebsetsApi, type WebsetsApi } from './websets-client.mjs';
+import { mergeCandidates, mergeRejected } from './store.mjs';
 import {
   initialRecruiterState,
   serializeRecruiterState,
@@ -19,9 +24,9 @@ import {
  * orchestrator is the only writer of RecruiterState; sections return typed Results
  * reduced here; no exceptions cross section boundaries (runResultSection).
  *
- * Current sections: intake. websetCreate/websetCollect/validate/report land next
- * (implementation-plan steps 7-9); until then a run ends after intake with the
- * definition persisted, which is still a useful dry-run of the planning step.
+ * Sections: intake → websetCreate → websetCollect → validate. The report section
+ * (implementation-plan step 9) lands next; until then a run ends after validation
+ * with the full verdict overlay persisted in the sidecar.
  */
 
 export interface RecruiterRunResult {
@@ -30,10 +35,42 @@ export interface RecruiterRunResult {
   readonly state: RecruiterState;
 }
 
-/** Injection seams so orchestration is testable without LLMs or ~/.srcbook writes. */
+/** Injection seams so orchestration is testable without LLMs, network, or ~/.srcbook writes. */
 export interface RecruiterDeps {
   readonly createEmitter?: (title: string) => Promise<RecruiterEmitter>;
   readonly intake?: typeof runIntake;
+  readonly websetCreate?: typeof runWebsetCreate;
+  readonly websetCollect?: typeof runWebsetCollect;
+  readonly validate?: typeof runValidate;
+  /** Real default reads EXA_API_KEY; tests inject a fake. */
+  readonly api?: WebsetsApi;
+  /** Real default calls Sonar with PERPLEXITY_API_KEY; tests inject a stub. */
+  readonly claimValidator?: ClaimValidator;
+}
+
+function defaultApi(): Result<WebsetsApi> {
+  const key = process.env.EXA_API_KEY;
+  if (!key) {
+    return {
+      ok: false,
+      error: makeError('ConfigError', 'EXA_API_KEY is not set (required for Websets access)'),
+    };
+  }
+  return { ok: true, value: makeWebsetsApi(key) };
+}
+
+function defaultClaimValidator(): Result<ClaimValidator> {
+  const key = process.env.PERPLEXITY_API_KEY;
+  if (!key) {
+    return {
+      ok: false,
+      error: makeError(
+        'ConfigError',
+        'PERPLEXITY_API_KEY is not set (required for claim validation)',
+      ),
+    };
+  }
+  return { ok: true, value: (claim, person) => validateClaim(claim, person, { apiKey: key }) };
 }
 
 export async function runRecruiterRunbook(
@@ -43,6 +80,9 @@ export async function runRecruiterRunbook(
 ): Promise<RecruiterRunResult> {
   const createEmitter = deps.createEmitter ?? ((title: string) => NotebookEmitter.create(title));
   const intake = deps.intake ?? runIntake;
+  const websetCreate = deps.websetCreate ?? runWebsetCreate;
+  const websetCollect = deps.websetCollect ?? runWebsetCollect;
+  const validate = deps.validate ?? runValidate;
 
   const state = initialRecruiterState(config);
   const emitter = await createEmitter(`glassBook Recruiter: ${config.jobSpec.jobTitle}`);
@@ -91,10 +131,60 @@ export async function runRecruiterRunbook(
     );
   }
 
-  // 2-5. websetCreate / websetCollect / validate / report: subsequent rungs.
+  // Websets access is needed from here on.
+  const apiR = deps.api ? { ok: true as const, value: deps.api } : defaultApi();
+  if (!apiR.ok) return fail(apiR.error);
+  const api = apiR.value;
+
+  // 2. websetCreate — skipped when adopting an existing Webset.
+  if (!state.websetId) {
+    progress('websetCreate', 'creating webset');
+    const createdR = await runResultSection('websetCreate', () => websetCreate(ctx, api));
+    if (!createdR.ok) return fail(createdR.error);
+    state.websetId = createdR.value.websetId;
+    state.cells.push(createdR.value.cell);
+    progress('websetCreate', `webset ${createdR.value.websetId} created`);
+  }
+
+  // 3. websetCollect — poll to idle, parse into the local store.
+  progress('websetCollect', 'polling webset until idle');
+  const collectR = await runResultSection('websetCollect', () =>
+    websetCollect(ctx, api, config.onProgress),
+  );
+  if (!collectR.ok) return fail(collectR.error);
+  state.candidates = mergeCandidates(state.candidates, collectR.value.candidates);
+  state.websetsRejected = mergeRejected(state.websetsRejected, collectR.value.websetsRejected);
+  state.collectTimedOut = collectR.value.timedOut;
+  state.cells.push(collectR.value.cell);
+  progress(
+    'websetCollect',
+    `collected ${collectR.value.discovered} items (${state.candidates.length} to validate, ` +
+      `${state.websetsRejected.length} websets-rejected)${collectR.value.timedOut ? ' — poll timed out; partial' : ''}`,
+  );
+
+  // 4. validate — independent verification of every claim in the local store.
+  const validatorR = deps.claimValidator
+    ? { ok: true as const, value: deps.claimValidator }
+    : defaultClaimValidator();
+  if (!validatorR.ok) return fail(validatorR.error);
+
+  progress('validate', 'validating claims via Sonar');
+  const validateR = await runResultSection('validate', () =>
+    validate(ctx, validatorR.value, config.onProgress),
+  );
+  if (!validateR.ok) return fail(validateR.error);
+  state.verdicts.push(...validateR.value.verdicts);
+  state.sonarCostUsd += validateR.value.sonarCostUsd;
+  state.cells.push(...validateR.value.cells);
+  progress(
+    'validate',
+    `${validateR.value.verdicts.length} claims processed ($${validateR.value.sonarCostUsd.toFixed(2)} Sonar)`,
+  );
+
+  // 5. report: implementation-plan step 9.
   await emitter.section(
     'Status — Partial pipeline',
-    'Sections websetCreate/websetCollect/validate/report are not yet implemented; this run ends after intake.',
+    'The report section is not yet implemented; this run ends after validation with the verdict overlay persisted.',
   );
   await finalize();
   return { ok: true, notebookDir: emitter.dir, state };
