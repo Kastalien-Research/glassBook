@@ -1,0 +1,102 @@
+{
+  "id": "webset_01kwraxmydgb84dvzgnmyscfpn",
+  "object": "webset",
+  "status": "idle",
+  "externalId": "spike-s1-recruiter-runbook-1783228187980",
+  "title": "People: Power systems engineers, Texas, 4-8 years, utility industry",
+  "searches": [
+    {
+      "id": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+      "object": "webset_search",
+      "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+      "status": "completed",
+      "query": "Mid-level power systems engineers based in Texas currently working in the electric utility industry",
+      "entity": {
+        "type": "person"
+      },
+      "criteria": [
+        {
+          "description": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+          "successRate": 58.54
+        },
+        {
+          "description": "Has between 4 and 8 years of professional engineering experience",
+          "successRate": 24.39
+        },
+        {
+          "description": "Is based in Texas",
+          "successRate": 78.05
+        }
+      ],
+      "count": 10,
+      "maxPeoplePerCompany": null,
+      "behavior": "override",
+      "exclude": [],
+      "scope": [],
+      "progress": {
+        "found": 10,
+        "analyzed": 46,
+        "completion": 100,
+        "timeLeft": 0
+      },
+      "recall": null,
+      "metadata": {},
+      "canceledAt": null,
+      "canceledReason": null,
+      "createdAt": "2026-07-05T05:09:51.963Z",
+      "updatedAt": "2026-07-05T05:10:31.361Z"
+    }
+  ],
+  "imports": [],
+  "enrichments": [
+    {
+      "id": "wenrich_cmr7c0uya005cj54vbphv0m2s",
+      "object": "webset_enrichment",
+      "status": "completed",
+      "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+      "title": "Title and Employer",
+      "description": "Current job title and employer",
+      "format": "text",
+      "options": null,
+      "instructions": "Find the person's current job title and employer in format '<Job Title> at <Employer>' with proper capitalization (e.g., 'Power Systems Engineer at ERCOT').",
+      "metadata": {},
+      "createdAt": "2026-07-05T05:09:51.922Z",
+      "updatedAt": "2026-07-05T05:16:22.137Z"
+    },
+    {
+      "id": "wenrich_cmr7c0uya005dj54v3fegh4u1",
+      "object": "webset_enrichment",
+      "status": "completed",
+      "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+      "title": "Experience (Years)",
+      "description": "Years of professional engineering experience",
+      "format": "number",
+      "options": null,
+      "instructions": "Find the total years of professional engineering experience as a plain number (e.g., 5, 7).",
+      "metadata": {},
+      "createdAt": "2026-07-05T05:09:51.922Z",
+      "updatedAt": "2026-07-05T05:16:22.137Z"
+    },
+    {
+      "id": "wenrich_cmr7c0uya005ej54v24uhhx5d",
+      "object": "webset_enrichment",
+      "status": "completed",
+      "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+      "title": "Certifications",
+      "description": "Professional licenses or certifications held (e.g. PE, EIT, NERC)",
+      "format": "text",
+      "options": null,
+      "instructions": "List all professional licenses or certifications held by the person, separated by commas, using standard abbreviations and proper capitalization (e.g., 'PE, EIT, NERC').",
+      "metadata": {},
+      "createdAt": "2026-07-05T05:09:51.922Z",
+      "updatedAt": "2026-07-05T05:16:22.137Z"
+    }
+  ],
+  "monitors": [],
+  "excludes": [],
+  "metadata": {},
+  "dashboardUrl": "https://websets.exa.ai/websets/webset_01kwraxmydgb84dvzgnmyscfpn",
+  "createdAt": "2026-07-05T05:09:51.693Z",
+  "updatedAt": "2026-07-05T05:16:22.137Z",
+  "items": []
+}

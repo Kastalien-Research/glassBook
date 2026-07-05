@@ -29,6 +29,7 @@
     "chalk": "^5.3.0",
     "commander": "^12.1.0",
     "effect": "3.21.4",
+    "exa-js": "2.3.0",
     "zod": "catalog:"
   },
   "devDependencies": {

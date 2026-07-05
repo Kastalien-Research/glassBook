@@ -1,0 +1,2419 @@
+[
+  {
+    "id": "witem_01kwray56z91tgbmv991tgbmv9",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9",
+      "description": "Paul Koberlein is a licensed Professional Electrical Engineer with 7 years 8 months of experience, currently serving as an Electrical Engineer at Lubbock Power and Light, a utility company in Texas. His expertise focuses on transmission and distribution planning in the electric utility sector, and he is based in Lubbock, Texas.",
+      "person": {
+        "name": "Paul Koberlein",
+        "location": "Lubbock, Texas, United States",
+        "position": "Electrical Engineer",
+        "company": {
+          "name": "Lubbock Power and Light",
+          "location": "Lubbock, Texas, United States"
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/C4E03AQEHqwi34j2I5g/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1592942094761?e=2147483647&v=beta&t=CNOpAKOSWgAzFE6ddutA-djWdzMBqO1BrYN6CAu6Sto",
+        "workHistory": [
+          {
+            "title": "Electrical Engineer",
+            "location": "Lubbock, Texas, United States",
+            "dates": {
+              "from": "1/2023",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/lubbock-power-and-light",
+              "name": "Lubbock Power and Light",
+              "linkedinUrl": "https://www.linkedin.com/company/lubbock-power-and-light"
+            }
+          },
+          {
+            "title": "Electrical Engineering Associate",
+            "location": null,
+            "dates": {
+              "from": "7/2018",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/lubbock-power-and-light",
+              "name": "Lubbock Power and Light",
+              "linkedinUrl": "https://www.linkedin.com/company/lubbock-power-and-light"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Bachelor of Science - BS, Electrical and Electronics Engineering",
+            "dates": {
+              "from": "2014",
+              "to": "2018"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/texas-tech-university",
+              "name": "Texas Tech University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-tech-university"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Paul Koberlein’s LinkedIn profile lists his current position as Electrical Engineer at Lubbock Power and Light, a municipal electric utility. The role of Electrical Engineer is a power‑systems engineering position, and Lubbock Power and Light is confirmed to be a utility company that provides transmission and distribution services. Therefore, he meets the criterion of currently working as a power systems engineer or similar electrical engineering role at a utility.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          },
+          {
+            "title": "Lubbock Power & Light",
+            "snippet": "You can report both electric and streetlight outages. Report an Electric Outage. To report a power outage: Call: 806-775-2509 (available 24 hours) ...",
+            "url": "https://www.mylubbock.us/358/Lubbock-Power-Light"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "Paul Koberlein’s LinkedIn profile lists a total professional experience of 7 years 8 months, which falls within the 4‑to‑8‑year range required by the criterion. The profile also identifies him as a licensed professional engineer (P.E.) and lists his current role as an Electrical Engineer, confirming that the experience is in a professional engineering capacity.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists Paul Koberlein’s location as Lubbock, Texas, United States, and his current role is Electrical Engineer at Lubbock Power and Light, a company headquartered in Texas. This directly satisfies the criterion that he is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Electrical Engineer at Lubbock Power and Light"
+        ],
+        "reasoning": "LinkedIn profile shows the current role as Electrical Engineer at Lubbock Power and Light (LP&L). This matches the requested format and capitalization for the 'Title and Employer' enrichment.",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/lubbock-power-and-light"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "7"
+        ],
+        "reasoning": "The professional engineering experience started in July 2018 (Electrical Engineering Associate). As of 2026-07-04, the period from July 2018 to July 2026 is 7 years and approximately 11 months, which corresponds to 7 full years of experience. Therefore, the answer is 7.",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "PE"
+        ],
+        "reasoning": "The LinkedIn About section states Paul Koberlein has a Professional Engineering License in Texas, which maps to the standard license abbreviation PE. Therefore, the Certifications value should be PE.",
+        "references": [
+          {
+            "title": "Paul Koberlein",
+            "snippet": "Paul Koberlein is Electrical Engineer at Lubbock Power and Light and 1 more. Based in Lubbock, Texas, United States. Studied Bachelor of Science - BS, Electrical and Electronics Engineering at Texas Tech University",
+            "url": "https://linkedin.com/in/paul-koberlein-p-e-4bba611a9"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:08.351Z",
+    "updatedAt": "2026-07-05T05:11:09.361Z"
+  },
+  {
+    "id": "witem_01kwray99vmc29cxzmmc29cxzm",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://linkedin.com/in/david-vignes-50b3a933",
+      "description": "David Vignes is a licensed Professional Engineer and current Alternative Energy Resource Manager at American Electric Power, a major utility. He has approximately 8 years of engineering experience, including roles in distribution planning and customer design, and is based in San Angelo, Texas.",
+      "person": {
+        "name": "David Vignes",
+        "location": "San Angelo, Texas, United States",
+        "position": "Alternative Energy Resource Manager",
+        "company": {
+          "name": "American Electric Power",
+          "location": "San Angelo, Texas, United States"
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/C5603AQExrtApSQr6kQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1595304640942?e=2147483647&v=beta&t=mI1LBeZff6_JOAaeGf5Bo_c_k-H_FIssbuZodzWMURE",
+        "workHistory": [
+          {
+            "title": "Alternative Energy Resource Manager",
+            "location": "San Angelo, Texas, United States",
+            "dates": {
+              "from": "11/2021",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/american-electric-power",
+              "name": "American Electric Power",
+              "linkedinUrl": "https://www.linkedin.com/company/american-electric-power"
+            }
+          },
+          {
+            "title": "Customer Design Manager",
+            "location": "San Angelo, Texas Area",
+            "dates": {
+              "from": "4/2019",
+              "to": "10/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/american-electric-power",
+              "name": "American Electric Power",
+              "linkedinUrl": "https://www.linkedin.com/company/american-electric-power"
+            }
+          },
+          {
+            "title": "Distribution Planning Engineer",
+            "location": "San Angelo, Texas Area",
+            "dates": {
+              "from": "10/2013",
+              "to": "4/2019"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/american-electric-power",
+              "name": "American Electric Power",
+              "linkedinUrl": "https://www.linkedin.com/company/american-electric-power"
+            }
+          },
+          {
+            "title": "Distribution Design",
+            "location": null,
+            "dates": {
+              "from": "5/2013",
+              "to": "10/2013"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/uc-synergetic",
+              "name": "UC Synergetic",
+              "linkedinUrl": "https://www.linkedin.com/company/uc-synergetic"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Business Administration - MBA, Business Administration and Management, General, 4.0",
+            "dates": {
+              "from": "2019",
+              "to": "2020"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/angelo-state-university",
+              "name": "Angelo State University",
+              "linkedinUrl": "https://www.linkedin.com/school/angelo-state-university"
+            }
+          },
+          {
+            "degree": "Bachelor of Science (B.S.), Electrical Engineering",
+            "dates": {
+              "from": "2009",
+              "to": "2013"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/texas-tech-university",
+              "name": "Texas Tech University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-tech-university"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "David Vignes is currently employed as Alternative Energy Resource Manager at American Electric Power, a publicly traded utility. He holds a licensed Professional Engineer credential and has prior experience as a Distribution Planning Engineer, indicating an electrical engineering background. The role title and employer satisfy the criterion of a power systems engineer or similar electrical engineering role at a utility.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://aep.com"
+          },
+          {
+            "title": "American Electric Power",
+            "snippet": "American Electric Power is a Utilities company (publicly traded) with 6,706 employees (+7.4% YoY growth), $21.9B annual revenue, founded in 1958, headquartered in Columbus, Ohio, United States. Has a $46.8B market cap. IPO 1978. AEP.com is a company that provides financial services to investors. They offer a range of services including events, presentations, filings, reports, stock and dividends, governance, regulatory, fixed income, email alerts, news, careers, and economic development. American Electric Power (AEP) is a U...",
+            "url": "https://www.linkedin.com/company/american-electric-power"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "David Vignes’ LinkedIn profile lists two engineering‑focused roles: Distribution Planning Engineer (Oct 2013–Apr 2019, 5 years 6 months) and Customer Design Manager (Apr 2019–Oct 2021, 2 years 6 months). These add up to exactly 8 years of professional engineering experience, which falls within the 4‑to‑8‑year range specified by the criterion.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          },
+          {
+            "title": "American Electric Power",
+            "snippet": "American Electric Power is a Utilities company (publicly traded) with 6,706 employees (+7.4% YoY growth), $21.9B annual revenue, founded in 1958, headquartered in Columbus, Ohio, United States. Has a $46.8B market cap. IPO 1978. AEP.com is a company that provides financial services to investors. They offer a range of services including events, presentations, filings, reports, stock and dividends, governance, regulatory, fixed income, email alerts, news, careers, and economic development. American Electric Power (AEP) is a U...",
+            "url": "https://www.linkedin.com/company/american-electric-power"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile for David Vignes lists his location as San Angelo, Texas, United States, indicating he is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          },
+          {
+            "title": "American Electric Power",
+            "snippet": "American Electric Power is a Utilities company (publicly traded) with 6,706 employees (+7.4% YoY growth), $21.9B annual revenue, founded in 1958, headquartered in Columbus, Ohio, United States. Has a $46.8B market cap. IPO 1978. AEP.com is a company that provides financial services to investors. They offer a range of services including events, presentations, filings, reports, stock and dividends, governance, regulatory, fixed income, email alerts, news, careers, and economic development. American Electric Power (AEP) is a U...",
+            "url": "https://www.linkedin.com/company/american-electric-power"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Alternative Energy Resource Manager at American Electric Power"
+        ],
+        "reasoning": "Current LinkedIn profile shows the user as 'Alternative Energy Resource Manager' at 'American Electric Power' as the current role. Formatting as '<Job Title> at <Employer>' yields 'Alternative Energy Resource Manager at American Electric Power'.",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/american-electric-power"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "12"
+        ],
+        "reasoning": "Breakdown of engineering experience from the Experience section:\n\n- Alternative Energy Resource Manager (11/2021 – Present) listed as 4 years 5 months\n\n- Customer Design Manager (4/2019 – 10/2021) listed as 2 years 6 months\n\n- Distribution Planning Engineer (10/2013 – 4/2019) listed as 5 years 6 months\n\nConvert each to months: 4y5m = 53 months, 2y6m = 30 months, 5y6m = 66 months. Total months = 53 + 30 + 66 = 149 months.\n\nConvert to years: 149 months ÷ 12 = 12 years with 5 months remaining (i.e., 12y5m).\n\nFor the requested plain number of years, we take the integer part: 12 years.\n\nTherefore, the answer is 12.",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "PE, Being an Effective Team Member"
+        ],
+        "reasoning": "LinkedIn profile highlights list two certifications: Professional Engineer (PE) and a LinkedIn Learning certificate titled 'Being an Effective Team Member'. Therefore the certifications are: PE, Being an Effective Team Member.",
+        "references": [
+          {
+            "title": "David Vignes",
+            "snippet": "David Vignes is Alternative Energy Resource Manager at American Electric Power. Previously worked at UC Synergetic (Distribution Design - 5m) and 2 more. Based in San Angelo, Texas, United States. Studied Master of Business Administration - MBA, Business Administration and Management, General, 4.0 at Angelo State University",
+            "url": "https://linkedin.com/in/david-vignes-50b3a933"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://linkedin.com/learning/certificates/f7b5a0112bc3886771caa1219c80f86b5da1c9eca073b251470ca453ec794fd2?trk=public_profile_certification-title"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:12.539Z",
+    "updatedAt": "2026-07-05T05:10:53.387Z"
+  },
+  {
+    "id": "witem_01kwray9x3ht6m1erhht6m1erh",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b",
+      "description": "Julian Thekkemathiote is a Senior Power Systems Engineer at Electric Power Engineers, with nearly 8 years of experience in electrical and power systems engineering; based in Austin, Texas, he specializes in power system analysis, renewable energy interconnection, and energy market studies, with a background in research, project management, and technical analysis.",
+      "person": {
+        "name": "Julian Thekkemathiote",
+        "location": "Austin, Texas, United States",
+        "position": "Senior Power Systems Engineer",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": "Austin, Texas, United States"
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/D5603AQGe5Rt3LG3Npg/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1684795289737?e=2147483647&v=beta&t=mcrUEcRchSU3umWqCoDZmX7B-OGxA9_v-hvhFp22NWQ",
+        "workHistory": [
+          {
+            "title": "Senior Power Systems Engineer",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "8/2024",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power System Engineer",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "8/2021",
+              "to": "7/2024"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Electrical Engineering Intern",
+            "location": null,
+            "dates": {
+              "from": "1/2021",
+              "to": "5/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers, Inc",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Graduate Research Assistant",
+            "location": "College Station, Texas, United States",
+            "dates": {
+              "from": "5/2020",
+              "to": "1/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/texas-a%26m-university",
+              "name": "Texas A&M University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-a%26m-university"
+            }
+          },
+          {
+            "title": "Graduate Trainee",
+            "location": "Gujarat, India",
+            "dates": {
+              "from": "3/2019",
+              "to": "8/2019"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/bombardier",
+              "name": "BOMBARDIER",
+              "linkedinUrl": "https://www.linkedin.com/company/bombardier"
+            }
+          },
+          {
+            "title": "Electrical Engineering Intern",
+            "location": "Gujarat, India",
+            "dates": {
+              "from": "6/2017",
+              "to": "7/2017"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/larsen-%26-toubro-limited",
+              "name": "Larsen & Toubro Limited",
+              "linkedinUrl": "https://www.linkedin.com/company/larsen-%26-toubro-limited"
+            }
+          },
+          {
+            "title": "Director Of Events",
+            "location": "Tamil Nadu, India",
+            "dates": {
+              "from": "7/2016",
+              "to": "5/2017"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/vit-trekking-club",
+              "name": "VIT Trekking Club",
+              "linkedinUrl": "https://www.linkedin.com/company/vit-trekking-club"
+            }
+          },
+          {
+            "title": "Research And Development Intern",
+            "location": "Gujarat, India",
+            "dates": {
+              "from": "5/2016",
+              "to": "6/2016"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/raychem-rpg-ltd-",
+              "name": "Raychem RPG (P) Ltd.",
+              "linkedinUrl": "https://www.linkedin.com/company/raychem-rpg-ltd-"
+            }
+          },
+          {
+            "title": "Trainee",
+            "location": "Gujarat, India",
+            "dates": {
+              "from": "5/2016",
+              "to": "5/2016"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/gujarat-industries-power-company-ltd---india",
+              "name": "Gujarat Industries Power Company Ltd - India",
+              "linkedinUrl": "https://www.linkedin.com/company/gujarat-industries-power-company-ltd---india"
+            }
+          },
+          {
+            "title": "Editorial And Management Core Committee Member",
+            "location": "Tamil Nadu, India",
+            "dates": {
+              "from": "7/2015",
+              "to": "5/2016"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/vit-trekking-club",
+              "name": "VIT Trekking Club",
+              "linkedinUrl": "https://www.linkedin.com/company/vit-trekking-club"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00",
+            "dates": {
+              "from": "2019",
+              "to": "2021"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/texas-a&m-university",
+              "name": "Texas A&M University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-a&m-university"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Julian’s LinkedIn profile lists his current role as Senior Power Systems Engineer at Electric Power Engineers (EPE) LLC, with a start date of August 2024 and no end date, indicating he is presently employed there. EPE is an energy‑engineering consulting firm, as confirmed by its own website and LinkedIn page, which describe the company as an “energy engineering consultant” providing services to utilities, developers, and other energy stakeholders. The role title and company type match the criterion of a power systems engineer or similar electrical engineering role at an energy consultancy.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "Electric Power Engineers offers full-service electrical / energy engineering consulting services for utilities, developers and more.",
+            "url": "https://epeconsulting.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "Julian Thekkemathiote’s LinkedIn profile lists a total professional experience of 7 years 11 months, which falls within the 4‑to‑8‑year range required by the criterion. The profile also shows a senior engineering role and other engineering positions, confirming that the experience is professional engineering work.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists the person’s location as Austin, Texas, United States, and the current role is at Texas A&M University in Texas. This confirms the person is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Senior Power Systems Engineer at Electric Power Engineers"
+        ],
+        "reasoning": "Based on the LinkedIn profile highlights, the current role is Senior Power Systems Engineer at Electric Power Engineers. Therefore, the answer is Senior Power Systems Engineer at Electric Power Engineers.",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/epeconsulting"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://epeconsulting.com"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "6"
+        ],
+        "reasoning": "From the Experience section, durations (in months) are: Aug-2024 to Present = 23 months; Aug-2021 to Jul-2024 = 35 months; Jan-2021 to May-2021 = 4 months; May-2020 to Jan-2021 = 8 months; Mar-2019 to Aug-2019 = 5 months; Jun-2017 to Jul-2017 = 1 month; May-2016 to Jun-2016 = 1 month; May-2016 to May-2016 = 0 months. Total = 23 + 35 + 4 + 8 + 5 + 1 + 1 + 0 = 77 months. 77 months = 6 years and 5 months (since 77 ÷ 12 = 6.4167). Therefore, the answer is 6.",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Developing Your Emotional Intelligence, Six Sigma Foundations, Python for Data Science and Machine Learning"
+        ],
+        "reasoning": "LinkedIn profile shows a Licenses & Certifications section with three entries: Developing Your Emotional Intelligence; Six Sigma Foundations; Python for Data Science and Machine Learning. These are the certifications to populate the column in order separated by commas.",
+        "references": [
+          {
+            "title": "Julian Thekkemathiote",
+            "snippet": "Julian Thekkemathiote is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Electric Power Engineers, Inc (Electrical Engineering Intern - 4m), Texas A&M University (Graduate Research Assistant - 8m), BOMBARDIER (Graduate Trainee - 5m) and 6 more. Based in Austin, Texas, United States. Studied Master of Engineering - MEng, Electrical Engineering - Energy and Power, 3.67/4.00 at Texas A&M University",
+            "url": "https://linkedin.com/in/julian-thekkemathiote-65187012b"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:13.155Z",
+    "updatedAt": "2026-07-05T05:11:03.211Z"
+  },
+  {
+    "id": "witem_01kwrayby5b7092qzbb7092qzb",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/juan-barrera-028083120",
+      "description": "Juan Barrera is a Senior Power Systems Engineer at Electric Power Engineers, a global energy consulting firm, with 7 years of experience in electrical engineering and transmission planning; based in Amarillo, Texas.",
+      "person": {
+        "name": "Juan Barrera",
+        "location": "Amarillo, Texas, United States",
+        "position": "Senior Power Systems Engineer",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": null
+        },
+        "pictureUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "workHistory": [
+          {
+            "title": "Senior Power Systems Engineer",
+            "location": null,
+            "dates": {
+              "from": "11/2024",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Transmission Planning Engineer",
+            "location": null,
+            "dates": {
+              "from": "6/2019",
+              "to": "11/2024"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/xcel-energy",
+              "name": "Xcel Energy",
+              "linkedinUrl": "https://www.linkedin.com/company/xcel-energy"
+            }
+          }
+        ],
+        "educationHistory": []
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Juan Barrera’s LinkedIn profile lists his current role as a Senior Power Systems Engineer at Electric Power Engineers (EPE).  EPE is described as a global advisory and engineering firm that provides energy engineering consulting services, which qualifies it as an energy consultancy.  The role title itself is a power systems engineer, a type of electrical engineering position.  Therefore, he meets the criterion of currently working as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "juan barrera | Senior Power Systems Engineer",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          },
+          {
+            "title": "Electric Power Engineers - LinkedIn",
+            "snippet": "Electric Power Engineers (EPE) is a global advisory and engineering firm advancing grid reliability, resilience, flexibility, ...",
+            "url": "https://www.linkedin.com/company/epeconsulting"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "At Electric Power Engineers, we are unwavering in our passion for innovation. We're committed to solving today's energy challenges, shaping tomorrow's ...",
+            "url": "https://epeconsulting.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "Juan Barrera’s LinkedIn profile lists 7 years of total professional experience, which falls squarely within the 4‑to‑8‑year range specified by the criterion. His listed roles—Engineer, Transmission Planning and Senior Power Systems Engineer—are engineering positions, confirming the experience is in the engineering field.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "juan barrera | Senior Power Systems Engineer",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists the location as Amarillo, Texas, United States (US), which confirms the person is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "juan barrera | Senior Power Systems Engineer",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Senior Power Systems Engineer at Electric Power Engineers"
+        ],
+        "reasoning": "Based on the LinkedIn highlights for Juan Barrera, the current role shown is Senior Power Systems Engineer at Electric Power Engineers, which matches the requested format '<Job Title> at <Employer>'. Therefore the enrichment is the exact string. Supporting sources are the LinkedIn profile and the EPE company page in the highlights.",
+        "references": [
+          {
+            "title": "Juan Barrera",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/epeconsulting"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "7"
+        ],
+        "reasoning": "From the profile highlights: Senior Power Systems Engineer at Electric Power Engineers (Nov 2024 - Present) = 1 year 7 months, and Transmission Planning Engineer at Xcel Energy (Jun 2019 - Nov 2024) = 5 years 5 months. Sum: 1y7m + 5y5m = 6y12m = 7y0m, i.e., 7 years of professional engineering experience. Therefore, the answer is 7.",
+        "references": [
+          {
+            "title": "Juan Barrera",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": null,
+        "reasoning": "LinkedIn profile for Juan Barrera does not list any certifications or professional licenses in the provided content; no other verified sources show certifications for this individual; therefore, Certifications = null.",
+        "references": [
+          {
+            "title": "Juan Barrera",
+            "snippet": "Juan Barrera is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at Xcel Energy (Transmission Planning Engineer - 5y 5m). Based in Amarillo, Texas, United States",
+            "url": "https://www.linkedin.com/in/juan-barrera-028083120"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:15.237Z",
+    "updatedAt": "2026-07-05T05:11:09.723Z"
+  },
+  {
+    "id": "witem_01kwrayc7c1720ry511720ry51",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/meet-patel-102b54119",
+      "description": "Power Systems Engineer at Electric Power Engineers, Inc, an energy consultancy; 6+ years of professional experience in electrical engineering; based in Round Rock, Texas.",
+      "person": {
+        "name": "Meet Patel",
+        "location": "Round Rock, Texas, United States",
+        "position": "Power Systems Engineer III",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": null
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/C5103AQGXoZLlig4e0A/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1545314370310?e=2147483647&v=beta&t=TMK-_xGZkwNHfqoHcLuVBtnY47p5QQoRyt_lvNGL4Ig",
+        "workHistory": [
+          {
+            "title": "Power Systems Engineer III",
+            "location": null,
+            "dates": {
+              "from": "1/2025",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power Systems Engineer II",
+            "location": null,
+            "dates": {
+              "from": "1/2024",
+              "to": "12/2024"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power Systems Engineer I",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "7/2021",
+              "to": "12/2023"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Educational Consultant",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "8/2020",
+              "to": "12/2020"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/richard-s-rainwater",
+              "name": "Richard's Rainwater",
+              "linkedinUrl": "https://www.linkedin.com/company/richard-s-rainwater"
+            }
+          },
+          {
+            "title": "Graduate Teaching Assistant",
+            "location": "Austin, Texas Area",
+            "dates": {
+              "from": "1/2020",
+              "to": "5/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/theuniversityoftexasataustin-",
+              "name": "The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/company/theuniversityoftexasataustin-"
+            }
+          },
+          {
+            "title": "Student Assistant",
+            "location": "Austin, Texas Area",
+            "dates": {
+              "from": "9/2019",
+              "to": "1/2020"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/theuniversityoftexasataustin-",
+              "name": "The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/company/theuniversityoftexasataustin-"
+            }
+          },
+          {
+            "title": "Trainee",
+            "location": "Vadodara Area, India",
+            "dates": {
+              "from": "12/2018",
+              "to": "12/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/abb",
+              "name": "ABB",
+              "linkedinUrl": "https://www.linkedin.com/company/abb"
+            }
+          },
+          {
+            "title": "Intern",
+            "location": "Vadodara, Gujarat, India",
+            "dates": {
+              "from": "5/2018",
+              "to": "6/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/l%26t-power",
+              "name": "L&T POWER LIMITED",
+              "linkedinUrl": "https://www.linkedin.com/company/l%26t-power"
+            }
+          },
+          {
+            "title": "Vice Chair Person IEEE Student Branch",
+            "location": "Anand, Gujarat, India",
+            "dates": {
+              "from": "12/2017",
+              "to": "11/2018"
+            },
+            "company": {
+              "id": null,
+              "name": "BIRLA VISHVAKARMA MAHA VIDHYALAYA(GIA), V.V.NAGAR 007",
+              "linkedinUrl": null
+            }
+          },
+          {
+            "title": "Intern",
+            "location": "Anand, Gujarat, India",
+            "dates": {
+              "from": "5/2017",
+              "to": "6/2017"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/elecon-engineering-company",
+              "name": "Elecon Engineering Company",
+              "linkedinUrl": "https://www.linkedin.com/company/elecon-engineering-company"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Science - MS, Electrical and Computer Engineering- Energy Systems",
+            "dates": {
+              "from": "2019",
+              "to": "2021"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/cockrell-school-of-engineering-the-university-of-texas-at-austin",
+              "name": "Cockrell School of Engineering, The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/school/cockrell-school-of-engineering-the-university-of-texas-at-austin"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Meet Patel’s LinkedIn profile lists a current role as Power Systems Engineer III at Electric Power Engineers, Inc (1/2025‑Present).  Electric Power Engineers is described in multiple sources as an energy‑engineering consulting firm that provides services to utilities, developers, and other energy stakeholders, qualifying it as an energy consultancy.  Therefore, Meet Patel is currently working as a power systems engineer at an energy consultancy, satisfying the criterion.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "meet patel | Power Systems Engineer I",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "Electric Power Engineers offers full-service electrical / energy engineering consulting services for utilities, developers and more.",
+            "url": "https://epeconsulting.com"
+          },
+          {
+            "title": "Electric Power Engineers - LinkedIn",
+            "snippet": "EPE provides full-spectrum consulting, grid modeling, and innovative software solutions to support new generation interconnection (including ...",
+            "url": "https://www.linkedin.com/company/epeconsulting"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "The LinkedIn profile for Meet Patel lists a total professional experience of 6 years 1 month, which falls within the 4‑to‑8‑year range specified in the criterion. The role is a Power Systems Engineer at Electric Power Engineers, Inc, a professional engineering position. Therefore, the criterion is satisfied.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "meet patel | Power Systems Engineer I",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists the location as \"Round Rock, Texas, United States (US)\", which is in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "meet patel | Power Systems Engineer I",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Power Systems Engineer III at Electric Power Engineers, Inc"
+        ],
+        "reasoning": "From Meet Patel's LinkedIn highlights, the current title is 'Power Systems Engineer III' and the employer is 'Electric Power Engineers, Inc'. This is evidenced by the highlighted line 'Power Systems Engineer III at Electric Power Engineers, Inc' and the 'Power Systems Engineer III (Current)' entry, confirming the current role. Therefore, the Title and Employer enrichment should be 'Power Systems Engineer III at Electric Power Engineers, Inc'.",
+        "references": [
+          {
+            "title": "Meet Patel",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://epeconsulting.com"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "5"
+        ],
+        "reasoning": "From the Experience section, engineer roles and dates are:\n\n- Power Systems Engineer I: Jul 2021 – Dec 2023 = 2 years 5 months (29 months)\n\n- Power Systems Engineer II: Jan 2024 – Dec 2024 = 11 months\n\n- Power Systems Engineer III: Jan 2025 – Present (as of 2026-07-04) = 1 year 6 months = 18 months\n\nEngineering-related internships/trainees:\n\n- Elecon Engineering (May 2017 – Jun 2017) = 1 month\n\n- L&T Power (May 2018 – Jun 2018) = 1 month\n\n- ABB Trainee (Dec 2018 – Dec 2018) = 0 months\n\nTotal months = 29 + 11 + 18 + 1 + 1 + 0 = 60 months = 5 years.\n\nTherefore, the answer is 5.",
+        "references": [
+          {
+            "title": "Meet Patel",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": null,
+        "reasoning": "No licenses or certifications listed on Meet Patel's LinkedIn profile. Supplemental web searches for 'Meet Patel' in power systems engineering did not yield credible, corroborated certifications (PE, EIT, NERC) tied to this individual. Therefore, the Certifications field cannot be populated.",
+        "references": [
+          {
+            "title": "Meet Patel",
+            "snippet": "Meet Patel - Power Systems Engineer at Electric Power Engineers, Inc. Previously worked at Richard's Rainwater (Educational Consultant - 4m), The University of Texas at Austin (Graduate Teaching Assistant - 1y 4m), The University of Texas at Austin (Student Assistant - 4m) and 6 more. Based in Round Rock, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering- Energy Systems at Cockrell School of Engineering, The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/meet-patel-102b54119"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:15.532Z",
+    "updatedAt": "2026-07-05T05:11:10.490Z"
+  },
+  {
+    "id": "witem_01kwrayce8v1fgpgbvv1fgpgbv",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/aditya-kumar-06690116a",
+      "description": "Aditya Kumar is a Power Systems Engineer III at Electric Power Engineers, a global energy consultancy; he has 7 years 11 months of professional experience in electrical power systems, including testing and stability analysis, and is based in Houston, Texas. He specializes in power system modeling, injection analysis, and generator interconnections, with proficiency in PSS/E, PSCAD, MATLAB, and AutoCAD, and holds certifications in AutoCAD Electrical and Python.",
+      "person": {
+        "name": "Aditya Kumar",
+        "location": "Houston, Texas, United States",
+        "position": "Power Systems Engineer III",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": null
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/C4D03AQHSww1kkFlERQ/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1659730401231?e=2147483647&v=beta&t=q5JtGVYUdhVAhZtTvv9j-LKdRAaZV244huWayjIazC8",
+        "workHistory": [
+          {
+            "title": "Power Systems Engineer III",
+            "location": null,
+            "dates": {
+              "from": "1/2026",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power System Engineer II",
+            "location": null,
+            "dates": {
+              "from": "1/2025",
+              "to": "1/2026"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power System Engineer I",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "1/2024",
+              "to": "1/2025"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Summer Intern",
+            "location": "Charlotte, North Carolina, United States",
+            "dates": {
+              "from": "5/2023",
+              "to": "8/2023"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/timmons-group",
+              "name": "Timmons Group",
+              "linkedinUrl": "https://www.linkedin.com/company/timmons-group"
+            }
+          },
+          {
+            "title": "Graduate Assistant",
+            "location": "Houston, Texas, United States",
+            "dates": {
+              "from": "8/2022",
+              "to": "5/2023"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/university-of-houston",
+              "name": "University of Houston",
+              "linkedinUrl": "https://www.linkedin.com/company/university-of-houston"
+            }
+          },
+          {
+            "title": "Project Engineer",
+            "location": "Kashipur, Uttaranchal",
+            "dates": {
+              "from": "7/2019",
+              "to": "7/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/naini-papers-limited",
+              "name": "Naini Group of Industries",
+              "linkedinUrl": "https://www.linkedin.com/company/naini-papers-limited"
+            }
+          },
+          {
+            "title": "Internship",
+            "location": "Tanakpur, Uttarakhand, India",
+            "dates": {
+              "from": "5/2018",
+              "to": "7/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/nhpclimited",
+              "name": "NHPC Limited",
+              "linkedinUrl": "https://www.linkedin.com/company/nhpclimited"
+            }
+          },
+          {
+            "title": "Volunteer",
+            "location": "Uttarakhand, India",
+            "dates": {
+              "from": "8/2016",
+              "to": "5/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/national-service-scheme",
+              "name": "National Service Scheme",
+              "linkedinUrl": "https://www.linkedin.com/company/national-service-scheme"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "3.9/4.0",
+            "dates": {
+              "from": "2022",
+              "to": "2024"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/university-of-houston",
+              "name": "University of Houston",
+              "linkedinUrl": "https://www.linkedin.com/school/university-of-houston"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Aditya Kumar’s LinkedIn profile lists his current role as Power Systems Engineer III at Electric Power Engineers, a company identified through web search as a global energy‑engineering consulting firm. The profile confirms the position is a power systems engineering role and the company is an energy consultancy, meeting the criterion of working at a utility, ISO/RTO, or energy consultancy.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "aditya kumar | Power System Engineer I",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "At Electric Power Engineers, we are unwavering in our passion for innovation. We're committed to solving today's energy challenges, shaping tomorrow's ...",
+            "url": "https://epeconsulting.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "Aditya Kumar’s LinkedIn profile lists a total professional experience of 7 years 11 months, which falls within the 4‑to‑8‑year range required by the criterion. The profile also details engineering roles (Power Systems Engineer III at Electric Power Engineers and earlier testing roles for transformers, circuit breakers, etc.) confirming that the experience is professional engineering work.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "aditya kumar | Power System Engineer I",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists the person’s location as \"Houston, Texas, United States (US)\", which is in Texas. The current position is also based in Houston, confirming the Texas base.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "aditya kumar | Power System Engineer I",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Power Systems Engineer III at Electric Power Engineers"
+        ],
+        "reasoning": "From LinkedIn profile highlights, the current role is Power Systems Engineer III at Electric Power Engineers.",
+        "references": [
+          {
+            "title": "Aditya Kumar",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.epeconsulting.com"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/epeconsulting"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "7"
+        ],
+        "reasoning": "From the LinkedIn highlights for Aditya Kumar, the profile explicitly lists Total Experience: 7 years and 11 months. To express as a plain number of years (as requested), convert to an integer by taking the full-year count (i.e., floor of 7.916... years), which equals 7. Therefore, the numeric value for the Experience (Years) enrichment is 7.",
+        "references": [
+          {
+            "title": "Aditya Kumar",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "AutoCAD Electrical (Udemy), Crash Course on Python (Google), Python Data Structure (University of Michigan), MATLAB/Simulink for Power Electronics Simulations (Udemy), Industrial IoT Markets and Security (Coursera), Introduction to Power Electronics (Coursera), Introduction to the Internet of Things and Embedded Systems (Coursera), Electric Power System (Coursera), Motors and Motor Control Circuits (Coursera), Sensors and Sensor Circuit Design (Coursera)"
+        ],
+        "reasoning": "Certifications were extracted from Aditya Kumar's LinkedIn Licenses & Certifications section. The ten listed certificates are AutoCAD Electrical (Udemy), Crash Course on Python (Google), Python Data Structure (University of Michigan), MATLAB/Simulink for Power Electronics Simulations (Udemy), Industrial IoT Markets and Security (Coursera), Introduction to Power Electronics (Coursera), Introduction to the Internet of Things and Embedded Systems (Coursera), Electric Power System (Coursera), Motors and Motor Control Circuits (Coursera), and Sensors and Sensor Circuit Design (Coursera).",
+        "references": [
+          {
+            "title": "Aditya Kumar",
+            "snippet": "Aditya Kumar - Power Systems Engineer | PSS/E, TARA, PSCAD, AutoCad, ETAP, Aspen. Previously worked at Timmons Group (Summer Intern - 3m), University of Houston (Graduate Assistant - 9m), Naini Group of Industries (Project Engineer - 3y) and 4 more. Based in Houston, Texas, United States. Studied 3.9/4.0 at University of Houston",
+            "url": "https://www.linkedin.com/in/aditya-kumar-06690116a"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://udemy.com/certificate/UC-04f18941-3fd7-4d85-a633-996453cc6237/"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/share/dedd18b32f085bccf314df20bc8cc1f7"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/share/3c388d0445b774814f70177efa51ebef"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://udemy.com/certificate/UC-6db19a97-25f4-4d9d-b785-78e3c1c3e634/"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/K49QW73XMXYP"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/BWHX7NVFAX4C"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/WYHHKBEFPW4F"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/BNYMW8Q3HMEK"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/HHH2Z4BUZUNG"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/HYPDVS4KL7FJ"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:15.752Z",
+    "updatedAt": "2026-07-05T05:11:21.361Z"
+  },
+  {
+    "id": "witem_01kwraycgpehbr8s8eehbr8s8e",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/kameelkishek",
+      "description": "Kameel Kishek is a Power Systems Engineer at Zero-Emission Grid, an energy consultancy specializing in grid interconnection and power systems engineering; has nearly 5 years of engineering experience; based in Austin, Texas.",
+      "person": {
+        "name": "MSc Kameel Kishek",
+        "location": "Austin, Texas, United States",
+        "position": "Power System Analytics Engineer",
+        "company": {
+          "name": "Zero-Emission Grid",
+          "location": "Houston, Texas, US"
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/D5603AQF0ZMoc1FoVqQ/profile-displayphoto-scale_200_200/B56ZiuPikHG4Ag-/0/1755269966931?e=2147483647&v=beta&t=0AiMokE4f-08VQMy1cLTwCNauk6Fvc2IHSVq9NqAu8E",
+        "workHistory": [
+          {
+            "title": "Power System Analytics Engineer",
+            "location": "Houston, Texas, US",
+            "dates": {
+              "from": "4/2026",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/zero-emission-grid-llc",
+              "name": "Zero-Emission Grid",
+              "linkedinUrl": "https://www.linkedin.com/company/zero-emission-grid-llc"
+            }
+          },
+          {
+            "title": "Practice Consultant - Energy Transition",
+            "location": "Austin, Texas, US",
+            "dates": {
+              "from": "1/2026",
+              "to": "4/2026"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/clearesult",
+              "name": "CLEAResult",
+              "linkedinUrl": "https://www.linkedin.com/company/clearesult"
+            }
+          },
+          {
+            "title": "Senior Analyst - Energy Transition",
+            "location": "Austin, Texas, US",
+            "dates": {
+              "from": "7/2023",
+              "to": "1/2026"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/clearesult",
+              "name": "CLEAResult",
+              "linkedinUrl": "https://www.linkedin.com/company/clearesult"
+            }
+          },
+          {
+            "title": "Strategic Initiatives Graduate Intern",
+            "location": "Austin, TX, US",
+            "dates": {
+              "from": "1/2023",
+              "to": "5/2023"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/lcra",
+              "name": "LCRA",
+              "linkedinUrl": "https://www.linkedin.com/company/lcra"
+            }
+          },
+          {
+            "title": "Transmission Reliability Engineer Intern",
+            "location": "Austin, TX, US",
+            "dates": {
+              "from": "6/2022",
+              "to": "8/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/lcra",
+              "name": "LCRA",
+              "linkedinUrl": "https://www.linkedin.com/company/lcra"
+            }
+          },
+          {
+            "title": "Graduate Research Assistant",
+            "location": "Austin, TX, US",
+            "dates": {
+              "from": "1/2022",
+              "to": "6/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/theuniversityoftexasataustin-",
+              "name": "The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/company/theuniversityoftexasataustin-"
+            }
+          },
+          {
+            "title": "Operations And Maintenance Engineer",
+            "location": "Zahran, Amman, JO",
+            "dates": {
+              "from": "9/2020",
+              "to": "8/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/mustakbal-clean-tech",
+              "name": "Mustakbal Clean Tech",
+              "linkedinUrl": "https://www.linkedin.com/company/mustakbal-clean-tech"
+            }
+          },
+          {
+            "title": "Engineer Intern",
+            "location": "Zahran, Amman, JO",
+            "dates": {
+              "from": "7/2020",
+              "to": "9/2020"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/mustakbal-clean-tech",
+              "name": "Mustakbal Clean Tech",
+              "linkedinUrl": "https://www.linkedin.com/company/mustakbal-clean-tech"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master's degree, Energy and Earth Resources",
+            "dates": {
+              "from": "2021",
+              "to": "2023"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/theuniversityoftexasataustin-",
+              "name": "The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/school/theuniversityoftexasataustin-"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "The LinkedIn profile lists Kameel Kishek’s current position as a Power System Analytics Engineer at Zero‑Emission Grid, a company that provides grid interconnection and power‑systems engineering services to utilities and developers—i.e., an energy‑consultancy firm. This matches the criterion of working as a power‑systems engineer at a utility, ISO/RTO, or energy consultancy.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "msc kameel kishek | Power System Analytics Engineer",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          },
+          {
+            "title": "Zero-Emission Grid (ZEG)",
+            "snippet": "At ZEG, we are a powerhouse of power systems experts and software engineers, united by an unyielding commitment to the monumental task of decarbonizing the ...",
+            "url": "https://www.linkedin.com/company/zero-emission-grid-llc"
+          },
+          {
+            "title": "Zero Emission Grid",
+            "snippet": "Grid interconnection and power systems engineering experts providing electrical design, modeling, compliance, and software solutions for utilities, developers, ...",
+            "url": "https://www.zeroemissiongrid.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "The LinkedIn profile for MSc Kameel Kishek lists a total professional experience of 4 years 10 months, which is within the 4‑to‑8‑year window. The role is a Power Systems Engineer, a professional engineering position, confirming that the experience is engineering‑focused.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "msc kameel kishek | Power System Analytics Engineer",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile for MSc Kameel Kishek lists the location as Austin, Texas, United States (US), indicating that the person is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "msc kameel kishek | Power System Analytics Engineer",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Power System Analytics Engineer at Zero-Emission Grid"
+        ],
+        "reasoning": "Based on the LinkedIn highlights, the current role is Power System Analytics Engineer at Zero-Emission Grid.",
+        "references": [
+          {
+            "title": "Kameel Kishek",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/zero-emission-grid-llc"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "5"
+        ],
+        "reasoning": "From the Experience section, enumerate durations:\n\n- Engineer Intern at Mustakbal Clean Tech: 7/2020–9/2020 = 2 months\n\n- Operations And Maintenance Engineer at Mustakbal Clean Tech: 9/2020–8/2021 = 11 months\n\n- Graduate Research Assistant at UT Austin: 1/2022–6/2022 = 5 months\n\n- Transmission Reliability Engineer Intern at LCRA: 6/2022–8/2022 = 2 months\n\n- Strategic Initiatives Graduate Intern at LCRA: 1/2023–5/2023 = 4 months\n\n- Senior Analyst – Energy Transition at CLEAResult: 7/2023–1/2026 = 2 years 6 months = 30 months\n\n- Practice Consultant – Energy Transition at CLEAResult: 1/2026–4/2026 = 3 months\n\n- Power System Analytics Engineer at Zero-Emission Grid: 4/2026–Present (as of 2026-07-04) ≈ 3 months\n\nTotal months = 2 + 11 + 5 + 2 + 4 + 30 + 3 + 3 = 60 months.\n\n60 months = 5 years.\n\nTherefore, the answer is 5.",
+        "references": [
+          {
+            "title": "Kameel Kishek",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "CEM, Basic Image Classification with TensorFlow (Coursera), Data Analyst for Enterprise (Udacity), Energy Manager in Training (EMIT)"
+        ],
+        "reasoning": "Based on the LinkedIn highlights, the certifications listed are Certified Energy Manager (CEM); Basic Image Classification with TensorFlow (Coursera); Data Analyst for Enterprise (Udacity); Energy Manager in Training (EMIT).",
+        "references": [
+          {
+            "title": "Kameel Kishek",
+            "snippet": "MSc Kameel Kishek is Power System Analytics Engineer at Zero-Emission Grid. Previously worked at CLEAResult (Practice Consultant - Energy Transition - 3m), CLEAResult (Senior Analyst - Energy Transition - 2y 6m), LCRA (Strategic Initiatives Graduate Intern - 4m) and 4 more. Based in Austin, Texas, United States. Studied Master's degree, Energy and Earth Resources at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/kameelkishek"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://coursera.org/account/accomplishments/certificate/BH7ZKWGVAW9S?trk=public_profile_certification-title"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://confirm.udacity.com/PN372ACP?trk=public_profile_certification-title"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:15.830Z",
+    "updatedAt": "2026-07-05T05:10:57.908Z"
+  },
+  {
+    "id": "witem_01kwraycq906at8yb006at8yb0",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/rajarsiroy",
+      "description": "Rajarsi Roy is a GMS Application Engineer, Sr. at ERCOT, an independent system operator in Texas, with 6 years 11 months of experience in power systems and EMS solutions for utilities across North America and Europe. He specializes in Data Acquisition, RealTime/Study applications, and grid modernization; holds a master's degree in electrical engineering from the University of Houston; and is based in Austin, Texas.",
+      "person": {
+        "name": "Rajarsi Roy",
+        "location": "Austin, Texas Metropolitan Area",
+        "position": "GMS Application Engineer, Sr.",
+        "company": {
+          "name": "ERCOT",
+          "location": "Austin, Texas Metropolitan Area"
+        },
+        "pictureUrl": "https://media.licdn.com/dms/image/v2/C4E03AQFpny4YqbkoYA/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1535349505730?e=2147483647&v=beta&t=OdRVI1vgIh9Bb6BZVi-HBp3bdDk1sghqedptLSs4iTc",
+        "workHistory": [
+          {
+            "title": "GMS Application Engineer, Sr.",
+            "location": "Austin, Texas Metropolitan Area",
+            "dates": {
+              "from": "10/2025",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/ercot",
+              "name": "ERCOT",
+              "linkedinUrl": "https://www.linkedin.com/company/ercot"
+            }
+          },
+          {
+            "title": "Power Systems Software Engineer",
+            "location": "Melbourne, Florida Area",
+            "dates": {
+              "from": "9/2019",
+              "to": "10/2025"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/gevernova",
+              "name": "GE Vernova",
+              "linkedinUrl": "https://www.linkedin.com/company/gevernova"
+            }
+          },
+          {
+            "title": "Graduate Assistant",
+            "location": "University of Houston",
+            "dates": {
+              "from": "3/2019",
+              "to": "5/2019"
+            },
+            "company": {
+              "id": null,
+              "name": "The Center for Academic Support and Assessment (CASA), UH",
+              "linkedinUrl": null
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Science - MS, Electrical Engineering",
+            "dates": {
+              "from": "2018",
+              "to": "2019"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/university-of-houston",
+              "name": "University of Houston",
+              "linkedinUrl": "https://www.linkedin.com/school/university-of-houston"
+            }
+          },
+          {
+            "degree": "Bachelor of Technology - BTech, Electrical Engineering",
+            "dates": {
+              "from": "2012",
+              "to": "2016"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/maulana-abul-kalam-azad-university-of-technology-west-bengal",
+              "name": "Maulana Abul Kalam Azad University of Technology, West Bengal formerly WBUT",
+              "linkedinUrl": "https://www.linkedin.com/school/maulana-abul-kalam-azad-university-of-technology-west-bengal"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Rajarsi Roy’s current LinkedIn role is GMS Application Engineer, Sr. at ERCOT. ERCOT is an Independent System Operator (ISO) for Texas, as confirmed by Wikipedia and ERCOT’s own site. The profile also describes him as an EMS professional with a strong background in power systems, which aligns with a power‑systems‑engineer or similar electrical‑engineering role. Therefore he meets the criterion of working in a power‑systems‑engineering role at a utility/ISO/RTO.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "rajarsi roy | GMS Application Engineer, Sr.",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          },
+          {
+            "title": "Electric Reliability Council of Texas - Wikipedia",
+            "snippet": "(ERCOT) is an American organization that operates Texas' electrical grid, the Texas Interconnection, which supplies power to more than 25 million Texas customers and represents 90 percent of the state's electric load. ERCOT is the first independent system operator (ISO) in the United States. highlights: [ERCOT is the first independent system operator (ISO) in the United States]",
+            "url": "https://en.wikipedia.org/wiki/Electric_Reliability_Council_of_Texas"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "Rajarsi Roy’s LinkedIn profile lists a total professional experience of 6 years 11 months, which falls squarely within the 4‑to‑8‑year range required by the criterion. The profile also identifies him as an EMS professional in power systems, confirming that the experience is in engineering.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "rajarsi roy | GMS Application Engineer, Sr.",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile lists the location as \"Austin, Texas Metropolitan Area (US)\", which is in Texas. This directly satisfies the criterion that the person is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "rajarsi roy | GMS Application Engineer, Sr.",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "GMS Application Engineer, Sr. at ERCOT"
+        ],
+        "reasoning": "The LinkedIn profile lists the current role as 'GMS Application Engineer, Sr. at ERCOT', which matches the requested '<Job Title> at <Employer>' format. The employer ERCOT is explicitly named, and the profile page confirms the current position.",
+        "references": [
+          {
+            "title": "Rajarsi Roy",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://www.linkedin.com/company/ercot"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "6.75"
+        ],
+        "reasoning": "Engineering roles: Sep 2019 to Oct 2025 is 6 years 1 month (GE Vernova). Oct 2025 to Present is 8 months (ERCOT). Total = 6 years 1 month + 8 months = 6 years 9 months. 9 months = 0.75 year. Therefore, the total professional engineering experience is 6.75 years.",
+        "references": [
+          {
+            "title": "Rajarsi Roy",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": null,
+        "reasoning": "No Certifications or professional licenses are listed on Rajarsi Roy's LinkedIn profile. The available highlights show degrees, awards, and roles but no certifications (e.g., PE, EIT, NERC). Therefore, no Certifications data could be enriched.",
+        "references": [
+          {
+            "title": "Rajarsi Roy",
+            "snippet": "Rajarsi Roy is GMS Application Engineer, Sr. at ERCOT. Previously worked at GE Vernova (Power Systems Software Engineer - 6y 1m), The Center for Academic Support and Assessment (CASA), UH (Graduate Assistant - 2m). Based in Austin, Texas Metropolitan Area. Studied Master of Science - MS, Electrical Engineering at University of Houston",
+            "url": "https://www.linkedin.com/in/rajarsiroy"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:16.041Z",
+    "updatedAt": "2026-07-05T05:10:51.778Z"
+  },
+  {
+    "id": "witem_01kwrayd06t3j744ett3j744et",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/yamankalra97",
+      "description": "Yaman Kalra is a Senior Power Systems Engineer at Electric Power Engineers, an energy consultancy, with 6 years 8 months of experience specializing in dynamic modeling, NERC compliance, and ERCOT model testing for inverter-based resources. Based in Houston, Texas, he has expertise in power system benchmarking, ride-through validation, and regulatory studies supporting utility-scale renewable projects. His skills include coordination studies, controller, protection coordination, and report writing. He holds a Master's in Project Management and certifications in EIT, AutoCAD, and Python for Data Science. He actively supports industry standards compliance, model validation, and grid integration research, contributing to technical webinars and industry guidance.",
+      "person": {
+        "name": "Yaman Kalra",
+        "location": "Houston, Texas, United States",
+        "position": "Senior Power Systems Engineer",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": "Austin, Texas, US"
+        },
+        "pictureUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "workHistory": [
+          {
+            "title": "Senior Power Systems Engineer",
+            "location": "Austin, Texas, US",
+            "dates": {
+              "from": "1/2026",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power Systems Engineer III",
+            "location": "Austin, Texas, US",
+            "dates": {
+              "from": "8/2024",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Power Systems Engineer II",
+            "location": "Austin, Texas, US",
+            "dates": {
+              "from": "11/2022",
+              "to": "8/2024"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Relay Setting Engineer 2",
+            "location": "Bryan, Texas, US",
+            "dates": {
+              "from": "2/2022",
+              "to": "11/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/synchrogrid-limited-llc",
+              "name": "SynchroGrid",
+              "linkedinUrl": "https://www.linkedin.com/company/synchrogrid-limited-llc"
+            }
+          },
+          {
+            "title": "Relay Setting Engineer",
+            "location": "Bryan, Texas, US",
+            "dates": {
+              "from": "1/2021",
+              "to": "1/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/synchrogrid-limited-llc",
+              "name": "SynchroGrid",
+              "linkedinUrl": "https://www.linkedin.com/company/synchrogrid-limited-llc"
+            }
+          },
+          {
+            "title": "Graduate Teaching Assistant",
+            "location": "College Station, TX, US",
+            "dates": {
+              "from": "8/2020",
+              "to": "1/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/texas-a%26m-university",
+              "name": "Texas A&M University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-a%26m-university"
+            }
+          },
+          {
+            "title": "Electrical Engineering Intern",
+            "location": "Overland Park, KS, US",
+            "dates": {
+              "from": "6/2020",
+              "to": "8/2020"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/black-and-veatch",
+              "name": "Black & Veatch",
+              "linkedinUrl": "https://www.linkedin.com/company/black-and-veatch"
+            }
+          },
+          {
+            "title": "Intern",
+            "location": "Zurich, ZH, CH",
+            "dates": {
+              "from": "1/2019",
+              "to": "4/2019"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/abb",
+              "name": "ABB",
+              "linkedinUrl": "https://www.linkedin.com/company/abb"
+            }
+          },
+          {
+            "title": "Intern",
+            "location": "Greensboro, North Carolina, US",
+            "dates": {
+              "from": "6/2018",
+              "to": "8/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/schneider-electric-industrial-services",
+              "name": "Schneider Electric Industrial Services",
+              "linkedinUrl": "https://www.linkedin.com/company/schneider-electric-industrial-services"
+            }
+          },
+          {
+            "title": "Intern",
+            "location": "Vadodara, Gujarat, IN",
+            "dates": {
+              "from": "6/2017",
+              "to": "7/2017"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/shiva-engineering-services",
+              "name": "Shiva Engineering Services",
+              "linkedinUrl": "https://www.linkedin.com/company/shiva-engineering-services"
+            }
+          },
+          {
+            "title": "Business Development Intern",
+            "location": "Bengaluru, Karnataka, IN",
+            "dates": {
+              "from": "2/2017",
+              "to": "4/2017"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/the-climber",
+              "name": "The Climber",
+              "linkedinUrl": "https://www.linkedin.com/company/the-climber"
+            }
+          },
+          {
+            "title": "Sponsorship Manager",
+            "location": "Gandhinagar, Gujarat, IN",
+            "dates": {
+              "from": "1/2016",
+              "to": "4/2016"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/pdpuofficial",
+              "name": "Pandit Deendayal Petroleum University, Gandhi Nagar",
+              "linkedinUrl": "https://www.linkedin.com/company/pdpuofficial"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Science - MS Project Management",
+            "dates": {
+              "from": "2024",
+              "to": "2025"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/ucumberlands",
+              "name": "University of the Cumberlands",
+              "linkedinUrl": "https://www.linkedin.com/school/ucumberlands"
+            }
+          },
+          {
+            "degree": "Master of Science - MS Electrical Engineering",
+            "dates": {
+              "from": "2019",
+              "to": "2020"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/texas-a&m-university",
+              "name": "Texas A&M University",
+              "linkedinUrl": "https://www.linkedin.com/school/texas-a&m-university"
+            }
+          },
+          {
+            "degree": "Bachelor of Technology  Electrical Engineering",
+            "dates": {
+              "from": "2015",
+              "to": "2019"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/pdeuofficial",
+              "name": "Pandit Deendayal Energy University",
+              "linkedinUrl": "https://www.linkedin.com/school/pdeuofficial"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "Yaman Kalra’s LinkedIn profile lists his current position as Senior Power Systems Engineer at Electric Power Engineers (EPE).  The profile explicitly identifies the role as a power systems engineer and the company as an energy‑engineering consulting firm.  A web search confirms that Electric Power Engineers is an energy consultancy, not a utility or ISO/RTO.  Therefore he meets the criterion of currently working as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "yaman kalra | Senior Power Systems Engineer",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "Electric Power Engineers offers full-service electrical / energy engineering consulting services for utilities, developers and more.",
+            "url": "https://epeconsulting.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "The LinkedIn profile for Yaman Kalra lists a total professional experience of 6 years 8 months, which is within the 4‑to‑8‑year range specified by the criterion. The profile is current (shows a role starting in January 2026 and the total experience field is up‑to‑date as of 2026‑07‑04).",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "yaman kalra | Senior Power Systems Engineer",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile for Yaman Kalra lists his location as Houston, Texas, United States, which directly satisfies the criterion of being based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "yaman kalra | Senior Power Systems Engineer",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Senior Power Systems Engineer at Electric Power Engineers"
+        ],
+        "reasoning": "Current role identified on the LinkedIn profile as Senior Power Systems Engineer at Electric Power Engineers, which matches the requested format.",
+        "references": [
+          {
+            "title": "Yaman Kalra",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://epeconsulting.com"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "6"
+        ],
+        "reasoning": "From the LinkedIn highlights, Total Experience is listed as 6 years and 8 months. Convert to years: 6 + (8/12) = 6.666... years. The requested output is a plain integer year value, so we take the full years completed, which is 6 years. Therefore, the answer is 6.",
+        "references": [
+          {
+            "title": "Yaman Kalra",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": null,
+        "reasoning": "No certifications found for Yaman Kalra in the provided page or through quick checks; the Certifications section on LinkedIn shows 'undefined' and I couldn't verify any licenses or certifications from other reputable sources within the time constraints. Therefore, I cannot enrich the Certifications field with credible data.",
+        "references": [
+          {
+            "title": "Yaman Kalra",
+            "snippet": "Yaman Kalra is Senior Power Systems Engineer at Electric Power Engineers. Previously worked at SynchroGrid (Relay Setting Engineer 2 - 9m), SynchroGrid (Relay Setting Engineer - 1y), Texas A&M University (Graduate Teaching Assistant - 5m) and 8 more. Based in Houston, Texas, United States. Studied Master of Science - MS Project Management at University of the Cumberlands",
+            "url": "https://www.linkedin.com/in/yamankalra97"
+          },
+          {
+            "title": "Yaman Kalra - Senior Technical Program Manager",
+            "snippet": "Bachelor's Degree Computer Science. 2010 - 2014. Aggarsain Public School, Kurukshetra. -. 1996 - 2010. Licenses & Certifications. Generative AI Overview for ...",
+            "url": "https://in.linkedin.com/in/yamankalra"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:16.326Z",
+    "updatedAt": "2026-07-05T05:10:51.200Z"
+  },
+  {
+    "id": "witem_01kwrayd1q66m12hc666m12hc6",
+    "object": "webset_item",
+    "source": "search",
+    "sourceId": "wsearch_01kwraxn6v99bmtcd0bhgnsjf3",
+    "websetId": "webset_01kwraxmydgb84dvzgnmyscfpn",
+    "properties": {
+      "type": "person",
+      "url": "https://www.linkedin.com/in/sebastiangranado",
+      "description": "Sebastian Granado is a Power System Engineer II at Electric Power Engineers, an energy consultancy, with 7 years 9 months of experience. Based in Austin, Texas, he holds an M.Sc. in Electrical and Computer Engineering from the University of Texas at Austin, specializing in energy systems. His skills include transmission analysis, renewables, and data science, and he is licensed as a Professional Electrical Engineer in Paraguay.",
+      "person": {
+        "name": "M.Sc. Sebastian Granado",
+        "location": "Austin, Texas, United States",
+        "position": "Power System Engineer II",
+        "company": {
+          "name": "Electric Power Engineers",
+          "location": "Austin, Texas, United States"
+        },
+        "pictureUrl": "https://static.licdn.com/aero-v1/sc/h/9c8pery4andzj6ohjkjp54ma2",
+        "workHistory": [
+          {
+            "title": "Power System Engineer II",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "1/2023",
+              "to": null
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/epeconsulting",
+              "name": "Electric Power Engineers",
+              "linkedinUrl": "https://www.linkedin.com/company/epeconsulting"
+            }
+          },
+          {
+            "title": "Tranmission Analyst Intern",
+            "location": "Austin, Texas, United States",
+            "dates": {
+              "from": "6/2022",
+              "to": "9/2022"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/rwe-",
+              "name": "RWE",
+              "linkedinUrl": "https://www.linkedin.com/company/rwe-"
+            }
+          },
+          {
+            "title": "Corporate Project Engineer",
+            "location": "Asunción, Paraguay",
+            "dates": {
+              "from": "9/2019",
+              "to": "8/2021"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/minerva-sa",
+              "name": "Minerva Foods Latam",
+              "linkedinUrl": "https://www.linkedin.com/company/minerva-sa"
+            }
+          },
+          {
+            "title": "Lead Project Engineer",
+            "location": null,
+            "dates": {
+              "from": "6/2018",
+              "to": "8/2019"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/cimem-s.r.l.",
+              "name": "CIMEM S.R.L.",
+              "linkedinUrl": "https://www.linkedin.com/company/cimem-s.r.l."
+            }
+          },
+          {
+            "title": "Teaching Assistant",
+            "location": "Paraguay",
+            "dates": {
+              "from": "2/2018",
+              "to": "12/2018"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/universidad-nacional-de-asunci%c3%b3n",
+              "name": "Universidad Nacional de Asunción",
+              "linkedinUrl": "https://www.linkedin.com/company/universidad-nacional-de-asunci%c3%b3n"
+            }
+          },
+          {
+            "title": "Project Engineer",
+            "location": "Paraguay",
+            "dates": {
+              "from": "9/2017",
+              "to": "5/2018"
+            },
+            "company": {
+              "id": null,
+              "name": "Sistemas Integrales de Electrónica y Electricidad",
+              "linkedinUrl": null
+            }
+          },
+          {
+            "title": "Projects and Automation Assistant",
+            "location": "Asunción, Paraguay",
+            "dates": {
+              "from": "2/2016",
+              "to": "5/2016"
+            },
+            "company": {
+              "id": "https://exa.ai/library/company/recordelectric",
+              "name": "Record Electric SAECA",
+              "linkedinUrl": "https://www.linkedin.com/company/recordelectric"
+            }
+          }
+        ],
+        "educationHistory": [
+          {
+            "degree": "Master of Science - MS, Electrical and Computer Engineering - Energy Systems",
+            "dates": {
+              "from": "2021",
+              "to": "2023"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/theuniversityoftexasataustin-",
+              "name": "The University of Texas at Austin",
+              "linkedinUrl": "https://www.linkedin.com/school/theuniversityoftexasataustin-"
+            }
+          },
+          {
+            "degree": "Bachelor's degree, Electronics Engineering, Minor: Control Systems, Diploma with Honors",
+            "dates": {
+              "from": "2012",
+              "to": "2017"
+            },
+            "institution": {
+              "id": "https://exa.ai/library/company/una-py",
+              "name": "Universidad Nacional de Asunción",
+              "linkedinUrl": "https://www.linkedin.com/school/una-py"
+            }
+          }
+        ]
+      }
+    },
+    "evaluations": [
+      {
+        "criterion": "Currently works as a power systems engineer or similar electrical engineering role at a utility, ISO/RTO, or energy consultancy",
+        "reasoning": "The LinkedIn profile shows Sebastian Granado’s current role as Power System Engineer II at Electric Power Engineers. Electric Power Engineers is a global advisory and engineering firm that provides consulting services for grid reliability, resilience, and energy transition, which qualifies it as an energy consultancy. Therefore, he currently works in a power systems engineering role at an energy consultancy, meeting the criterion.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "m.sc. sebastian granado | Power System Engineer II",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          },
+          {
+            "title": "Electric Power Engineers (EPE) - Energy Engineering Consultants",
+            "snippet": "At Electric Power Engineers, we are unwavering in our passion for innovation. We're committed to solving today's energy challenges, shaping tomorrow's ...",
+            "url": "https://epeconsulting.com"
+          }
+        ]
+      },
+      {
+        "criterion": "Has between 4 and 8 years of professional engineering experience",
+        "reasoning": "The LinkedIn profile lists a total experience of 7 years 9 months, which is within the 4‑8 year range. The roles are engineering positions (Power System Engineer II, etc.) and the individual holds a professional electrical engineering license, confirming professional engineering experience.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "m.sc. sebastian granado | Power System Engineer II",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          }
+        ]
+      },
+      {
+        "criterion": "Is based in Texas",
+        "reasoning": "The LinkedIn profile for M.Sc. Sebastian Granado lists his location as Austin, Texas, United States, indicating he is based in Texas.",
+        "satisfied": "yes",
+        "references": [
+          {
+            "title": "m.sc. sebastian granado | Power System Engineer II",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          }
+        ]
+      }
+    ],
+    "enrichments": [
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "Power System Engineer II at Electric Power Engineers"
+        ],
+        "reasoning": "From the LinkedIn profile: 'Current position: Power System Engineer II' and 'Power System Engineer II at Electric Power Engineers' indicate current title and employer.",
+        "references": [
+          {
+            "title": "Sebastian Granado",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005cj54vbphv0m2s"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "number",
+        "result": [
+          "7"
+        ],
+        "reasoning": "Durations for engineering roles from the Experience section (excluding teaching):\n\n- Power System Engineer II at Electric Power Engineers: Jan 2023 - Present = 3 years 5 months\n\n- Transmission Analyst Intern at RWE: Jun 2022 - Sep 2022 = 3 months\n\n- Corporate Project Engineer at Minerva Foods Latam: Sep 2019 - Aug 2021 = 1 year 11 months\n\n- Lead Project Engineer at CIMEM S.R.L.: Jun 2018 - Aug 2019 = 1 year 2 months\n\n- Project Engineer at Sistemas Integrales de Electrónica y Electricidad: Sep 2017 - May 2018 = 8 months\n\n- Projects and Automation Assistant at Record Electric SAECA: Feb 2016 - May 2016 = 3 months\n\nTotal duration = 41 + 3 + 23 + 14 + 8 + 3 = 92 months.\n\n92 months / 12 = 7.666... years. Rounding down to full years yields 7 years of professional engineering experience.\n\nTherefore, the answer is 7.",
+        "references": [
+          {
+            "title": "Sebastian Granado",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005dj54v3fegh4u1"
+      },
+      {
+        "object": "enrichment_result",
+        "status": "completed",
+        "format": "text",
+        "result": [
+          "PE, PI, CCNA"
+        ],
+        "reasoning": "Certifications listed on Sebastian Granado's LinkedIn profile include: Electrical Professional Engineer (ANDE, Paraguay), Profesional Ingeniero (Ministerio de Obras Públicas y Comunicaciones), and Cisco Certified Network Associate (CCNA). Therefore, the Certifications are PE, PI, CCNA.",
+        "references": [
+          {
+            "title": "Sebastian Granado",
+            "snippet": "M.Sc. Sebastian Granado is Power System Engineer II at Electric Power Engineers. Previously worked at RWE (Tranmission Analyst Intern - 3m), Minerva Foods Latam (Corporate Project Engineer - 1y 11m), CIMEM S.R.L. (Lead Project Engineer - 1y 2m) and 3 more. Based in Austin, Texas, United States. Studied Master of Science - MS, Electrical and Computer Engineering - Energy Systems at The University of Texas at Austin",
+            "url": "https://www.linkedin.com/in/sebastiangranado"
+          },
+          {
+            "title": null,
+            "snippet": null,
+            "url": "https://linkedin.com/company/ministerio-de-obras-p-blicas-y-comunicaciones"
+          }
+        ],
+        "enrichmentId": "wenrich_cmr7c0uya005ej54v24uhhx5d"
+      }
+    ],
+    "createdAt": "2026-07-05T05:10:16.375Z",
+    "updatedAt": "2026-07-05T05:10:54.143Z"
+  }
+]
