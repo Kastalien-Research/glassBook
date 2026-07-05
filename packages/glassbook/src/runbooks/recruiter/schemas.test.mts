@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { IntakePlanSchema, WebsetSpecSchema, CandidateClaimSchema } from './schemas.mjs';
+import {
+  IntakePlanModelSchema,
+  IntakePlanSchema,
+  WebsetSpecSchema,
+  CandidateClaimSchema,
+} from './schemas.mjs';
 
 const validPlan = {
   query: 'Mid-level power systems engineers in Texas at electric utilities',
@@ -32,6 +37,21 @@ describe('IntakePlanSchema', () => {
   it('rejects an unknown enrichment format', () => {
     const bad = { ...validPlan, enrichments: [{ description: 'x', format: 'spreadsheet' }] };
     expect(IntakePlanSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('IntakePlanModelSchema (LLM-facing, constraint-free)', () => {
+  it('accepts an oversized plan that the bounded schema rejects — bounds enforce post-hoc', () => {
+    const oversized = {
+      ...validPlan,
+      criteria: Array.from({ length: 6 }, (_, i) => ({ description: `criterion ${i}` })),
+    };
+    // Provider structured-output APIs reject minItems/maxItems, so the model-facing
+    // schema must carry no size constraints; WebsetSpecSchema is the enforcement point.
+    expect(IntakePlanModelSchema.safeParse(oversized).success).toBe(true);
+    expect(
+      WebsetSpecSchema.safeParse({ ...oversized, count: 25, entityType: 'person' }).success,
+    ).toBe(false);
   });
 });
 

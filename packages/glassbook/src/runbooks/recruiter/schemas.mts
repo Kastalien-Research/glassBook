@@ -30,6 +30,25 @@ export const IntakePlanSchema = z.object({
 
 export type IntakePlan = z.infer<typeof IntakePlanSchema>;
 
+/**
+ * The LLM-facing variant of IntakePlanSchema: no size/length constraints, because
+ * provider structured-output APIs reject them (Anthropic: "For 'array' type,
+ * property 'maxItems' is not supported"). The system prompt states the bounds in
+ * prose, and intake enforces them post-hoc via WebsetSpecSchema — an oversized
+ * plan fails as a PlanningError, not a provider 400.
+ */
+export const IntakePlanModelSchema = z.object({
+  query: z.string(),
+  criteria: z.array(z.object({ description: z.string() })),
+  enrichments: z.array(
+    z.object({
+      description: z.string(),
+      format: z.enum(['text', 'number', 'date', 'url', 'email', 'phone', 'options']),
+      options: z.array(z.string()).optional(),
+    }),
+  ),
+});
+
 /** The full Webset definition: the intake plan plus run-level parameters. */
 export const WebsetSpecSchema = IntakePlanSchema.extend({
   count: z.number().int().positive(),
