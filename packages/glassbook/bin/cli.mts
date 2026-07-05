@@ -9,7 +9,7 @@ import { runRecruiterRunbook } from '../src/runbooks/recruiter/orchestrator.mjs'
 import { WebsetSpecSchema, type WebsetSpec } from '../src/runbooks/recruiter/schemas.mjs';
 import type { RecruiterRunConfig } from '../src/runbooks/recruiter/types.mjs';
 import { createLogger } from '../src/logger.mjs';
-import { formatRunSummary, parsePositiveInt } from '../src/cli-output.mjs';
+import { formatRunSummary, parsePositiveInt, recruitFlagConflict } from '../src/cli-output.mjs';
 import { getTemplate, codebaseUpdateTemplate } from '../src/templates/codebase-update.mjs';
 import { replayRun } from '../src/replay.mjs';
 import type { RunConfig } from '../src/types.mjs';
@@ -239,14 +239,9 @@ program
     }
 
     // The checkpoint flags only make sense on a fresh planning/execution pass.
-    if (opts.planOnly && (opts.webset || opts.plan || opts.resumeFrom)) {
-      process.stderr.write(
-        'Error: --plan-only cannot be combined with --webset/--plan/--resume-from\n',
-      );
-      process.exit(1);
-    }
-    if (opts.plan && opts.webset) {
-      process.stderr.write('Error: --plan and --webset both define the webset; pass one\n');
+    const conflict = recruitFlagConflict(opts);
+    if (conflict !== undefined) {
+      process.stderr.write(`Error: ${conflict}\n`);
       process.exit(1);
     }
 

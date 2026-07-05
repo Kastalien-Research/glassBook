@@ -301,6 +301,29 @@ describe('recruiter routes', () => {
     expect(spawnedArgs).toHaveLength(1);
   });
 
+  it('concurrent approvals: exactly one wins, one 409s, one execute child spawns', async () => {
+    // Greptile P1 on PR #12: both requests passed the state check before the
+    // awaited plan write, double-spawning discovery for the same runDir.
+    const runId = await startRun({ ...validBody, planOnly: true });
+    const runDir = Path.join(runsDir, runId);
+    fs.writeFileSync(Path.join(runDir, 'plan.json'), JSON.stringify(makePlan()));
+    children[0]!.emit('close', 0);
+    await vi.waitFor(async () => {
+      expect((await getStatus(runId)).body.state).toBe('awaiting-approval');
+    });
+
+    const approve = () =>
+      fetch(`${baseUrl}/runs/${runId}/approve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: makePlan() }),
+      });
+    const [first, second] = await Promise.all([approve(), approve()]);
+    expect([first.status, second.status].sort()).toEqual([200, 409]);
+    expect(spawnedArgs).toHaveLength(2); // the plan child + exactly ONE execute child
+    expect((await getStatus(runId)).body.state).toBe('running');
+  });
+
   it('rejects planOnly combined with websetId', async () => {
     const response = await fetch(`${baseUrl}/runs`, {
       method: 'POST',

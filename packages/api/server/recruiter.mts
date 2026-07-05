@@ -350,8 +350,24 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
       });
     }
 
+    // Claim the run synchronously before the first await: a concurrent approve
+    // request must 409 above rather than double-spawn discovery for this runDir.
+    entry.plan = plan.data;
+    entry.phase = 'execute';
+    entry.state = 'running';
+    delete entry.latest;
+
     const planPath = Path.join(entry.runDir, 'plan.json');
-    await fsPromises.writeFile(planPath, JSON.stringify(plan.data, null, 2));
+    try {
+      await fsPromises.writeFile(planPath, JSON.stringify(plan.data, null, 2));
+    } catch (e) {
+      const error = e as Error;
+      entry.state = 'failed';
+      entry.error = { tag: 'plan-error', message: `could not write plan.json: ${error.message}` };
+      return res
+        .status(500)
+        .json({ error: true, result: `could not write plan.json: ${error.message}` });
+    }
 
     const args = [
       'recruit',
@@ -371,11 +387,6 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
     if (entry.options.maxValidations !== undefined) {
       args.push('--max-validations', String(entry.options.maxValidations));
     }
-
-    entry.plan = plan.data;
-    entry.phase = 'execute';
-    entry.state = 'running';
-    delete entry.latest;
 
     try {
       const child = spawnCli(args);
