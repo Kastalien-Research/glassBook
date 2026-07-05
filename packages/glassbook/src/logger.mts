@@ -9,10 +9,13 @@ export interface Logger {
   error(message: string): void;
 }
 
-export function createLogger(verbose: boolean = true): Logger {
+export function createLogger(
+  verbose: boolean = true,
+  stream: NodeJS.WritableStream = process.stdout,
+): Logger {
   const out = (message: string) => {
     if (verbose) {
-      process.stdout.write(message + '\n');
+      stream.write(message + '\n');
     }
   };
 

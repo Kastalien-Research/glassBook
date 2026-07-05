@@ -3,6 +3,7 @@ import type {
   ClaimVerdict,
   JobSpec,
   RecruiterProgressEvent,
+  RunReport,
   WebsetsRejectedItem,
 } from '@srcbook/shared';
 import type { Logger } from '../../logger.mjs';
@@ -115,6 +116,8 @@ export interface RecruiterState {
   collectTimedOut?: boolean;
   /** Summed Sonar spend (USD) across validation calls. */
   sonarCostUsd: number;
+  /** The final deliverable, set by the report section. */
+  report?: RunReport;
   cells: RecruiterCell[];
   budgets: RecruiterBudgets;
   usage?: { totals: unknown; byRole: unknown };
@@ -165,6 +168,7 @@ export function serializeRecruiterState(state: RecruiterState): Record<string, u
     verdicts: state.verdicts,
     collectTimedOut: state.collectTimedOut,
     sonarCostUsd: state.sonarCostUsd,
+    report: state.report,
     cells: state.cells,
     budgets: state.budgets,
     usage: state.usage,

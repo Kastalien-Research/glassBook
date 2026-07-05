@@ -101,6 +101,27 @@ function happyDeps(emitter: FakeEmitter, overrides: Partial<RecruiterDeps> = {})
         sonarCostUsd: 0.02,
         cells: [{ section: 'validate', input: {}, processing: {}, output: {} }],
       }),
+    report: async (ctx) =>
+      ok({
+        report: {
+          jobSpec: ctx.state.jobSpec,
+          websetId: ctx.state.websetId ?? '',
+          discovered: ctx.state.candidates.length,
+          candidates: [],
+          dropped: [],
+          websetsRejected: [],
+          totals: {
+            verified: 0,
+            flagged: 0,
+            dropped: 0,
+            websetsRejected: 0,
+            sonarCostUsd: ctx.state.sonarCostUsd,
+          },
+        },
+        reportPath: '/tmp/fake/report.json',
+        csvPath: '/tmp/fake/candidates.csv',
+        cell: { section: 'report', input: {}, processing: {}, output: {} },
+      }),
     claimValidator: async () => {
       throw new Error('unused: validate section is stubbed');
     },
@@ -126,7 +147,9 @@ describe('runRecruiterRunbook', () => {
       'websetCreate',
       'websetCollect',
       'validate',
+      'report',
     ]);
+    expect(result.state.report?.websetId).toBe('webset_1');
 
     const sidecar = emitter.persisted['recruiter-run.json'] as Record<string, unknown>;
     expect(sidecar.websetId).toBe('webset_1');
