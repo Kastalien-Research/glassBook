@@ -22,6 +22,7 @@ function makeRunReport(websetId = 'ws_123'): RunReport {
       requiredCredentials: [],
     },
     websetId,
+    notebookDir: '/tmp/fake-notebook-dir',
     discovered: 0,
     candidates: [],
     dropped: [],
@@ -166,6 +167,8 @@ describe('recruiter routes', () => {
       expect(body.state).toBe('succeeded');
       expect(body.websetId).toBe('ws_done');
       expect((body.report as RunReport).websetId).toBe('ws_done');
+      // The results page's "Open audit notebook" button depends on this field.
+      expect(body.notebookDir).toBe('/tmp/fake-notebook-dir');
     });
   });
 

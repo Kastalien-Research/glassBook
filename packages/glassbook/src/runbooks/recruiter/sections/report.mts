@@ -30,6 +30,7 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
   return {
     jobSpec: ctx.state.jobSpec,
     websetId: ctx.state.websetId ?? '',
+    ...(ctx.state.notebookDir !== undefined ? { notebookDir: ctx.state.notebookDir } : {}),
     discovered: ctx.state.candidates.length + ctx.state.websetsRejected.length,
     candidates: surviving,
     dropped,

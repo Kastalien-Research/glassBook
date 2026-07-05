@@ -88,6 +88,12 @@ describe('buildRunReport', () => {
     expect(report.discovered).toBe(candidates.length + 1);
     expect(report.totals.sonarCostUsd).toBeCloseTo(0.42);
   });
+
+  it('carries the notebook dir so the results page can open the audit notebook', () => {
+    const { ctx } = makeCtx(verdictsFor());
+    ctx.state.notebookDir = '/tmp/audit-notebook';
+    expect(buildRunReport(ctx).notebookDir).toBe('/tmp/audit-notebook');
+  });
 });
 
 describe('reportToCsv', () => {

@@ -117,6 +117,8 @@ export type WebsetsRejectedItem = z.infer<typeof WebsetsRejectedItemSchema>;
 export const RunReportSchema = z.object({
   jobSpec: JobSpecSchema,
   websetId: z.string(),
+  /** Local path of the audit notebook, so the results page can open it. */
+  notebookDir: z.string().optional(),
   discovered: z.number().int().nonnegative(),
   candidates: z.array(CandidateReportSchema),
   dropped: z.array(CandidateReportSchema),

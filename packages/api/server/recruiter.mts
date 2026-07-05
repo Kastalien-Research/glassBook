@@ -194,6 +194,9 @@ function runStatus(entry: RunEntry): RecruiterRunStatus & { report?: RunReport }
     ...(entry.latest !== undefined ? { latest: entry.latest } : {}),
     ...(entry.error !== undefined ? { error: entry.error } : {}),
     ...(entry.state === 'succeeded' && entry.report !== undefined ? { report: entry.report } : {}),
+    ...(entry.state === 'succeeded' && entry.report?.notebookDir !== undefined
+      ? { notebookDir: entry.report.notebookDir }
+      : {}),
   };
 }
 
@@ -290,6 +293,7 @@ export function createRecruiterRouter(deps: Partial<RecruiterDeps> = {}): Router
         runId,
         state: 'succeeded',
         websetId: report.websetId,
+        ...(report.notebookDir !== undefined ? { notebookDir: report.notebookDir } : {}),
         report,
       };
       return res.json(status);

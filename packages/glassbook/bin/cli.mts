@@ -2,13 +2,13 @@
 import Path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
-import { Command } from 'commander';
+import { Command, InvalidArgumentError } from 'commander';
 import { JobSpecSchema } from '@srcbook/shared';
 import { runGlassbook } from '../src/orchestrator.mjs';
 import { runRecruiterRunbook } from '../src/runbooks/recruiter/orchestrator.mjs';
 import type { RecruiterRunConfig } from '../src/runbooks/recruiter/types.mjs';
 import { createLogger } from '../src/logger.mjs';
-import { formatRunSummary } from '../src/cli-output.mjs';
+import { formatRunSummary, parsePositiveInt } from '../src/cli-output.mjs';
 import { getTemplate, codebaseUpdateTemplate } from '../src/templates/codebase-update.mjs';
 import { replayRun } from '../src/replay.mjs';
 import type { RunConfig } from '../src/types.mjs';
@@ -174,10 +174,10 @@ program
 
 interface RecruitOptions {
   params: string;
-  count: string;
+  count: number;
   webset?: string;
   resumeFrom?: string;
-  maxValidations: string;
+  maxValidations: number;
   runDir?: string;
   progress?: string;
   out?: string;
@@ -185,14 +185,24 @@ interface RecruitOptions {
   quiet?: boolean;
 }
 
+/** Commander arg parser: reject anything that isn't a plain positive integer.
+ * A NaN limit would silently disable the validation spending cap. */
+function positiveIntArg(raw: string): number {
+  const value = parsePositiveInt(raw);
+  if (value === undefined) {
+    throw new InvalidArgumentError('must be a positive integer');
+  }
+  return value;
+}
+
 program
   .command('recruit')
   .description('Run the recruiter runbook: Websets discovery + independent claim validation')
   .requiredOption('--params <path>', 'JobSpec JSON file (see @srcbook/shared JobSpecSchema)')
-  .option('--count <n>', 'target Webset size', '25')
+  .option('--count <n>', 'target Webset size', positiveIntArg, 25)
   .option('--webset <id>', 'adopt an existing Webset (skips intake + create)')
   .option('--resume-from <path>', "a prior run's recruiter-run.json to hydrate state from")
-  .option('--max-validations <n>', 'ceiling on Sonar validation calls', '200')
+  .option('--max-validations <n>', 'ceiling on Sonar validation calls', positiveIntArg, 200)
   .option('--run-dir <path>', 'where report.json / candidates.csv land (default: notebook dir)')
   .option('--progress <mode>', "'ndjson' emits progress events on stdout, logs on stderr")
   .option('-o, --out <file>', 'also write the exported .src.md to this path')
@@ -226,8 +236,8 @@ program
 
     const config: RecruiterRunConfig = {
       jobSpec: jobSpec.data,
-      count: Number.parseInt(opts.count, 10),
-      maxValidations: Number.parseInt(opts.maxValidations, 10),
+      count: opts.count,
+      maxValidations: opts.maxValidations,
       ...(opts.webset ? { websetId: opts.webset } : {}),
       ...(opts.resumeFrom ? { resumeFrom: Path.resolve(opts.resumeFrom) } : {}),
       ...(opts.runDir ? { runDir: Path.resolve(opts.runDir) } : {}),
