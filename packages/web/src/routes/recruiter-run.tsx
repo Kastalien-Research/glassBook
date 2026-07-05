@@ -1,0 +1,495 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import type {
+  CandidateReport,
+  ClaimVerdict,
+  RunReport,
+  WebsetsRejectedItem,
+} from '@srcbook/shared';
+import { cn } from '@/lib/utils';
+import { Button } from '@srcbook/components/src/components/ui/button';
+import { ChevronDown, ChevronRight, Download, Loader2 } from 'lucide-react';
+import {
+  createSession,
+  getRecruiterRunStatus,
+  recruiterRunCsvUrl,
+  type RecruiterRunStatusResponseType,
+} from '@/lib/server';
+
+const POLL_INTERVAL_MS = 2000;
+
+const VERDICT_GLYPHS: Record<ClaimVerdict['verdict'], string> = {
+  confirmed: '✓',
+  refuted: '✗',
+  unverifiable: '?',
+  skipped: '—',
+};
+
+const VERDICT_CLASSES: Record<ClaimVerdict['verdict'], string> = {
+  confirmed: 'text-sb-green-80',
+  refuted: 'text-error',
+  unverifiable: 'text-sb-yellow-80',
+  skipped: 'text-tertiary-foreground',
+};
+
+const STATUS_BADGE_CLASSES: Record<CandidateReport['status'], string> = {
+  verified: 'bg-sb-green-20 text-sb-green-80',
+  'kept-flagged': 'bg-sb-yellow-20 text-sb-yellow-80',
+  dropped: 'bg-error text-error-foreground',
+};
+
+export default function RecruiterRun() {
+  const { runId } = useParams<{ runId: string }>();
+  const [status, setStatus] = useState<RecruiterRunStatusResponseType | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    if (!runId) return;
+
+    let cancelled = false;
+    let timer: number | undefined;
+
+    async function poll(id: string) {
+      try {
+        const nextStatus = await getRecruiterRunStatus(id);
+        if (cancelled) return;
+        setStatus(nextStatus);
+        setFetchError(null);
+        if (nextStatus.state === 'running') {
+          timer = window.setTimeout(() => poll(id), POLL_INTERVAL_MS);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        console.error(error);
+        setFetchError('Failed to load run status.');
+      }
+    }
+
+    poll(runId);
+
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [runId, retryKey]);
+
+  if (!runId) {
+    return <ErrorBanner message="Missing run id." />;
+  }
+
+  if (fetchError) {
+    return <ErrorBanner message={fetchError} onRetry={() => setRetryKey((key) => key + 1)} />;
+  }
+
+  if (status === null) {
+    return (
+      <div className="flex items-center gap-2 text-tertiary-foreground">
+        <Loader2 size={18} className="animate-spin" />
+        <span>Loading run…</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 pb-10">
+      <div>
+        <h4 className="h4 mb-1">Recruiter run</h4>
+        <p className="text-sm text-tertiary-foreground font-mono">{status.runId}</p>
+      </div>
+      {status.state === 'running' && <RunningView status={status} />}
+      {status.state === 'failed' && <FailedView status={status} />}
+      {status.state === 'succeeded' && <SucceededView status={status} runId={runId} />}
+    </div>
+  );
+}
+
+function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="bg-error text-error-foreground rounded-sm text-sm font-medium px-3 py-2 flex items-center justify-between">
+      <p>{message}</p>
+      {onRetry && (
+        <button onClick={onRetry} className="underline">
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
+function RunningView({ status }: { status: RecruiterRunStatusResponseType }) {
+  const latest = status.latest;
+
+  return (
+    <div className="border rounded-md p-6 space-y-4">
+      <div className="flex items-center gap-3">
+        <Loader2 size={18} className="animate-spin text-run" />
+        <span className="font-medium">Running</span>
+        {latest && (
+          <span className="px-1.5 py-1 text-[13px] bg-muted rounded-sm font-mono">
+            {latest.phase}
+          </span>
+        )}
+      </div>
+      {latest ? (
+        <div className="space-y-2 text-sm">
+          <p>{latest.message}</p>
+          <div className="flex gap-6 text-tertiary-foreground">
+            {latest.itemsDiscovered !== undefined && (
+              <span>{latest.itemsDiscovered} candidates discovered</span>
+            )}
+            {latest.claimsValidated !== undefined && latest.claimsTotal !== undefined && (
+              <span>
+                {latest.claimsValidated}/{latest.claimsTotal} claims validated
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="text-sm text-tertiary-foreground">Waiting for the first progress event…</p>
+      )}
+    </div>
+  );
+}
+
+function FailedView({ status }: { status: RecruiterRunStatusResponseType }) {
+  return (
+    <div className="border border-error rounded-md p-6 space-y-3">
+      <h5 className="font-medium text-error">Run failed</h5>
+      {status.error ? (
+        <p className="text-sm">
+          <span className="font-mono font-medium">{status.error.tag}</span>
+          {': '}
+          {status.error.message}
+        </p>
+      ) : (
+        <p className="text-sm">No error details were reported.</p>
+      )}
+      {status.websetId && (
+        <p className="text-sm text-tertiary-foreground">
+          Webset <span className="font-mono">{status.websetId}</span> was created before the failure
+          — the run is resumable from it.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SucceededView({
+  status,
+  runId,
+}: {
+  status: RecruiterRunStatusResponseType;
+  runId: string;
+}) {
+  const navigate = useNavigate();
+  const [openingNotebook, setOpeningNotebook] = useState(false);
+  const report = status.report;
+
+  async function openAuditNotebook(notebookDir: string) {
+    setOpeningNotebook(true);
+    try {
+      const { result: session } = await createSession({ path: notebookDir });
+      navigate(`/srcbooks/${session.id}`);
+    } catch (error) {
+      console.error(error);
+      setOpeningNotebook(false);
+    }
+  }
+
+  if (!report) {
+    return (
+      <p className="text-sm text-tertiary-foreground">
+        The run succeeded but no report was returned.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <TotalsLine report={report} />
+        <div className="flex items-center gap-2">
+          <a href={recruiterRunCsvUrl(runId)} download>
+            <Button variant="secondary" className="flex items-center gap-1.5">
+              <Download size={16} />
+              Download CSV
+            </Button>
+          </a>
+          <Button
+            disabled={!status.notebookDir || openingNotebook}
+            onClick={() => status.notebookDir && openAuditNotebook(status.notebookDir)}
+            className="flex items-center gap-1.5"
+          >
+            {openingNotebook && <Loader2 size={16} className="animate-spin" />}
+            Open audit notebook
+          </Button>
+        </div>
+      </div>
+
+      <CandidateTable candidates={report.candidates} />
+
+      <DroppedSection dropped={report.dropped} />
+      <WebsetsRejectedSection rejected={report.websetsRejected} />
+    </div>
+  );
+}
+
+function TotalsLine({ report }: { report: RunReport }) {
+  const { totals } = report;
+
+  return (
+    <p className="text-sm">
+      <span className="font-medium">{totals.verified} verified</span>
+      {' · '}
+      <span>{totals.flagged} flagged</span>
+      {' · '}
+      <span>{totals.dropped} dropped</span>
+      {' · '}
+      <span>{totals.websetsRejected} websets-rejected</span>
+      {' · '}
+      <span className="text-tertiary-foreground">Sonar cost ${totals.sonarCostUsd.toFixed(2)}</span>
+    </p>
+  );
+}
+
+function StatusBadge({ status }: { status: CandidateReport['status'] }) {
+  return (
+    <span
+      className={cn(
+        'px-1.5 py-1 text-[13px] rounded-sm whitespace-nowrap',
+        STATUS_BADGE_CLASSES[status],
+      )}
+    >
+      {status}
+    </span>
+  );
+}
+
+function VerdictGlyphs({ verdicts }: { verdicts: ClaimVerdict[] }) {
+  return (
+    <span className="font-mono">
+      {verdicts.map((verdict) => (
+        <span
+          key={verdict.claimId}
+          title={`${verdict.claimId}: ${verdict.verdict}`}
+          className={VERDICT_CLASSES[verdict.verdict]}
+        >
+          {VERDICT_GLYPHS[verdict.verdict]}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function CandidateTable({ candidates }: { candidates: CandidateReport[] }) {
+  if (candidates.length === 0) {
+    return <p className="text-sm text-tertiary-foreground">No candidates in the report.</p>;
+  }
+
+  return (
+    <div className="border rounded-md overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left text-tertiary-foreground">
+            <th className="w-8 px-3 py-2" />
+            <th className="px-3 py-2 font-medium">Candidate</th>
+            <th className="px-3 py-2 font-medium">Status</th>
+            <th className="px-3 py-2 font-medium">Claims</th>
+          </tr>
+        </thead>
+        <tbody>
+          {candidates.map((candidate) => (
+            <CandidateRow key={candidate.candidate.itemId} report={candidate} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function CandidateRow({ report }: { report: CandidateReport }) {
+  const [expanded, setExpanded] = useState(false);
+  const { candidate } = report;
+
+  return (
+    <>
+      <tr
+        className="border-b last:border-b-0 hover:bg-muted cursor-pointer"
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <td className="px-3 py-2 text-tertiary-foreground">
+          {expanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+        </td>
+        <td className="px-3 py-2">
+          <a
+            href={candidate.url}
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-foreground"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {candidate.name}
+          </a>
+        </td>
+        <td className="px-3 py-2">
+          <StatusBadge status={report.status} />
+        </td>
+        <td className="px-3 py-2">
+          {report.validationSkipped ? (
+            <span className="text-tertiary-foreground">validation skipped</span>
+          ) : (
+            <VerdictGlyphs verdicts={report.verdicts} />
+          )}
+        </td>
+      </tr>
+      {expanded && (
+        <tr className="border-b last:border-b-0">
+          <td colSpan={4} className="px-3 py-3 bg-muted/50">
+            <VerdictDetails verdicts={report.verdicts} />
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function VerdictDetails({ verdicts }: { verdicts: ClaimVerdict[] }) {
+  if (verdicts.length === 0) {
+    return <p className="text-tertiary-foreground">No claim verdicts recorded.</p>;
+  }
+
+  return (
+    <ul className="space-y-3">
+      {verdicts.map((verdict) => (
+        <li key={verdict.claimId} className="space-y-1">
+          <p>
+            <span className={cn('font-mono mr-2', VERDICT_CLASSES[verdict.verdict])}>
+              {VERDICT_GLYPHS[verdict.verdict]}
+            </span>
+            <span className="font-medium">{verdict.verdict}</span>
+            <span className="text-tertiary-foreground font-mono ml-2">{verdict.claimId}</span>
+          </p>
+          <p>{verdict.summary}</p>
+          {verdict.evidence.length > 0 && (
+            <ul className="pl-6 space-y-0.5 text-tertiary-foreground">
+              {verdict.evidence.map((evidence) => (
+                <li key={`${verdict.claimId}-${evidence.url}`}>
+                  <span className="font-mono mr-1.5">
+                    {evidence.stance === 'supports' ? '+' : '−'}
+                  </span>
+                  <a
+                    href={evidence.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-foreground break-all"
+                  >
+                    {evidence.url}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DroppedSection({ dropped }: { dropped: CandidateReport[] }) {
+  if (dropped.length === 0) {
+    return null;
+  }
+
+  return (
+    <details className="border rounded-md">
+      <summary className="px-4 py-3 cursor-pointer text-sm font-medium">
+        Dropped candidates ({dropped.length})
+      </summary>
+      <div className="px-4 pb-4 space-y-4 text-sm">
+        {dropped.map((report) => (
+          <div key={report.candidate.itemId} className="space-y-1 border-t pt-3">
+            <p className="flex items-center gap-2">
+              <a
+                href={report.candidate.url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-foreground font-medium"
+              >
+                {report.candidate.name}
+              </a>
+              <StatusBadge status={report.status} />
+            </p>
+            <RefutingEvidence verdicts={report.verdicts} />
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+function RefutingEvidence({ verdicts }: { verdicts: ClaimVerdict[] }) {
+  const refuted = verdicts.filter((verdict) => verdict.verdict === 'refuted');
+
+  if (refuted.length === 0) {
+    return <p className="text-tertiary-foreground">No refuting evidence recorded.</p>;
+  }
+
+  return (
+    <ul className="space-y-1">
+      {refuted.map((verdict) => (
+        <li key={verdict.claimId}>
+          <p>{verdict.summary}</p>
+          <ul className="pl-6 text-tertiary-foreground">
+            {verdict.evidence
+              .filter((evidence) => evidence.stance === 'refutes')
+              .map((evidence) => (
+                <li key={`${verdict.claimId}-${evidence.url}`}>
+                  <a
+                    href={evidence.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-foreground break-all"
+                  >
+                    {evidence.url}
+                  </a>
+                  {evidence.excerpt && <span className="ml-1.5">— {evidence.excerpt}</span>}
+                </li>
+              ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function WebsetsRejectedSection({ rejected }: { rejected: WebsetsRejectedItem[] }) {
+  if (rejected.length === 0) {
+    return null;
+  }
+
+  return (
+    <details className="border rounded-md">
+      <summary className="px-4 py-3 cursor-pointer text-sm font-medium">
+        Rejected by Websets ({rejected.length})
+      </summary>
+      <div className="px-4 pb-4 space-y-3 text-sm">
+        {rejected.map((item) => (
+          <div key={item.itemId} className="space-y-1 border-t pt-3">
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-foreground font-medium"
+            >
+              {item.name}
+            </a>
+            <p className="text-tertiary-foreground">{item.reasoning}</p>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
