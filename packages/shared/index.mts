@@ -1,4 +1,5 @@
 export * from './src/schemas/cells.mjs';
+export * from './src/schemas/recruiter.mjs';
 export * from './src/schemas/tsserver.mjs';
 export * from './src/schemas/websockets.mjs';
 export * from './src/types/cells.mjs';
