@@ -103,6 +103,21 @@ describe('runWebsetCollect', () => {
     expect(events.some((e) => e.phase === 'websetCollect')).toBe(true);
   });
 
+  it('captures funnel diagnostics from the raw webset for the report', async () => {
+    const ctx = makeCtx();
+    ctx.state.websetId = 'webset_fixture';
+    const result = await runWebsetCollect(ctx, fakeApi());
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.funnel?.analyzed).toBe(46);
+      expect(result.value.funnel?.criteria).toHaveLength(3);
+      expect(result.value.funnel?.criteria[2]).toEqual({
+        description: 'Is based in Texas',
+        successRate: 78.05,
+      });
+    }
+  });
+
   it('a poll timeout is not an error: collect still returns the partial store', async () => {
     const ctx = makeCtx({ pollTimeoutMs: 10, pollIntervalMs: 30 });
     ctx.state.websetId = 'webset_slow';

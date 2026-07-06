@@ -416,6 +416,7 @@ function SucceededView({
           candidates. Consider loosening the criteria and re-running.
         </div>
       )}
+      <FunnelSection report={report} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <TotalsLine report={report} />
         <div className="flex items-center gap-2">
@@ -440,6 +441,38 @@ function SucceededView({
 
       <DroppedSection dropped={report.dropped} />
       <WebsetsRejectedSection rejected={report.websetsRejected} />
+    </div>
+  );
+}
+
+/**
+ * The discovery funnel: how many profiles Websets analyzed vs delivered, and the
+ * pass rate of each criterion — which one is the recall killer on a thin niche.
+ */
+function FunnelSection({ report }: { report: RunReport }) {
+  const funnel = report.funnel;
+
+  if (!funnel) {
+    return null;
+  }
+
+  return (
+    <div className="border rounded-md p-4 space-y-2 text-sm">
+      <p className="font-medium">
+        Discovery funnel: analyzed {funnel.analyzed} profiles → delivered {report.discovered}
+      </p>
+      {funnel.criteria.length > 0 && (
+        <ul className="space-y-1">
+          {funnel.criteria.map((criterion) => (
+            <li key={criterion.description} className="flex items-baseline gap-3">
+              <span className="w-14 shrink-0 text-right font-mono">
+                {criterion.successRate.toFixed(1)}%
+              </span>
+              <span className="text-tertiary-foreground">{criterion.description}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

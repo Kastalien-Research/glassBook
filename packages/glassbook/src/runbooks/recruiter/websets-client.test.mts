@@ -5,6 +5,7 @@ import {
   pollUntilIdle,
   collectItems,
   enrichmentDescriptionsOf,
+  funnelDiagnosticsOf,
   parseCandidateItem,
   type WebsetsApi,
 } from './websets-client.mjs';
@@ -68,6 +69,32 @@ describe('parseCandidateItem (S1 fixture)', () => {
     const rawPerson = (rawItems[0] as { properties: { person: Record<string, unknown> } })
       .properties.person;
     expect(Object.keys(person).sort()).toEqual(Object.keys(rawPerson).sort());
+  });
+});
+
+describe('funnelDiagnosticsOf (S1 fixture)', () => {
+  it('extracts analyzed count + per-criterion success rates from the latest search', () => {
+    const funnel = funnelDiagnosticsOf(rawWebset);
+    expect(funnel).toEqual({
+      analyzed: 46,
+      criteria: [
+        {
+          description:
+            'Currently works as a power systems engineer or similar electrical engineering ' +
+            'role at a utility, ISO/RTO, or energy consultancy',
+          successRate: 58.54,
+        },
+        {
+          description: 'Has between 4 and 8 years of professional engineering experience',
+          successRate: 24.39,
+        },
+        { description: 'Is based in Texas', successRate: 78.05 },
+      ],
+    });
+  });
+
+  it('returns undefined when the webset carries no searches', () => {
+    expect(funnelDiagnosticsOf({ id: 'w', status: 'idle' })).toBeUndefined();
   });
 });
 

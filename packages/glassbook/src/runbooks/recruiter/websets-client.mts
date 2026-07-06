@@ -1,6 +1,6 @@
 import z from 'zod';
 import Exa from 'exa-js';
-import { CandidateItemSchema, type CandidateItem } from '@srcbook/shared';
+import { CandidateItemSchema, type CandidateItem, type FunnelDiagnostics } from '@srcbook/shared';
 import { makeError, ok, err, type Result } from '../../types.mjs';
 
 /**
@@ -87,6 +87,9 @@ const RawWebsetSchema = z.object({
       z.object({
         progress: z
           .object({ found: z.number().optional(), analyzed: z.number().optional() })
+          .optional(),
+        criteria: z
+          .array(z.object({ description: z.string(), successRate: z.number() }))
           .optional(),
       }),
     )
@@ -177,6 +180,24 @@ export async function collectItems(
       makeError('WebsetError', `collecting items from webset ${websetId} failed: ${msg(e)}`, e),
     );
   }
+}
+
+/**
+ * Extract funnel diagnostics from the latest search (same convention as
+ * pollUntilIdle): analyzed count + per-criterion successRate (0–100). Undefined
+ * when the webset carries no searches or the search reports no analyzed count.
+ */
+export function funnelDiagnosticsOf(rawWebset: unknown): FunnelDiagnostics | undefined {
+  const webset = RawWebsetSchema.parse(rawWebset);
+  const search = webset.searches?.[webset.searches.length - 1];
+  if (!search || search.progress?.analyzed === undefined) return undefined;
+  return {
+    analyzed: search.progress.analyzed,
+    criteria: (search.criteria ?? []).map((c) => ({
+      description: c.description,
+      successRate: c.successRate,
+    })),
+  };
 }
 
 /** Extract the enrichmentId → description map needed to parse items. */

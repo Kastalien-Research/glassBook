@@ -1,6 +1,7 @@
 import type {
   CandidateItem,
   ClaimVerdict,
+  FunnelDiagnostics,
   JobSpec,
   RecruiterProgressEvent,
   RunReport,
@@ -121,6 +122,8 @@ export interface RecruiterState {
   verdicts: ClaimVerdict[];
   /** True when collect hit the poll timeout and the store is partial. */
   collectTimedOut?: boolean;
+  /** Discovery funnel from the latest search, captured at collect time. */
+  funnel?: FunnelDiagnostics;
   /** Summed Sonar spend (USD) across validation calls. */
   sonarCostUsd: number;
   /** The final deliverable, set by the report section. */
@@ -174,6 +177,7 @@ export function serializeRecruiterState(state: RecruiterState): Record<string, u
     websetsRejected: state.websetsRejected,
     verdicts: state.verdicts,
     collectTimedOut: state.collectTimedOut,
+    funnel: state.funnel,
     sonarCostUsd: state.sonarCostUsd,
     report: state.report,
     cells: state.cells,

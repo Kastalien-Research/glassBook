@@ -114,6 +114,24 @@ export const WebsetsRejectedItemSchema = z.object({
 
 export type WebsetsRejectedItem = z.infer<typeof WebsetsRejectedItemSchema>;
 
+/**
+ * Discovery funnel diagnostics from the webset's latest search: how many profiles
+ * Websets analyzed and what fraction passed each criterion (successRate is 0–100).
+ * The gap between `analyzed` and `discovered` is the thin-niche story — which
+ * criterion is the recall killer when a run comes up short.
+ */
+export const FunnelDiagnosticsSchema = z.object({
+  analyzed: z.number().int().nonnegative(),
+  criteria: z.array(
+    z.object({
+      description: z.string(),
+      successRate: z.number().min(0).max(100),
+    }),
+  ),
+});
+
+export type FunnelDiagnostics = z.infer<typeof FunnelDiagnosticsSchema>;
+
 export const RunReportSchema = z.object({
   jobSpec: JobSpecSchema,
   websetId: z.string(),
@@ -121,6 +139,8 @@ export const RunReportSchema = z.object({
   notebookDir: z.string().optional(),
   /** Target candidate count the run was asked for; surfaces discovery shortfall. */
   requestedCount: z.number().int().positive().optional(),
+  /** Discovery funnel from the latest search; absent on runs collected before S3. */
+  funnel: FunnelDiagnosticsSchema.optional(),
   discovered: z.number().int().nonnegative(),
   candidates: z.array(CandidateReportSchema),
   dropped: z.array(CandidateReportSchema),

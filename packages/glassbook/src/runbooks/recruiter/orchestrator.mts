@@ -220,6 +220,7 @@ export async function runRecruiterRunbook(
   state.candidates = merged.candidates;
   state.websetsRejected = merged.websetsRejected;
   state.collectTimedOut = collectR.value.timedOut;
+  if (collectR.value.funnel) state.funnel = collectR.value.funnel;
   state.cells.push(collectR.value.cell);
   progress(
     'websetCollect',
