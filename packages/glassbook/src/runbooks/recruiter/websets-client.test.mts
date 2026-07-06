@@ -5,6 +5,7 @@ import {
   pollUntilIdle,
   collectItems,
   enrichmentDescriptionsOf,
+  funnelDiagnosticsOf,
   parseCandidateItem,
   type WebsetsApi,
 } from './websets-client.mjs';
@@ -68,6 +69,103 @@ describe('parseCandidateItem (S1 fixture)', () => {
     const rawPerson = (rawItems[0] as { properties: { person: Record<string, unknown> } })
       .properties.person;
     expect(Object.keys(person).sort()).toEqual(Object.keys(rawPerson).sort());
+  });
+});
+
+describe('funnelDiagnosticsOf (S1 fixture)', () => {
+  it('extracts analyzed count + per-criterion success rates from the latest search', () => {
+    const funnel = funnelDiagnosticsOf(rawWebset);
+    expect(funnel).toEqual({
+      analyzed: 46,
+      criteria: [
+        {
+          description:
+            'Currently works as a power systems engineer or similar electrical engineering ' +
+            'role at a utility, ISO/RTO, or energy consultancy',
+          successRate: 58.54,
+        },
+        {
+          description: 'Has between 4 and 8 years of professional engineering experience',
+          successRate: 24.39,
+        },
+        { description: 'Is based in Texas', successRate: 78.05 },
+      ],
+    });
+  });
+
+  it('returns undefined when the webset carries no searches', () => {
+    expect(funnelDiagnosticsOf({ id: 'w', status: 'idle' })).toBeUndefined();
+  });
+
+  it('aggregates across searches: analyzed sums, rates weight by analyzed count', () => {
+    // Collect gathers items from EVERY search (e.g. a webset with an appended
+    // search), so the funnel must describe the whole webset, not the latest search.
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'idle',
+      searches: [
+        {
+          progress: { analyzed: 100 },
+          criteria: [
+            { description: 'Holds a PE license', successRate: 10 },
+            { description: 'Is based in Texas', successRate: 20 },
+          ],
+        },
+        {
+          progress: { analyzed: 50 },
+          criteria: [{ description: 'Holds a PE license', successRate: 40 }],
+        },
+      ],
+    });
+    expect(funnel).toEqual({
+      analyzed: 150,
+      criteria: [
+        // (10×100 + 40×50) / 150
+        { description: 'Holds a PE license', successRate: 20 },
+        // present in the first search only: weighted over that search's 100
+        { description: 'Is based in Texas', successRate: 20 },
+      ],
+    });
+  });
+
+  it('skips criteria entries that carry no successRate instead of throwing', () => {
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'running',
+      searches: [
+        {
+          progress: { analyzed: 40 },
+          criteria: [
+            { description: 'Not yet scored' },
+            { description: 'Is based in Texas', successRate: 50 },
+          ],
+        },
+      ],
+    });
+    expect(funnel).toEqual({
+      analyzed: 40,
+      criteria: [{ description: 'Is based in Texas', successRate: 50 }],
+    });
+  });
+
+  it('clamps out-of-range API rates so the report always satisfies RunReportSchema', () => {
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'idle',
+      searches: [
+        {
+          progress: { analyzed: 10 },
+          criteria: [
+            { description: 'Over', successRate: 125 },
+            { description: 'Under', successRate: -5 },
+          ],
+        },
+      ],
+    });
+    expect(funnel?.criteria).toEqual([
+      { description: 'Over', successRate: 100 },
+      { description: 'Under', successRate: 0 },
+    ]);
   });
 });
 
@@ -152,6 +250,22 @@ describe('pollUntilIdle', () => {
     expect(result).toEqual({ ok: true, value: { status: 'idle', timedOut: false } });
     expect(seen).toEqual(['running', 'running', 'idle']);
     expect(sleeps).toEqual([5, 5]);
+  });
+
+  it('keeps polling when in-flight criteria carry no successRate yet', async () => {
+    let i = 0;
+    const statuses = ['running', 'idle'];
+    const api = fakeApi({
+      getWebset: async () => ({
+        id: 'w',
+        status: statuses[Math.min(i++, statuses.length - 1)],
+        searches: [
+          { progress: { found: 1, analyzed: 4 }, criteria: [{ description: 'Not yet scored' }] },
+        ],
+      }),
+    });
+    const result = await pollUntilIdle(api, 'w', { sleep: async () => {} });
+    expect(result).toEqual({ ok: true, value: { status: 'idle', timedOut: false } });
   });
 
   it('fails loudly with WebsetError when the webset is paused', async () => {

@@ -110,6 +110,42 @@ describe('RunReportSchema', () => {
     expect(RunReportSchema.safeParse(report).success).toBe(true);
   });
 
+  it('accepts funnel diagnostics (analyzed count + per-criterion success rates)', () => {
+    const report = {
+      jobSpec: JobSpecSchema.parse(minimalJobSpec),
+      websetId: 'webset_1',
+      discovered: 3,
+      candidates: [],
+      dropped: [],
+      websetsRejected: [],
+      totals: { verified: 0, flagged: 0, dropped: 0, websetsRejected: 0, sonarCostUsd: 0 },
+      funnel: {
+        analyzed: 333,
+        criteria: [
+          { description: 'Holds an active PE license', successRate: 15.5 },
+          { description: 'Holds a BSEE from an ABET-accredited program', successRate: 8.86 },
+        ],
+      },
+    };
+    const parsed = RunReportSchema.safeParse(report);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.funnel).toEqual(report.funnel);
+  });
+
+  it('rejects a funnel with a negative analyzed count', () => {
+    const report = {
+      jobSpec: JobSpecSchema.parse(minimalJobSpec),
+      websetId: 'webset_1',
+      discovered: 0,
+      candidates: [],
+      dropped: [],
+      websetsRejected: [],
+      totals: { verified: 0, flagged: 0, dropped: 0, websetsRejected: 0, sonarCostUsd: 0 },
+      funnel: { analyzed: -1, criteria: [] },
+    };
+    expect(RunReportSchema.safeParse(report).success).toBe(false);
+  });
+
   it('rejects negative totals', () => {
     const report = {
       jobSpec: JobSpecSchema.parse(minimalJobSpec),

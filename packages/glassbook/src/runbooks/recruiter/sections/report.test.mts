@@ -95,6 +95,20 @@ describe('buildRunReport', () => {
     expect(buildRunReport(ctx).notebookDir).toBe('/tmp/audit-notebook');
   });
 
+  it('carries funnel diagnostics when collect captured them, omits them otherwise', () => {
+    const { ctx } = makeCtx(verdictsFor());
+    expect(buildRunReport(ctx).funnel).toBeUndefined();
+
+    ctx.state.funnel = {
+      analyzed: 333,
+      criteria: [{ description: 'Holds an active PE license', successRate: 15.5 }],
+    };
+    expect(buildRunReport(ctx).funnel).toEqual({
+      analyzed: 333,
+      criteria: [{ description: 'Holds an active PE license', successRate: 15.5 }],
+    });
+  });
+
   it('requestedCount tracks the webset definition, not the CLI count default', () => {
     // A direct `--plan` run creates the webset from plan.count while config.count
     // stays at Commander's default; the report must follow what discovery

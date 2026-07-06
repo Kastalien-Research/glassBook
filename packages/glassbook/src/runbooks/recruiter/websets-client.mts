@@ -1,6 +1,6 @@
 import z from 'zod';
 import Exa from 'exa-js';
-import { CandidateItemSchema, type CandidateItem } from '@srcbook/shared';
+import { CandidateItemSchema, type CandidateItem, type FunnelDiagnostics } from '@srcbook/shared';
 import { makeError, ok, err, type Result } from '../../types.mjs';
 
 /**
@@ -87,6 +87,11 @@ const RawWebsetSchema = z.object({
       z.object({
         progress: z
           .object({ found: z.number().optional(), analyzed: z.number().optional() })
+          .optional(),
+        // successRate may lag while a search is scoring — never let optional
+        // diagnostics fail a poll or a collection.
+        criteria: z
+          .array(z.object({ description: z.string(), successRate: z.number().optional() }))
           .optional(),
       }),
     )
@@ -177,6 +182,50 @@ export async function collectItems(
       makeError('WebsetError', `collecting items from webset ${websetId} failed: ${msg(e)}`, e),
     );
   }
+}
+
+/**
+ * Extract funnel diagnostics aggregated over every search that reports an
+ * analyzed count. Collect gathers items from ALL searches (appended searches
+ * included), so the funnel must describe the whole webset: `analyzed` sums
+ * across searches, and each criterion's successRate (0–100) is pooled across
+ * the searches where it appears, weighted by their analyzed counts. Undefined
+ * when no search reports an analyzed count.
+ */
+export function funnelDiagnosticsOf(rawWebset: unknown): FunnelDiagnostics | undefined {
+  const webset = RawWebsetSchema.parse(rawWebset);
+  const searches = (webset.searches ?? []).flatMap((s) =>
+    s.progress?.analyzed !== undefined
+      ? [{ analyzed: s.progress.analyzed, criteria: s.criteria ?? [] }]
+      : [],
+  );
+  if (searches.length === 0) return undefined;
+
+  const pooled = new Map<string, { rateTimesAnalyzed: number; analyzed: number }>();
+  for (const search of searches) {
+    for (const criterion of search.criteria) {
+      if (criterion.successRate === undefined) continue;
+      const acc = pooled.get(criterion.description) ?? { rateTimesAnalyzed: 0, analyzed: 0 };
+      acc.rateTimesAnalyzed += criterion.successRate * search.analyzed;
+      acc.analyzed += search.analyzed;
+      pooled.set(criterion.description, acc);
+    }
+  }
+
+  // Clamp into RunReportSchema's 0–100 so a stray API value can never write a
+  // report.json that fails to parse back.
+  const clamp = (rate: number): number => Math.min(100, Math.max(0, rate));
+
+  return {
+    analyzed: searches.reduce((sum, s) => sum + s.analyzed, 0),
+    criteria: [...pooled].map(([description, acc]) => ({
+      description,
+      successRate:
+        acc.analyzed > 0
+          ? clamp(Math.round((acc.rateTimesAnalyzed / acc.analyzed) * 100) / 100)
+          : 0,
+    })),
+  };
 }
 
 /** Extract the enrichmentId → description map needed to parse items. */

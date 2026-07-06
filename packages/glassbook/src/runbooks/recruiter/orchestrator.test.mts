@@ -85,6 +85,7 @@ function happyDeps(emitter: FakeEmitter, overrides: Partial<RecruiterDeps> = {})
         websetsRejected: [],
         discovered: 1,
         timedOut: false,
+        funnel: { analyzed: 46, criteria: [{ description: 'Is based in Texas', successRate: 78 }] },
         cell: { section: 'websetCollect', input: {}, processing: {}, output: {} },
       }),
     validate: async () =>
@@ -142,6 +143,7 @@ describe('runRecruiterRunbook', () => {
     expect(result.state.candidates).toHaveLength(1);
     expect(result.state.verdicts).toHaveLength(1);
     expect(result.state.sonarCostUsd).toBeCloseTo(0.02);
+    expect(result.state.funnel?.analyzed).toBe(46);
     expect(result.state.cells.map((c) => c.section)).toEqual([
       'intake',
       'websetCreate',

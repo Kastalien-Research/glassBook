@@ -34,6 +34,7 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
     // The webset definition's count is what discovery actually asked for — an
     // approved/edited plan (--plan) may differ from config.count's CLI default.
     requestedCount: ctx.state.websetSpec?.count ?? ctx.config.count,
+    ...(ctx.state.funnel !== undefined ? { funnel: ctx.state.funnel } : {}),
     discovered: ctx.state.candidates.length + ctx.state.websetsRejected.length,
     candidates: surviving,
     dropped,

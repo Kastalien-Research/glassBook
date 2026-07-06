@@ -1,9 +1,15 @@
-import type { CandidateItem, RecruiterProgressEvent, WebsetsRejectedItem } from '@srcbook/shared';
+import type {
+  CandidateItem,
+  FunnelDiagnostics,
+  RecruiterProgressEvent,
+  WebsetsRejectedItem,
+} from '@srcbook/shared';
 import { makeError, ok, err, type Result } from '../../../types.mjs';
 import {
   collectItems,
   createWebset,
   enrichmentDescriptionsOf,
+  funnelDiagnosticsOf,
   parseCandidateItem,
   pollUntilIdle,
   type PollOptions,
@@ -69,6 +75,8 @@ export interface WebsetCollectOutput {
   readonly websetsRejected: WebsetsRejectedItem[];
   readonly discovered: number;
   readonly timedOut: boolean;
+  /** Discovery funnel over the webset's searches, when the API reported one. */
+  readonly funnel?: FunnelDiagnostics;
   readonly cell: RecruiterCell;
 }
 
@@ -106,6 +114,7 @@ export async function runWebsetCollect(
   try {
     const rawWebset = await api.getWebset(websetId);
     const descriptions = enrichmentDescriptionsOf(rawWebset);
+    const funnel = funnelDiagnosticsOf(rawWebset);
     const rawItems = await collectItems(api, websetId);
     if (!rawItems.ok) return err(rawItems.error);
 
@@ -118,6 +127,17 @@ export async function runWebsetCollect(
         `Discovered ${parsed.length} items from \`${websetId}\`${timedOut ? ' (poll timed out; partial)' : ''}.`,
         `- full matches proceeding to validation: ${accepted.length}`,
         `- websets-rejected (a criterion evaluated 'no'): ${rejected.length}`,
+        ...(funnel
+          ? [
+              `- funnel: analyzed ${funnel.analyzed} → delivered ${parsed.length}` +
+                (funnel.criteria.length > 0
+                  ? '; per-criterion pass rates: ' +
+                    funnel.criteria
+                      .map((c) => `${c.description} ${c.successRate.toFixed(1)}%`)
+                      .join(' · ')
+                  : ''),
+            ]
+          : []),
       ].join('\n'),
     );
 
@@ -126,11 +146,17 @@ export async function runWebsetCollect(
       websetsRejected: rejected,
       discovered: parsed.length,
       timedOut,
+      ...(funnel ? { funnel } : {}),
       cell: {
         section: 'websetCollect',
         input: { websetId },
         processing: { timedOut },
-        output: { discovered: parsed.length, accepted: accepted.length, rejected: rejected.length },
+        output: {
+          discovered: parsed.length,
+          accepted: accepted.length,
+          rejected: rejected.length,
+          ...(funnel ? { funnel } : {}),
+        },
       },
     });
   } catch (e) {
