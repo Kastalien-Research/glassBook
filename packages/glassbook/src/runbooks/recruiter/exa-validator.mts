@@ -1,7 +1,6 @@
 import z from 'zod';
 import type { ClaimVerdict } from '@srcbook/shared';
 import { withRetry } from '../../retry.mjs';
-import { runPlanSubagent } from '../../subagent.mjs';
 import type { UsageMeter } from '../../cost.mjs';
 import type { CandidateClaim } from './schemas.mjs';
 import type { PersonContext } from './perplexity.mjs';
@@ -193,6 +192,11 @@ function verdictOf(content: ExaVerdictContent): 'confirmed' | 'refuted' | 'unver
 
 function defaultJudge(meter?: UsageMeter): JudgeFn {
   return async (prompt) => {
+    // Dynamic import: subagent.mjs pulls in @srcbook/api/headless, whose DB
+    // migration runs at import time — keep that out of this module's static
+    // graph so importing the validator (tests, isCurrentExaVerdict callers)
+    // never touches the database.
+    const { runPlanSubagent } = await import('../../subagent.mjs');
     const result = await runPlanSubagent({
       system: 'You fact-check one claim against one profile text and report a verdict.',
       prompt,
