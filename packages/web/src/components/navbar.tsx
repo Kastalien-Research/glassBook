@@ -7,7 +7,6 @@ import {
   ImportIcon,
   TrashIcon,
   ShareIcon,
-  ExternalLinkIcon,
 } from 'lucide-react';
 import { TitleCellType } from '@srcbook/shared';
 
@@ -288,18 +287,6 @@ export function Navbar() {
               >
                 Settings
               </NavLink>
-            </li>
-            <li>
-              <a
-                href="https://hub.srcbook.com"
-                target="_blank"
-                className="font-semibold text-tertiary-foreground visited:text-tertiary-foreground hover:text-foreground transition-colors"
-              >
-                <div className="flex items-center gap-1.5">
-                  Hub
-                  <ExternalLinkIcon size={14} />
-                </div>
-              </a>
             </li>
           </ul>
         </div>
