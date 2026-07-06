@@ -403,8 +403,8 @@ export function ExportSrcbookModal({
           <DialogTitle>Export notebook</DialogTitle>
           <DialogDescription asChild>
             <p>
-              Export this Notebook to a <code className="code">.src.md</code> file which is
-              shareable and can be imported into any Srcbook application.
+              Export this notebook to a <code className="code">.src.md</code> file which is
+              shareable and can be imported into any glassBook application.
             </p>
           </DialogDescription>
         </DialogHeader>
