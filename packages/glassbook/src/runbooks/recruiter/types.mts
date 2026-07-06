@@ -122,7 +122,7 @@ export interface RecruiterState {
   verdicts: ClaimVerdict[];
   /** True when collect hit the poll timeout and the store is partial. */
   collectTimedOut?: boolean;
-  /** Discovery funnel from the latest search, captured at collect time. */
+  /** Discovery funnel over the webset's searches, captured at collect time. */
   funnel?: FunnelDiagnostics;
   /** Summed Sonar spend (USD) across validation calls. */
   sonarCostUsd: number;

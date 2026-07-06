@@ -75,7 +75,7 @@ export interface WebsetCollectOutput {
   readonly websetsRejected: WebsetsRejectedItem[];
   readonly discovered: number;
   readonly timedOut: boolean;
-  /** Discovery funnel from the latest search, when the API reported one. */
+  /** Discovery funnel over the webset's searches, when the API reported one. */
   readonly funnel?: FunnelDiagnostics;
   readonly cell: RecruiterCell;
 }

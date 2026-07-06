@@ -183,19 +183,38 @@ export async function collectItems(
 }
 
 /**
- * Extract funnel diagnostics from the latest search (same convention as
- * pollUntilIdle): analyzed count + per-criterion successRate (0–100). Undefined
- * when the webset carries no searches or the search reports no analyzed count.
+ * Extract funnel diagnostics aggregated over every search that reports an
+ * analyzed count. Collect gathers items from ALL searches (appended searches
+ * included), so the funnel must describe the whole webset: `analyzed` sums
+ * across searches, and each criterion's successRate (0–100) is pooled across
+ * the searches where it appears, weighted by their analyzed counts. Undefined
+ * when no search reports an analyzed count.
  */
 export function funnelDiagnosticsOf(rawWebset: unknown): FunnelDiagnostics | undefined {
   const webset = RawWebsetSchema.parse(rawWebset);
-  const search = webset.searches?.[webset.searches.length - 1];
-  if (!search || search.progress?.analyzed === undefined) return undefined;
+  const searches = (webset.searches ?? []).flatMap((s) =>
+    s.progress?.analyzed !== undefined
+      ? [{ analyzed: s.progress.analyzed, criteria: s.criteria ?? [] }]
+      : [],
+  );
+  if (searches.length === 0) return undefined;
+
+  const pooled = new Map<string, { rateTimesAnalyzed: number; analyzed: number }>();
+  for (const search of searches) {
+    for (const criterion of search.criteria) {
+      const acc = pooled.get(criterion.description) ?? { rateTimesAnalyzed: 0, analyzed: 0 };
+      acc.rateTimesAnalyzed += criterion.successRate * search.analyzed;
+      acc.analyzed += search.analyzed;
+      pooled.set(criterion.description, acc);
+    }
+  }
+
   return {
-    analyzed: search.progress.analyzed,
-    criteria: (search.criteria ?? []).map((c) => ({
-      description: c.description,
-      successRate: c.successRate,
+    analyzed: searches.reduce((sum, s) => sum + s.analyzed, 0),
+    criteria: [...pooled].map(([description, acc]) => ({
+      description,
+      successRate:
+        acc.analyzed > 0 ? Math.round((acc.rateTimesAnalyzed / acc.analyzed) * 100) / 100 : 0,
     })),
   };
 }

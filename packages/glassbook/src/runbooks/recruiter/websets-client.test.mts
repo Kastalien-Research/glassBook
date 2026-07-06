@@ -96,6 +96,37 @@ describe('funnelDiagnosticsOf (S1 fixture)', () => {
   it('returns undefined when the webset carries no searches', () => {
     expect(funnelDiagnosticsOf({ id: 'w', status: 'idle' })).toBeUndefined();
   });
+
+  it('aggregates across searches: analyzed sums, rates weight by analyzed count', () => {
+    // Collect gathers items from EVERY search (e.g. a webset with an appended
+    // search), so the funnel must describe the whole webset, not the latest search.
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'idle',
+      searches: [
+        {
+          progress: { analyzed: 100 },
+          criteria: [
+            { description: 'Holds a PE license', successRate: 10 },
+            { description: 'Is based in Texas', successRate: 20 },
+          ],
+        },
+        {
+          progress: { analyzed: 50 },
+          criteria: [{ description: 'Holds a PE license', successRate: 40 }],
+        },
+      ],
+    });
+    expect(funnel).toEqual({
+      analyzed: 150,
+      criteria: [
+        // (10×100 + 40×50) / 150
+        { description: 'Holds a PE license', successRate: 20 },
+        // present in the first search only: weighted over that search's 100
+        { description: 'Is based in Texas', successRate: 20 },
+      ],
+    });
+  });
 });
 
 describe('createWebset', () => {
