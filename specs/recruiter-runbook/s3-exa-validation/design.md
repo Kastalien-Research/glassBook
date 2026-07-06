@@ -1,7 +1,7 @@
 # S3: Exa validation channel + funnel levers (D4–D6)
 
-Status: SPIKE COMPLETE — OQ1/OQ3 resolved by `findings-exa-replay.md`; awaiting
-Q1 owner sign-off; implementation plan is the sibling `implementation-plan.md`.
+Status: SPIKE COMPLETE — OQ1/OQ3 resolved by `findings-exa-replay.md`; Q1
+ratified by owner 2026-07-06; implementation plan is the sibling `implementation-plan.md`.
 Charter: `../addendum-criteria-checkpoint.md` (findings F1–F5, decisions D1–D6).
 THINK: thoughtbox session `dcdcbcad-2fb0-415a-b613-ab3b450e3146` (2026-07-06).
 Prereq shipped: funnel diagnostics (PR #16) — the tuning instrument D5/D6 read from.
@@ -178,7 +178,7 @@ OQ5 covers whether the existing `awaiting-approval` state is reused (lean: yes).
 | OQ4 | Can intake reliably partition discovery vs qualification on the three known jobspecs?        | **Open — cheap plan-only replays**                                                                                                                                                                                                                                                                          |
 | OQ5 | D5 approval: reuse `awaiting-approval` state machine?                                        | **Resolved (lean)**: reuse; same panel pre-filled with funnel numbers                                                                                                                                                                                                                                       |
 | OQ6 | Cost fields: generic vs per-channel                                                          | **Resolved**: keep `sonarCostUsd`, add optional `exaCostUsd`; generalize only at a third channel                                                                                                                                                                                                            |
-| Q1  | Scope independence downgrade to criterion claims only                                        | **Owner sign-off pending** — spike tabulates evidence under both rules                                                                                                                                                                                                                                      |
+| Q1  | Scope independence downgrade to criterion claims only                                        | **Ratified (owner, 2026-07-06)** — implemented in D4 PR #17: `finalizeVerdict` takes the claim source kind; enrichment claims exempt from the downgrade                                                                                                                                                     |
 
 ## 10. Out of scope (walls)
 
