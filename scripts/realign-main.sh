@@ -10,7 +10,7 @@ BRANCH="${1:-}"
 git checkout main
 git pull --ff-only origin main
 if [ -n "$BRANCH" ]; then
-  git branch -d "$BRANCH"
+	git branch -d "$BRANCH"
 fi
 pnpm --filter @kastalien-research/glassbook build
 git log --oneline -2

@@ -1,0 +1,10 @@
+{
+  "jobTitle": "Mid-Level Power Engineer",
+  "jobDescription": "Transmission and substation design work for utility-sector clients in Texas. Candidates should have progressive professional engineering experience and an active PE license.",
+  "compensationRange": "$100-140k",
+  "location": "Dallas-Fort Worth, TX",
+  "yearsOfExperience": "4-8",
+  "requiredCredentials": ["Active PE license"],
+  "idealCandidate": "Hands-on power systems or substation design background at a consulting firm or utility.",
+  "additionalContext": "Smoke-test fixture: matches the domain of the kept S1 webset adopted by scripts/recruiter-smoke.sh engine."
+}
