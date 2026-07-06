@@ -45,7 +45,10 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
       dropped: dropped.length,
       websetsRejected: ctx.state.websetsRejected.length,
       sonarCostUsd: ctx.state.sonarCostUsd,
-      exaCostUsd: ctx.state.exaCostUsd,
+      // Derived from the overlay stamps, not this invocation's accumulator:
+      // a resumed run's report must carry what its verdicts actually cost
+      // across every invocation that produced them.
+      exaCostUsd: ctx.state.verdicts.reduce((sum, v) => sum + (v.validator?.costUsd ?? 0), 0),
     },
   };
 }

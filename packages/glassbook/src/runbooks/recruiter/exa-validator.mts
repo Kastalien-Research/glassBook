@@ -80,6 +80,17 @@ export const ExaDeepResponseSchema = z.object({
 
 export const ExaContentsResponseSchema = z.object({
   results: z.array(z.object({ url: z.string().optional(), text: z.string().optional() })),
+  // Per-URL crawl failures arrive here with HTTP 200 (contents API docs
+  // §error-handling) — res.ok alone does not mean the fetch succeeded.
+  statuses: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        status: z.string().optional(),
+        error: z.object({ tag: z.string().optional() }).passthrough().optional(),
+      }),
+    )
+    .optional(),
   costDollars: z.object({ total: z.number() }).optional(),
 });
 
@@ -230,7 +241,17 @@ export function makeExaClaimValidator(
         });
         if (!res.ok) throw new Error(`exa contents ${res.status}: ${await res.text()}`);
         const body = ExaContentsResponseSchema.parse(await res.json());
-        return { text: body.results[0]?.text ?? '', costUsd: body.costDollars?.total ?? 0 };
+        // A failed or empty crawl must throw (→ unstamped unverifiable →
+        // re-purchased on resume), never settle a verdict on no profile text.
+        const status = body.statuses?.find((s) => s.status && s.status !== 'success');
+        if (status) {
+          throw new Error(
+            `exa contents crawl failed for ${url}: ${status.error?.tag ?? status.status}`,
+          );
+        }
+        const text = body.results[0]?.text;
+        if (!text) throw new Error(`exa contents returned no text for ${url}`);
+        return { text, costUsd: body.costDollars?.total ?? 0 };
       },
       { retries: opts.retries },
     );

@@ -341,6 +341,39 @@ describe('never-throws contract (one flaky validation cannot destroy a run)', ()
     expect(verdict.validator).toBeUndefined();
   });
 
+  it('a 200 /contents with a per-URL failure status → unverifiable, unstamped', async () => {
+    // Exa reports crawl failures in `statuses`, not via res.ok (contents API
+    // docs §error-handling) — a failed fetch must not become a settled verdict.
+    const fetchFn = fetchStub(() => ({
+      results: [],
+      statuses: [{ id: person.url, status: 'error', error: { tag: 'CRAWL_TIMEOUT' } }],
+      costDollars: { total: 0.001 },
+    }));
+    const validate = makeExaClaimValidator({
+      apiKey: 'k',
+      fetchFn,
+      judge: judgeStub({ supported: true, confidence: 'high' }),
+      retries: 0,
+    });
+    const verdict = await validate(enrichmentClaim, person);
+    expect(verdict.verdict).toBe('unverifiable');
+    expect(verdict.summary).toContain('CRAWL_TIMEOUT');
+    expect(verdict.validator).toBeUndefined(); // re-purchased on resume
+  });
+
+  it('a 200 /contents with no extracted text → unverifiable, unstamped', async () => {
+    const fetchFn = fetchStub(() => contentsEnvelope(''));
+    const validate = makeExaClaimValidator({
+      apiKey: 'k',
+      fetchFn,
+      judge: judgeStub({ supported: true, confidence: 'high' }),
+      retries: 0,
+    });
+    const verdict = await validate(enrichmentClaim, person);
+    expect(verdict.verdict).toBe('unverifiable');
+    expect(verdict.validator).toBeUndefined(); // judging against no text settles nothing
+  });
+
   it('a failed profile fetch is not cached: the next claim retries it', async () => {
     let calls = 0;
     const flaky = (async () => {
