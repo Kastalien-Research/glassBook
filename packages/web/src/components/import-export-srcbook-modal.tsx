@@ -400,11 +400,11 @@ export function ExportSrcbookModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Export Srcbook</DialogTitle>
+          <DialogTitle>Export notebook</DialogTitle>
           <DialogDescription asChild>
             <p>
-              Export this Notebook to a <code className="code">.src.md</code> file which is
-              shareable and can be imported into any Srcbook application.
+              Export this notebook to a <code className="code">.src.md</code> file which is
+              shareable and can be imported into any glassBook application.
             </p>
           </DialogDescription>
         </DialogHeader>

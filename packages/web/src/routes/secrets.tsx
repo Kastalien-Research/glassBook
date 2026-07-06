@@ -53,8 +53,8 @@ function Secrets() {
       <h4 className="h4 mx-auto mb-6">Secrets</h4>
 
       <p>
-        Secrets are a safe way utilize API tokens or other private credentials in Srcbooks. These
-        are available in code cells via <code className="code">process.env.SECRET_NAME</code>.
+        Secrets are a safe way to utilize API tokens or other private credentials in notebooks.
+        These are available in code cells via <code className="code">process.env.SECRET_NAME</code>.
       </p>
 
       <div className="mt-8 space-y-3">

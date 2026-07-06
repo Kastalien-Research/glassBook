@@ -6,7 +6,6 @@ import { SessionChannel } from '@/clients/websocket';
 import {
   KeyboardIcon,
   ListIcon,
-  MessageCircleIcon,
   PackageIcon,
   SettingsIcon,
   KeySquareIcon,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import type { SessionType } from '@/types';
 import KeyboardShortcutsDialog from '@/components/keyboard-shortcuts-dialog';
-import FeedbackDialog from '@/components/feedback-dialog';
 import { Button } from '@srcbook/components/src/components/ui/button';
 import { Sheet, SheetContent } from '@srcbook/components/src/components/ui/sheet';
 import {
@@ -197,7 +195,6 @@ type SidebarProps = {
     old: (param: [Panel['name'], boolean]) => [Panel['name'], boolean],
   ) => void;
   onShowShortcutsModal: () => void;
-  onShowFeedbackModal: () => void;
 };
 
 function Sidebar({
@@ -206,7 +203,6 @@ function Sidebar({
   selectedPanelOpen,
   onChangeSelectedPanelNameAndOpen,
   onShowShortcutsModal,
-  onShowFeedbackModal,
 }: SidebarProps) {
   return (
     <div className="flex flex-col items-center justify-between w-12 h-full py-4">
@@ -266,23 +262,6 @@ function Sidebar({
             <TooltipContent side="right">Keyboard shortcuts</TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        {!readOnly ? (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="icon"
-                  size="icon"
-                  className="active:translate-y-0"
-                  onClick={onShowFeedbackModal}
-                >
-                  <MessageCircleIcon size={18} className="stroke-tertiary-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Leave feedback</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        ) : null}
       </div>
     </div>
   );
@@ -300,7 +279,6 @@ export default function SessionMenu(props: Props) {
   const channel = !readOnly ? props.channel : null;
 
   const [showShortcuts, setShowShortcuts] = useState(false);
-  const [showFeedback, setShowFeedback] = useState(false);
 
   const selectedPanel = useMemo(
     () => SESSION_MENU_PANELS.find((panel) => panel.name === selectedPanelName)!,
@@ -328,7 +306,6 @@ export default function SessionMenu(props: Props) {
         open={showShortcuts}
         onOpenChange={setShowShortcuts}
       />
-      {!readOnly ? <FeedbackDialog open={showFeedback} onOpenChange={setShowFeedback} /> : null}
 
       {/* The sidebar is of a certain defined pixel width whoose parent takes the space of the fixed position element: */}
       <div className="grow-0 shrink-0 w-12">
@@ -339,7 +316,6 @@ export default function SessionMenu(props: Props) {
             selectedPanelOpen={selectedPanelOpen}
             onChangeSelectedPanelNameAndOpen={onChangeSelectedPanelNameAndOpen}
             onShowShortcutsModal={() => setShowShortcuts(true)}
-            onShowFeedbackModal={() => setShowFeedback(true)}
           />
         </div>
       </div>
@@ -356,7 +332,6 @@ export default function SessionMenu(props: Props) {
             selectedPanelOpen={selectedPanelOpen}
             onChangeSelectedPanelNameAndOpen={onChangeSelectedPanelNameAndOpen}
             onShowShortcutsModal={() => setShowShortcuts(true)}
-            onShowFeedbackModal={() => setShowFeedback(true)}
           />
         }
       >
