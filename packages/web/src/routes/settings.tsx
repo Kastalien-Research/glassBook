@@ -22,7 +22,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@srcbook/components/src/components/ui/tooltip';
-import { toast } from 'sonner';
 
 function Settings() {
   const { updateConfig: updateConfigContext, defaultLanguage } = useSettings();
