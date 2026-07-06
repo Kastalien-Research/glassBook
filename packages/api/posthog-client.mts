@@ -2,9 +2,6 @@ import { PostHog } from 'posthog-node';
 import { getConfig } from './config.mjs';
 import { IS_PRODUCTION } from './constants.mjs';
 
-const POSTHOG_API_KEY = 'phc_bQjmPYXmbl76j8gW289Qj9XILuu1STRnIfgCSKlxdgu';
-const POSTHOG_HOST = 'https://us.i.posthog.com';
-
 type EventType = {
   event: string;
   properties?: Record<string, any>;
@@ -12,24 +9,20 @@ type EventType = {
 
 class PostHogClient {
   private installId: string;
-  private client: PostHog;
+  private client: PostHog | null;
 
   constructor(config: { installId: string }) {
     this.installId = config.installId;
-    this.client = new PostHog(POSTHOG_API_KEY, { host: POSTHOG_HOST });
-  }
-
-  private get analyticsEnabled(): boolean {
-    const disabled = process.env.SRCBOOK_DISABLE_ANALYTICS || '';
-    return disabled.toLowerCase() !== 'true';
-  }
-
-  private get isEnabled(): boolean {
-    return this.analyticsEnabled && IS_PRODUCTION;
+    // Analytics in the fork require a user-owned destination. Upstream
+    // Srcbook's hardcoded project key is gone; setting SRCBOOK_POSTHOG_API_KEY
+    // is the opt-in, and without it no client exists and nothing ever sends.
+    const apiKey = process.env.SRCBOOK_POSTHOG_API_KEY || '';
+    const host = process.env.SRCBOOK_POSTHOG_HOST || 'https://us.i.posthog.com';
+    this.client = apiKey !== '' ? new PostHog(apiKey, { host }) : null;
   }
 
   public capture(event: EventType): void {
-    if (!this.isEnabled) {
+    if (this.client === null || !IS_PRODUCTION) {
       return;
     }
 
@@ -37,7 +30,7 @@ class PostHogClient {
   }
 
   public shutdown() {
-    this.client.shutdown();
+    this.client?.shutdown();
   }
 }
 

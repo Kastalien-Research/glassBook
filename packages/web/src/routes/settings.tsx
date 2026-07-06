@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CircleCheck, Loader2, CircleX, RefreshCw } from 'lucide-react';
-import { aiHealthcheck, subscribeToMailingList } from '@/lib/server';
+import { aiHealthcheck } from '@/lib/server';
 import { useSettings, type OpenRouterModel } from '@/components/use-settings';
 import { AiProviderType, getDefaultModel, type CodeLanguageType } from '@srcbook/shared';
 import {
@@ -22,35 +22,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@srcbook/components/src/components/ui/tooltip';
-import { toast } from 'sonner';
 
 function Settings() {
-  const { updateConfig: updateConfigContext, defaultLanguage, subscriptionEmail } = useSettings();
-
-  const isSubscribed = subscriptionEmail && subscriptionEmail !== 'dismissed';
-
-  const [email, setEmail] = useState<string>(isSubscribed ? subscriptionEmail : '');
+  const { updateConfig: updateConfigContext, defaultLanguage } = useSettings();
 
   const updateDefaultLanguage = (value: CodeLanguageType) => {
     updateConfigContext({ defaultLanguage: value });
   };
 
   const { theme, toggleTheme } = useTheme();
-
-  const handleSubscribe = async () => {
-    try {
-      const response = await subscribeToMailingList(email);
-      if (response.success) {
-        await updateConfigContext({ subscriptionEmail: email });
-        toast.success('Subscribed successfully!');
-      } else {
-        toast.error('There was an error subscribing to the mailing list. Please try again later.');
-      }
-    } catch (error) {
-      toast.error('There was an error subscribing to the mailing list. Please try again later.');
-      console.error('Subscription error:', error);
-    }
-  };
 
   return (
     <div>
@@ -95,28 +75,6 @@ function Settings() {
             </label>
           </div>
           <AiSettings />
-        </div>
-
-        <div>
-          <h2 className="text-base font-medium">Get product updates</h2>
-          <div>
-            <label className="opacity-70 text-sm" htmlFor="mailing-list-email">
-              Subscribe to our mailing list to get the latest updates, early access features, and
-              expert tips delivered to your inbox.
-            </label>
-            <div className="flex gap-2 mt-3">
-              <Input
-                id="mailing-list-email"
-                type="text"
-                placeholder="Your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <Button className="px-5" onClick={handleSubscribe}>
-                {isSubscribed ? 'Update' : 'Subscribe'}
-              </Button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

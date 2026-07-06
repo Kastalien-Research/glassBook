@@ -14,3 +14,7 @@ occurrence (see `.claude/skills/retro/SKILL.md`); pruned if stale after ~5 sessi
 - 2026-07-05 cross-run delta analysis — uniform python summary over every
   recruiter-runs/\*/report.json (verdict mix, downgrades, outcomes, criteria, cost)
   plus candidate-level cross-run consistency checks (session: run-3 review)
+- 2026-07-06 upstream-egress audit — rg the fork for hardcoded third-party
+  endpoints/keys (posthog|telemetry|script.google|hub.srcbook|sentry|segment);
+  found feedback→Apps Script, PostHog key, hub links, mailing-list subscribe in
+  one pass; re-run after any upstream merge (session: pilot UI pass)
