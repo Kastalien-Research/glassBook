@@ -2,6 +2,7 @@
 # - pre-commit: prettier on the staged files only (fast)
 # - pre-push: everything CI's "Build and Test" enforces
 default_install_hook_types: [pre-commit, pre-push]
+fail_fast: true
 repos:
   - repo: local
     hooks:
@@ -11,6 +12,13 @@ repos:
         language: system
         pass_filenames: true
         stages: [pre-commit]
+      - id: no-push-main
+        name: refuse direct pushes to main
+        entry: scripts/no-push-main.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: pre-pr-gate
         name: pre-PR gate (check-format + lint + check-types + test)
         entry: bash -c 'pnpm check-format && pnpm lint && pnpm check-types && pnpm test'
