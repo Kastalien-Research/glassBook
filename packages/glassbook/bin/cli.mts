@@ -211,7 +211,7 @@ program
   )
   .option('--plan <path>', 'execute an approved/edited plan.json (skips intake planning)')
   .option('--resume-from <path>', "a prior run's recruiter-run.json to hydrate state from")
-  .option('--max-validations <n>', 'ceiling on Sonar validation calls', positiveIntArg, 200)
+  .option('--max-validations <n>', 'ceiling on claim-validation calls', positiveIntArg, 200)
   .option('--run-dir <path>', 'where report.json / candidates.csv land (default: notebook dir)')
   .option('--progress <mode>', "'ndjson' emits progress events on stdout, logs on stderr")
   .option('-o, --out <file>', 'also write the exported .src.md to this path')
@@ -295,7 +295,7 @@ program
         logger.success(
           `discovered ${rep.discovered} → ${t.verified} verified, ` +
             `${t.flagged} flagged, ${t.dropped} dropped, ${t.websetsRejected} websets-rejected ` +
-            `· Sonar $${t.sonarCostUsd.toFixed(2)}`,
+            `· validation $${((t.exaCostUsd ?? 0) + t.sonarCostUsd).toFixed(2)}`,
         );
         if (rep.requestedCount !== undefined && rep.discovered < rep.requestedCount) {
           logger.warn(

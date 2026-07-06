@@ -6,7 +6,8 @@ import type {
 } from '@srcbook/shared';
 import { ok, type Result } from '../../../types.mjs';
 import type { CandidateClaim } from '../schemas.mjs';
-import { SONAR_MODEL, sonarCostOf, type PersonContext } from '../perplexity.mjs';
+import { sonarCostOf, type PersonContext } from '../perplexity.mjs';
+import { isCurrentExaVerdict } from '../exa-validator.mjs';
 import {
   consumeRecruiterBudget,
   type RecruiterCell,
@@ -76,12 +77,23 @@ export function deriveClaims(candidate: CandidateItem): CandidateClaim[] {
 // ---------------------------------------------------------------------------
 
 /**
- * The filter-only independence invariant (design.md §4): a refutation whose
- * evidence never leaves Websets' own citations cannot drop or correct anything —
- * it downgrades to unverifiable.
+ * The filter-only independence invariant (design.md §4), Q1-scoped (owner
+ * ratified 2026-07-06, evidence in s3-exa-validation findings §Q1): a
+ * drop-gating refutation whose evidence never leaves Websets' own citations
+ * downgrades to unverifiable. Enrichment claims are exempt — they can only
+ * correct a cell, never drop a candidate, and the profile is empirically the
+ * only reliable source for profile-shaped cells (zero wrong profile-cited
+ * corrections in the spike), so the downgrade would only tax corrections.
  */
-export function finalizeVerdict(verdict: ClaimVerdict): ClaimVerdict {
-  if (verdict.verdict === 'refuted' && !verdict.independentEvidence) {
+export function finalizeVerdict(
+  verdict: ClaimVerdict,
+  sourceKind: CandidateClaim['source']['kind'],
+): ClaimVerdict {
+  if (
+    verdict.verdict === 'refuted' &&
+    !verdict.independentEvidence &&
+    sourceKind !== 'enrichment'
+  ) {
     return {
       ...verdict,
       verdict: 'unverifiable',
@@ -137,7 +149,10 @@ export type ClaimValidator = (
 
 export interface ValidateOutput {
   readonly verdicts: ClaimVerdict[];
+  /** Legacy channel spend; 0 post-D4 (kept until the Perplexity channel is deleted). */
   readonly sonarCostUsd: number;
+  /** Exa spend summed from this run's validator stamps. */
+  readonly exaCostUsd: number;
   readonly cells: RecruiterCell[];
 }
 
@@ -149,12 +164,12 @@ export async function runValidate(
   // 'skipped' means no validation was purchased — such claims must re-enter the
   // queue on a resumed run with fresh budget, so only settled verdicts count.
   // A verdict is settled only if the validator that produced it is the current
-  // one: resuming from a sidecar written under an older model (or a failed call,
-  // which carries no stamp) re-purchases the claim rather than trusting a
-  // verdict this pipeline no longer stands behind.
+  // one: resuming from a sidecar written under another validator (a legacy
+  // sonar stamp, or a failed call, which carries no stamp) re-purchases the
+  // claim rather than trusting a verdict this pipeline no longer stands behind.
   const existing = new Set(
     ctx.state.verdicts
-      .filter((v) => v.verdict !== 'skipped' && v.sonar?.model === SONAR_MODEL)
+      .filter((v) => v.verdict !== 'skipped' && isCurrentExaVerdict(v))
       .map((v) => v.claimId),
   );
   const persons = new Map(ctx.state.candidates.map((c) => [c.itemId, personContextOf(c)]));
@@ -189,13 +204,19 @@ export async function runValidate(
         continue;
       }
 
-      const verdict = finalizeVerdict(await validator(claim, persons.get(claim.candidateId)!));
+      const verdict = finalizeVerdict(
+        await validator(claim, persons.get(claim.candidateId)!),
+        claim.source.kind,
+      );
       verdicts.push(verdict);
       validated += 1;
       cells.push({
         section: 'validate',
         input: { claim },
-        processing: { validator: SONAR_MODEL, independentEvidence: verdict.independentEvidence },
+        processing: {
+          ...(verdict.validator ? { validator: verdict.validator } : {}),
+          independentEvidence: verdict.independentEvidence,
+        },
         output: { verdict: verdict.verdict, summary: verdict.summary, evidence: verdict.evidence },
       });
       onProgress?.({
@@ -222,6 +243,7 @@ export async function runValidate(
   }
 
   const sonarCostUsd = verdicts.reduce((sum, v) => sum + sonarCostOf(v), 0);
+  const exaCostUsd = verdicts.reduce((sum, v) => sum + (v.validator?.costUsd ?? 0), 0);
   const skipped = verdicts.filter((v) => v.verdict === 'skipped').length;
   if (skipped > 0) {
     await ctx.emitter.section(
@@ -230,5 +252,5 @@ export async function runValidate(
     );
   }
 
-  return ok({ verdicts, sonarCostUsd, cells });
+  return ok({ verdicts, sonarCostUsd, exaCostUsd, cells });
 }

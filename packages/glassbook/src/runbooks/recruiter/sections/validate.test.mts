@@ -4,6 +4,7 @@ import type { CandidateItem, ClaimVerdict, JobSpec } from '@srcbook/shared';
 import { createLogger } from '../../../logger.mjs';
 import { UsageMeter } from '../../../cost.mjs';
 import { SONAR_MODEL } from '../perplexity.mjs';
+import { EXA_VALIDATOR_NAME, EXA_DEEP_MODEL, EXA_CONTENTS_JUDGE_MODEL } from '../exa-validator.mjs';
 import { enrichmentDescriptionsOf, parseCandidateItem } from '../websets-client.mjs';
 import {
   deriveClaims,
@@ -84,29 +85,34 @@ describe('deriveClaims (S1 fixture)', () => {
   });
 });
 
-describe('finalizeVerdict — independence downgrade', () => {
-  it('downgrades a refutation with no independent evidence to unverifiable', () => {
-    const refuted: ClaimVerdict = {
-      claimId: 'c1',
-      verdict: 'refuted',
-      summary: 'stale profile says otherwise',
-      evidence: [],
-      independentEvidence: false,
-    };
-    const finalized = finalizeVerdict(refuted);
+describe('finalizeVerdict — independence downgrade (Q1: scoped to drop-gating claims)', () => {
+  const refuted: ClaimVerdict = {
+    claimId: 'c1',
+    verdict: 'refuted',
+    summary: 'stale profile says otherwise',
+    evidence: [],
+    independentEvidence: false,
+  };
+
+  it('downgrades a criterion refutation with no independent evidence to unverifiable', () => {
+    const finalized = finalizeVerdict(refuted, 'criterion');
     expect(finalized.verdict).toBe('unverifiable');
     expect(finalized.summary).toContain('downgraded');
   });
 
-  it('leaves independently-evidenced refutations alone', () => {
-    const refuted: ClaimVerdict = {
-      claimId: 'c1',
-      verdict: 'refuted',
-      summary: 'registry disagrees',
-      evidence: [],
-      independentEvidence: true,
-    };
-    expect(finalizeVerdict(refuted).verdict).toBe('refuted');
+  it('Q1 (ratified 2026-07-06): an enrichment refutation survives without independent evidence', () => {
+    // The profile is the only reliable source for profile-shaped cells; the
+    // spike found zero wrong profile-cited corrections (findings §Q1). A
+    // refuted enrichment claim only corrects the cell — it can never drop.
+    const finalized = finalizeVerdict(refuted, 'enrichment');
+    expect(finalized.verdict).toBe('refuted');
+    expect(finalized.summary).not.toContain('downgraded');
+  });
+
+  it('leaves independently-evidenced criterion refutations alone', () => {
+    expect(finalizeVerdict({ ...refuted, independentEvidence: true }, 'criterion').verdict).toBe(
+      'refuted',
+    );
   });
 });
 
@@ -168,16 +174,19 @@ describe('runValidate', () => {
     if (firstEnrichment !== -1) expect(lastCriterion).toBeLessThan(firstEnrichment);
   });
 
-  it('is incremental: claims with existing verdicts are not re-purchased', async () => {
+  it('is incremental: claims with current-validator verdicts are not re-purchased', async () => {
     const ctx = makeCtx([fixtureCandidate]);
     const allClaims = deriveClaims(fixtureCandidate);
-    ctx.state.verdicts = allClaims.slice(0, 2).map((c) => ({
+    ctx.state.verdicts = allClaims.slice(0, 2).map((c, i) => ({
       claimId: c.claimId,
       verdict: 'confirmed' as const,
       summary: 'from a prior run',
       evidence: [],
       independentEvidence: true,
-      sonar: { model: SONAR_MODEL },
+      validator: {
+        name: EXA_VALIDATOR_NAME,
+        model: i === 0 ? EXA_DEEP_MODEL : EXA_CONTENTS_JUDGE_MODEL,
+      },
     }));
     let calls = 0;
     const counting: ClaimValidator = async (claim, person) => {
@@ -189,23 +198,25 @@ describe('runValidate', () => {
     expect(calls).toBe(allClaims.length - 2);
   });
 
-  it('re-validates verdicts produced by an older validator model on resume', async () => {
+  it('re-validates verdicts produced by a different validator identity on resume', async () => {
     // Codex P2 on PR #11: settling on claimId alone let pre-calibration
-    // (sonar-pro, no date anchor) verdicts survive --resume-from untouched.
+    // verdicts survive --resume-from untouched. Post-D4 the identity match is
+    // the exa stamp — sonar-stamped verdicts invalidating on the first resume
+    // is DESIRED re-validation, not a bug (s3-exa-validation design.md §5).
     const ctx = makeCtx([fixtureCandidate]);
     const allClaims = deriveClaims(fixtureCandidate);
     ctx.state.verdicts = allClaims.map((c, i) => ({
       claimId: c.claimId,
       verdict: 'confirmed' as const,
-      summary: 'from a pre-calibration run',
+      summary: 'from a prior run',
       evidence: [],
       independentEvidence: true,
-      // First claim: older model. Second claim: failed call (no stamp). Rest: current.
+      // First claim: legacy sonar stamp. Second: failed call (no stamp). Rest: current exa.
       ...(i === 0
-        ? { sonar: { model: 'sonar-pro' } }
+        ? { sonar: { model: SONAR_MODEL } }
         : i === 1
           ? {}
-          : { sonar: { model: SONAR_MODEL } }),
+          : { validator: { name: EXA_VALIDATOR_NAME, model: EXA_DEEP_MODEL } }),
     }));
     let calls = 0;
     const counting: ClaimValidator = async (claim, person) => {
@@ -214,7 +225,47 @@ describe('runValidate', () => {
     };
     const result = await runValidate(ctx, counting);
     expect(result.ok).toBe(true);
-    expect(calls).toBe(2); // the stale-model verdict and the unstamped one re-enter the queue
+    expect(calls).toBe(2); // the sonar-stamped verdict and the unstamped one re-enter the queue
+  });
+
+  it('sums exaCostUsd from the validator stamps of this run’s verdicts', async () => {
+    const stamped: ClaimValidator = async (claim) => ({
+      claimId: claim.claimId,
+      verdict: 'confirmed',
+      summary: 'ok',
+      evidence: [],
+      independentEvidence: true,
+      validator: { name: EXA_VALIDATOR_NAME, model: EXA_DEEP_MODEL, costUsd: 0.015 },
+    });
+    const ctx = makeCtx([fixtureCandidate]);
+    const result = await runValidate(ctx, stamped);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const settled = result.value.verdicts.filter((v) => v.verdict !== 'skipped');
+      expect(result.value.exaCostUsd).toBeCloseTo(settled.length * 0.015, 10);
+      expect(result.value.sonarCostUsd).toBe(0);
+    }
+  });
+
+  it('records the verdict’s validator stamp in the audit cell', async () => {
+    const stamped: ClaimValidator = async (claim) => ({
+      claimId: claim.claimId,
+      verdict: 'confirmed',
+      summary: 'ok',
+      evidence: [],
+      independentEvidence: true,
+      validator: { name: EXA_VALIDATOR_NAME, model: EXA_DEEP_MODEL, costUsd: 0.015 },
+    });
+    const ctx = makeCtx([fixtureCandidate], 1);
+    const result = await runValidate(ctx, stamped);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.cells[0]?.processing.validator).toEqual({
+        name: EXA_VALIDATOR_NAME,
+        model: EXA_DEEP_MODEL,
+        costUsd: 0.015,
+      });
+    }
   });
 
   it('re-validates previously-skipped claims when fresh budget is available', async () => {
@@ -250,7 +301,7 @@ describe('runValidate', () => {
     }
   });
 
-  it('applies the independence downgrade to validator output', async () => {
+  it('applies the independence downgrade to criterion claims only (Q1)', async () => {
     const dependentRefuter: ClaimValidator = async (claim) => ({
       claimId: claim.claimId,
       verdict: 'refuted',
@@ -262,7 +313,14 @@ describe('runValidate', () => {
     const result = await runValidate(ctx, dependentRefuter);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.verdicts.every((v) => v.verdict === 'unverifiable')).toBe(true);
+      const criterion = result.value.verdicts.filter((v) => v.claimId.startsWith('crit-'));
+      const enrichment = result.value.verdicts.filter((v) => v.claimId.startsWith('enr-'));
+      expect(criterion.length).toBeGreaterThan(0);
+      expect(enrichment.length).toBeGreaterThan(0);
+      // Drop-gating refutations still need evidence beyond Websets' citations…
+      expect(criterion.every((v) => v.verdict === 'unverifiable')).toBe(true);
+      // …but profile-cited enrichment corrections are effective (Q1 ratified).
+      expect(enrichment.every((v) => v.verdict === 'refuted')).toBe(true);
     }
   });
 });

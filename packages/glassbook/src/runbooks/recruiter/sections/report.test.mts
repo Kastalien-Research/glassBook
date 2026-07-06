@@ -89,6 +89,21 @@ describe('buildRunReport', () => {
     expect(report.totals.sonarCostUsd).toBeCloseTo(0.42);
   });
 
+  it('derives exaCostUsd from the verdict overlay stamps, surviving resumes', () => {
+    // Greptile P1 on PR #17: summing only the current pass's spend understates
+    // a resumed run. The overlay stamps carry what each verdict actually cost,
+    // across however many invocations produced them.
+    const stamped = verdictsFor().map((v, i) => ({
+      ...v,
+      validator: { name: 'exa', model: 'deep-reasoning', costUsd: i < 3 ? 0.015 : 0 },
+    }));
+    const { ctx } = makeCtx(stamped);
+    ctx.state.exaCostUsd = 0.015; // only the last pass's spend reached state
+    const report = buildRunReport(ctx);
+    expect(report.totals.exaCostUsd).toBeCloseTo(0.045);
+    expect(report.totals.sonarCostUsd).toBeCloseTo(0.42);
+  });
+
   it('carries the notebook dir so the results page can open the audit notebook', () => {
     const { ctx } = makeCtx(verdictsFor());
     ctx.state.notebookDir = '/tmp/audit-notebook';

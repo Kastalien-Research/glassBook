@@ -10,7 +10,7 @@ import { runIntake } from './sections/intake.mjs';
 import { runWebsetCreate, runWebsetCollect } from './sections/webset.mjs';
 import { runValidate, type ClaimValidator } from './sections/validate.mjs';
 import { runReport } from './sections/report.mjs';
-import { validateClaim } from './perplexity.mjs';
+import { makeExaClaimValidator } from './exa-validator.mjs';
 import { makeWebsetsApi, type WebsetsApi } from './websets-client.mjs';
 import { mergeCollect, mergeVerdicts, parseResumeState } from './store.mjs';
 import {
@@ -48,7 +48,7 @@ export interface RecruiterDeps {
   readonly report?: typeof runReport;
   /** Real default reads EXA_API_KEY; tests inject a fake. */
   readonly api?: WebsetsApi;
-  /** Real default calls Sonar with PERPLEXITY_API_KEY; tests inject a stub. */
+  /** Real default is the kind-routed Exa validator (EXA_API_KEY); tests inject a stub. */
   readonly claimValidator?: ClaimValidator;
 }
 
@@ -63,18 +63,15 @@ function defaultApi(): Result<WebsetsApi> {
   return { ok: true, value: makeWebsetsApi(key) };
 }
 
-function defaultClaimValidator(): Result<ClaimValidator> {
-  const key = process.env.PERPLEXITY_API_KEY;
+function defaultClaimValidator(meter: UsageMeter): Result<ClaimValidator> {
+  const key = process.env.EXA_API_KEY;
   if (!key) {
     return {
       ok: false,
-      error: makeError(
-        'ConfigError',
-        'PERPLEXITY_API_KEY is not set (required for claim validation)',
-      ),
+      error: makeError('ConfigError', 'EXA_API_KEY is not set (required for claim validation)'),
     };
   }
-  return { ok: true, value: (claim, person) => validateClaim(claim, person, { apiKey: key }) };
+  return { ok: true, value: makeExaClaimValidator({ apiKey: key, meter }) };
 }
 
 export async function runRecruiterRunbook(
@@ -231,20 +228,21 @@ export async function runRecruiterRunbook(
   // 4. validate — independent verification of every claim in the local store.
   const validatorR = deps.claimValidator
     ? { ok: true as const, value: deps.claimValidator }
-    : defaultClaimValidator();
+    : defaultClaimValidator(meter);
   if (!validatorR.ok) return fail(validatorR.error);
 
-  progress('validate', 'validating claims via Sonar');
+  progress('validate', 'validating claims via Exa');
   const validateR = await runResultSection('validate', () =>
     validate(ctx, validatorR.value, config.onProgress),
   );
   if (!validateR.ok) return fail(validateR.error);
   state.verdicts = mergeVerdicts(state.verdicts, validateR.value.verdicts);
   state.sonarCostUsd += validateR.value.sonarCostUsd;
+  state.exaCostUsd += validateR.value.exaCostUsd;
   state.cells.push(...validateR.value.cells);
   progress(
     'validate',
-    `${validateR.value.verdicts.length} claims processed ($${validateR.value.sonarCostUsd.toFixed(2)} Sonar)`,
+    `${validateR.value.verdicts.length} claims processed ($${validateR.value.exaCostUsd.toFixed(2)} Exa)`,
   );
 
   // 5. report — reduce store + overlay into the deliverables.
@@ -257,7 +255,7 @@ export async function runRecruiterRunbook(
   progress(
     'report',
     `discovered ${reportR.value.report.discovered} → ${t.verified} verified, ${t.flagged} flagged, ` +
-      `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Sonar $${t.sonarCostUsd.toFixed(2)}`,
+      `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Exa $${(t.exaCostUsd ?? 0).toFixed(2)}`,
   );
 
   await emitter.section(

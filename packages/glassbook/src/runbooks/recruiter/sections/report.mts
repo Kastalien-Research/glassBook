@@ -45,6 +45,10 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
       dropped: dropped.length,
       websetsRejected: ctx.state.websetsRejected.length,
       sonarCostUsd: ctx.state.sonarCostUsd,
+      // Derived from the overlay stamps, not this invocation's accumulator:
+      // a resumed run's report must carry what its verdicts actually cost
+      // across every invocation that produced them.
+      exaCostUsd: ctx.state.verdicts.reduce((sum, v) => sum + (v.validator?.costUsd ?? 0), 0),
     },
   };
 }
@@ -175,7 +179,8 @@ export async function runReport(ctx: RecruiterSectionContext): Promise<Result<Re
       'Report — Candidate table',
       [
         `Discovered ${report.discovered} → **${t.verified} verified**, ${t.flagged} flagged, ` +
-          `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Sonar $${t.sonarCostUsd.toFixed(2)}`,
+          `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Exa $${(t.exaCostUsd ?? 0).toFixed(2)}` +
+          (t.sonarCostUsd > 0 ? ` · Sonar $${t.sonarCostUsd.toFixed(2)}` : ''),
         '',
         notebookTable(report),
         '',

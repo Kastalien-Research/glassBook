@@ -94,6 +94,56 @@ describe('ClaimVerdictSchema', () => {
     });
     expect(parsed.sonar).toBeUndefined();
   });
+
+  it('still parses a legacy sonar-stamped verdict (pre-D4 sidecars)', () => {
+    const parsed = ClaimVerdictSchema.parse({
+      claimId: 'c1',
+      verdict: 'confirmed',
+      summary: 'ok',
+      evidence: [],
+      independentEvidence: true,
+      sonar: { model: 'sonar-reasoning-pro', usage: { cost: { total_cost: 0.014 } } },
+    });
+    expect(parsed.sonar?.model).toBe('sonar-reasoning-pro');
+    expect(parsed.validator).toBeUndefined();
+  });
+
+  it('round-trips the validator identity stamp with per-call cost', () => {
+    const verdict = {
+      claimId: 'c1',
+      verdict: 'confirmed',
+      summary: 'ok',
+      evidence: [],
+      independentEvidence: true,
+      validator: { name: 'exa', model: 'deep-reasoning', costUsd: 0.015 },
+    };
+    const parsed = ClaimVerdictSchema.parse(verdict);
+    expect(parsed.validator).toEqual(verdict.validator);
+  });
+
+  it('accepts a validator stamp without costUsd', () => {
+    const parsed = ClaimVerdictSchema.parse({
+      claimId: 'c1',
+      verdict: 'unverifiable',
+      summary: 'profile insufficient',
+      evidence: [],
+      independentEvidence: false,
+      validator: { name: 'exa', model: 'contents-judge' },
+    });
+    expect(parsed.validator).toEqual({ name: 'exa', model: 'contents-judge' });
+  });
+
+  it('rejects a validator stamp missing the model', () => {
+    const result = ClaimVerdictSchema.safeParse({
+      claimId: 'c1',
+      verdict: 'confirmed',
+      summary: 'ok',
+      evidence: [],
+      independentEvidence: true,
+      validator: { name: 'exa' },
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe('RunReportSchema', () => {
@@ -142,6 +192,48 @@ describe('RunReportSchema', () => {
       websetsRejected: [],
       totals: { verified: 0, flagged: 0, dropped: 0, websetsRejected: 0, sonarCostUsd: 0 },
       funnel: { analyzed: -1, criteria: [] },
+    };
+    expect(RunReportSchema.safeParse(report).success).toBe(false);
+  });
+
+  it('round-trips optional exaCostUsd in totals (absent on pre-D4 reports)', () => {
+    const report = {
+      jobSpec: JobSpecSchema.parse(minimalJobSpec),
+      websetId: 'webset_1',
+      discovered: 0,
+      candidates: [],
+      dropped: [],
+      websetsRejected: [],
+      totals: {
+        verified: 0,
+        flagged: 0,
+        dropped: 0,
+        websetsRejected: 0,
+        sonarCostUsd: 0,
+        exaCostUsd: 0.075,
+      },
+    };
+    const parsed = RunReportSchema.safeParse(report);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.totals.exaCostUsd).toBe(0.075);
+  });
+
+  it('rejects a negative exaCostUsd', () => {
+    const report = {
+      jobSpec: JobSpecSchema.parse(minimalJobSpec),
+      websetId: 'webset_1',
+      discovered: 0,
+      candidates: [],
+      dropped: [],
+      websetsRejected: [],
+      totals: {
+        verified: 0,
+        flagged: 0,
+        dropped: 0,
+        websetsRejected: 0,
+        sonarCostUsd: 0,
+        exaCostUsd: -0.01,
+      },
     };
     expect(RunReportSchema.safeParse(report).success).toBe(false);
   });
