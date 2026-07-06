@@ -59,7 +59,7 @@ function Settings() {
         <div>
           <h2 className="text-base font-medium">Theme</h2>
           <label className="opacity-70 text-sm" htmlFor="theme-switch">
-            Select light or dark mode for the Srcbook app.
+            Select light or dark mode for the glassBook app.
           </label>
           <div className="flex items-center gap-2 mt-2">
             <Switch id="theme-switch" checked={theme === 'dark'} onCheckedChange={toggleTheme} />
@@ -72,7 +72,7 @@ function Settings() {
         <div>
           <h2 className="text-base font-medium">Default Language</h2>
           <label className="opacity-70 block pb-3 text-sm" htmlFor="language-selector">
-            The default language to use when creating new Srcbooks.
+            The default language to use when creating new notebooks.
           </label>
           <Select onValueChange={updateDefaultLanguage}>
             <SelectTrigger id="language-selector" className="w-[180px]">
@@ -91,7 +91,7 @@ function Settings() {
           <h2 className="text-base font-medium">AI</h2>
           <div className="flex flex-col">
             <label className="opacity-70 text-sm pb-3" htmlFor="ai-provider-selector">
-              Select your preferred LLM and enter your credentials to use Srcbook's AI features.
+              Select your preferred LLM and enter your credentials to use glassBook's AI features.
             </label>
           </div>
           <AiSettings />

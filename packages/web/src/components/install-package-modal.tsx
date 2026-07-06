@@ -127,7 +127,7 @@ export default function InstallPackageModal({
             <DialogHeader>
               <DialogTitle>Install NPM package</DialogTitle>
               <DialogDescription id="npm-search-modal">
-                Search for packages to add to your Srcbook.
+                Search for packages to add to your notebook.
               </DialogDescription>
             </DialogHeader>
             <Input

@@ -108,7 +108,7 @@ export function SessionNavbar(props: SessionNavbarProps) {
             <NavLink to="/">
               <h1 className="font-mono font-bold flex items-center space-x-[10px] pr-1">
                 <SrcbookLogo size={20} />
-                <span>Srcbook</span>
+                <span>glassBook</span>
               </h1>
             </NavLink>
 
@@ -172,7 +172,7 @@ export function SessionNavbar(props: SessionNavbarProps) {
                   <DropdownMenuContent align="start" className="w-56">
                     <DropdownMenuItem onClick={onCreateSrcbook} className="cursor-pointer">
                       <PlusIcon className="mr-2 h-4 w-4" />
-                      <span>Create Srcbook</span>
+                      <span>Create notebook</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
@@ -188,7 +188,7 @@ export function SessionNavbar(props: SessionNavbarProps) {
                       className="cursor-pointer"
                     >
                       <SparklesIcon className="mr-2 h-4 w-4" />
-                      <span>Generate Srcbook</span>
+                      <span>Generate notebook</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
@@ -228,7 +228,7 @@ export function SessionNavbar(props: SessionNavbarProps) {
                       <TrashIcon size={18} />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Delete this Srcbook</TooltipContent>
+                  <TooltipContent>Delete this notebook</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             ) : null}
@@ -279,7 +279,7 @@ export function Navbar() {
           <NavLink to="/">
             <h1 className="font-mono font-bold flex items-center space-x-[10px]">
               <SrcbookLogo size={20} />
-              <span>Srcbook</span>
+              <span>glassBook</span>
             </h1>
           </NavLink>
 
