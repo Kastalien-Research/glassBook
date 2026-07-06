@@ -127,6 +127,46 @@ describe('funnelDiagnosticsOf (S1 fixture)', () => {
       ],
     });
   });
+
+  it('skips criteria entries that carry no successRate instead of throwing', () => {
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'running',
+      searches: [
+        {
+          progress: { analyzed: 40 },
+          criteria: [
+            { description: 'Not yet scored' },
+            { description: 'Is based in Texas', successRate: 50 },
+          ],
+        },
+      ],
+    });
+    expect(funnel).toEqual({
+      analyzed: 40,
+      criteria: [{ description: 'Is based in Texas', successRate: 50 }],
+    });
+  });
+
+  it('clamps out-of-range API rates so the report always satisfies RunReportSchema', () => {
+    const funnel = funnelDiagnosticsOf({
+      id: 'w',
+      status: 'idle',
+      searches: [
+        {
+          progress: { analyzed: 10 },
+          criteria: [
+            { description: 'Over', successRate: 125 },
+            { description: 'Under', successRate: -5 },
+          ],
+        },
+      ],
+    });
+    expect(funnel?.criteria).toEqual([
+      { description: 'Over', successRate: 100 },
+      { description: 'Under', successRate: 0 },
+    ]);
+  });
 });
 
 describe('createWebset', () => {
@@ -210,6 +250,22 @@ describe('pollUntilIdle', () => {
     expect(result).toEqual({ ok: true, value: { status: 'idle', timedOut: false } });
     expect(seen).toEqual(['running', 'running', 'idle']);
     expect(sleeps).toEqual([5, 5]);
+  });
+
+  it('keeps polling when in-flight criteria carry no successRate yet', async () => {
+    let i = 0;
+    const statuses = ['running', 'idle'];
+    const api = fakeApi({
+      getWebset: async () => ({
+        id: 'w',
+        status: statuses[Math.min(i++, statuses.length - 1)],
+        searches: [
+          { progress: { found: 1, analyzed: 4 }, criteria: [{ description: 'Not yet scored' }] },
+        ],
+      }),
+    });
+    const result = await pollUntilIdle(api, 'w', { sleep: async () => {} });
+    expect(result).toEqual({ ok: true, value: { status: 'idle', timedOut: false } });
   });
 
   it('fails loudly with WebsetError when the webset is paused', async () => {

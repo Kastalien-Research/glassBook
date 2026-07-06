@@ -88,8 +88,10 @@ const RawWebsetSchema = z.object({
         progress: z
           .object({ found: z.number().optional(), analyzed: z.number().optional() })
           .optional(),
+        // successRate may lag while a search is scoring — never let optional
+        // diagnostics fail a poll or a collection.
         criteria: z
-          .array(z.object({ description: z.string(), successRate: z.number() }))
+          .array(z.object({ description: z.string(), successRate: z.number().optional() }))
           .optional(),
       }),
     )
@@ -202,6 +204,7 @@ export function funnelDiagnosticsOf(rawWebset: unknown): FunnelDiagnostics | und
   const pooled = new Map<string, { rateTimesAnalyzed: number; analyzed: number }>();
   for (const search of searches) {
     for (const criterion of search.criteria) {
+      if (criterion.successRate === undefined) continue;
       const acc = pooled.get(criterion.description) ?? { rateTimesAnalyzed: 0, analyzed: 0 };
       acc.rateTimesAnalyzed += criterion.successRate * search.analyzed;
       acc.analyzed += search.analyzed;
@@ -209,12 +212,18 @@ export function funnelDiagnosticsOf(rawWebset: unknown): FunnelDiagnostics | und
     }
   }
 
+  // Clamp into RunReportSchema's 0–100 so a stray API value can never write a
+  // report.json that fails to parse back.
+  const clamp = (rate: number): number => Math.min(100, Math.max(0, rate));
+
   return {
     analyzed: searches.reduce((sum, s) => sum + s.analyzed, 0),
     criteria: [...pooled].map(([description, acc]) => ({
       description,
       successRate:
-        acc.analyzed > 0 ? Math.round((acc.rateTimesAnalyzed / acc.analyzed) * 100) / 100 : 0,
+        acc.analyzed > 0
+          ? clamp(Math.round((acc.rateTimesAnalyzed / acc.analyzed) * 100) / 100)
+          : 0,
     })),
   };
 }
