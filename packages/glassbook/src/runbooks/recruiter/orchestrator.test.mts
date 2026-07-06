@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import Path from 'node:path';
@@ -100,6 +100,7 @@ function happyDeps(emitter: FakeEmitter, overrides: Partial<RecruiterDeps> = {})
           },
         ],
         sonarCostUsd: 0.02,
+        exaCostUsd: 0.075,
         cells: [{ section: 'validate', input: {}, processing: {}, output: {} }],
       }),
     report: async (ctx) =>
@@ -143,6 +144,7 @@ describe('runRecruiterRunbook', () => {
     expect(result.state.candidates).toHaveLength(1);
     expect(result.state.verdicts).toHaveLength(1);
     expect(result.state.sonarCostUsd).toBeCloseTo(0.02);
+    expect(result.state.exaCostUsd).toBeCloseTo(0.075);
     expect(result.state.funnel?.analyzed).toBe(46);
     expect(result.state.cells.map((c) => c.section)).toEqual([
       'intake',
@@ -209,6 +211,21 @@ describe('runRecruiterRunbook', () => {
     expect(emitter.sections.some((s) => s.title === 'Outcome — Failed')).toBe(true);
   });
 
+  it('requires EXA_API_KEY for the default claim validator (ConfigError before validation)', async () => {
+    vi.stubEnv('EXA_API_KEY', '');
+    vi.stubEnv('PERPLEXITY_API_KEY', 'still-set-but-irrelevant-post-D4');
+    const emitter = fakeEmitter();
+    // api is injected (so websets access never consults the env), but the
+    // claim validator is NOT — the default must demand EXA_API_KEY.
+    const deps = happyDeps(emitter);
+    delete (deps as { claimValidator?: unknown }).claimValidator;
+    const result = await runRecruiterRunbook(config(), quiet, deps);
+    expect(result.ok).toBe(false);
+    expect(result.state.failures[0]?._tag).toBe('ConfigError');
+    expect(result.state.failures[0]?.message).toContain('EXA_API_KEY');
+    vi.unstubAllEnvs();
+  });
+
   it('hydrates candidates and the verdict overlay from a prior sidecar (--resume-from)', async () => {
     const dir = await fs.mkdtemp(Path.join(os.tmpdir(), 'recruiter-resume-'));
     const sidecarPath = Path.join(dir, 'recruiter-run.json');
@@ -240,7 +257,7 @@ describe('runRecruiterRunbook', () => {
       websetCreate: async () => err(makeError('WebsetError', 'should not run')),
       validate: async (ctx) => {
         verdictsSeenByValidate = ctx.state.verdicts.length;
-        return ok({ verdicts: [], sonarCostUsd: 0, cells: [] });
+        return ok({ verdicts: [], sonarCostUsd: 0, exaCostUsd: 0, cells: [] });
       },
     });
     const result = await runRecruiterRunbook(config({ resumeFrom: sidecarPath }), quiet, deps);
@@ -295,6 +312,7 @@ describe('runRecruiterRunbook', () => {
           // Assert against the state the section actually sees.
           verdicts: ctx.state.verdicts.length === 0 ? [] : [],
           sonarCostUsd: 0,
+          exaCostUsd: 0,
           cells: [],
         }),
     });

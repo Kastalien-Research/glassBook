@@ -89,6 +89,14 @@ describe('buildRunReport', () => {
     expect(report.totals.sonarCostUsd).toBeCloseTo(0.42);
   });
 
+  it('carries exaCostUsd in totals alongside the legacy sonar spend', () => {
+    const { ctx } = makeCtx(verdictsFor());
+    ctx.state.exaCostUsd = 0.075;
+    const report = buildRunReport(ctx);
+    expect(report.totals.exaCostUsd).toBeCloseTo(0.075);
+    expect(report.totals.sonarCostUsd).toBeCloseTo(0.42);
+  });
+
   it('carries the notebook dir so the results page can open the audit notebook', () => {
     const { ctx } = makeCtx(verdictsFor());
     ctx.state.notebookDir = '/tmp/audit-notebook';

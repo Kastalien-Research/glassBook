@@ -45,6 +45,7 @@ export function buildRunReport(ctx: RecruiterSectionContext): RunReport {
       dropped: dropped.length,
       websetsRejected: ctx.state.websetsRejected.length,
       sonarCostUsd: ctx.state.sonarCostUsd,
+      exaCostUsd: ctx.state.exaCostUsd,
     },
   };
 }
@@ -175,7 +176,8 @@ export async function runReport(ctx: RecruiterSectionContext): Promise<Result<Re
       'Report — Candidate table',
       [
         `Discovered ${report.discovered} → **${t.verified} verified**, ${t.flagged} flagged, ` +
-          `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Sonar $${t.sonarCostUsd.toFixed(2)}`,
+          `${t.dropped} dropped, ${t.websetsRejected} websets-rejected · Exa $${(t.exaCostUsd ?? 0).toFixed(2)}` +
+          (t.sonarCostUsd > 0 ? ` · Sonar $${t.sonarCostUsd.toFixed(2)}` : ''),
         '',
         notebookTable(report),
         '',

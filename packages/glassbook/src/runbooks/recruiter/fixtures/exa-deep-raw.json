@@ -1,0 +1,236 @@
+{
+  "_source": "specs/recruiter-runbook/s3-exa-validation/scratch/fixtures/deep-deep-reasoning-results.json (live POST /search type=deep-reasoning envelopes, spike 2026-07-06)",
+  "envelopes": {
+    "confirmed-high": {
+      "output": {
+        "content": {
+          "summary": "Jake Yatso is currently employed as an Electrical Engineer (specifically, a Substation Engineer) at PSE | Engineers & Consultants (Power System Engineering, Inc.), which is an engineering and consulting firm rather than an electric utility company. Therefore, the claim that he does not currently work for an electric utility company is accurate.",
+          "confidence": "high",
+          "supported": true
+        },
+        "grounding": [
+          {
+            "field": "summary",
+            "citations": [
+              {
+                "url": "https://linkedin.com/in/jake-yatso-2b4b9a14",
+                "title": "Jake Yatso"
+              },
+              {
+                "url": "https://www.powersystem.org/",
+                "title": "Home - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.powersystem.org/services/utilities-engineering-operations/",
+                "title": "Utility Engineering & Operations - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.linkedin.com/company/pse1974",
+                "title": "PSE | Engineers & Consultants"
+              },
+              {
+                "url": "https://www.publicpower.org/suppliers-guide/supplier/power-system-engineering-inc?typ=2",
+                "title": "Power System Engineering, Inc. | American Public Power Association"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "confidence",
+            "citations": [
+              {
+                "url": "https://linkedin.com/in/jake-yatso-2b4b9a14",
+                "title": "Jake Yatso"
+              },
+              {
+                "url": "https://www.powersystem.org/",
+                "title": "Home - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.powersystem.org/services/utilities-engineering-operations/",
+                "title": "Utility Engineering & Operations - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.linkedin.com/company/pse1974",
+                "title": "PSE | Engineers & Consultants"
+              },
+              {
+                "url": "https://www.publicpower.org/suppliers-guide/supplier/power-system-engineering-inc?typ=2",
+                "title": "Power System Engineering, Inc. | American Public Power Association"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "supported",
+            "citations": [
+              {
+                "url": "https://linkedin.com/in/jake-yatso-2b4b9a14",
+                "title": "Jake Yatso"
+              },
+              {
+                "url": "https://www.powersystem.org/",
+                "title": "Home - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.powersystem.org/services/utilities-engineering-operations/",
+                "title": "Utility Engineering & Operations - Power System Engineering, Inc."
+              },
+              {
+                "url": "https://www.linkedin.com/company/pse1974",
+                "title": "PSE | Engineers & Consultants"
+              },
+              {
+                "url": "https://www.publicpower.org/suppliers-guide/supplier/power-system-engineering-inc?typ=2",
+                "title": "Power System Engineering, Inc. | American Public Power Association"
+              }
+            ],
+            "confidence": "high"
+          }
+        ]
+      },
+      "costDollars": {
+        "total": 0.015
+      },
+      "requestId": "0c8717c1363378e8125acc51776306a6"
+    },
+    "unverifiable-low": {
+      "output": {
+        "content": {
+          "summary": "The claim is false. The designated person is Abdalla Mohammed, a Senior Substation Engineer at Burns & McDonnell in Chattanooga, Tennessee. While he holds a Master of Science in Electrical Engineering from the University of Tennessee at Chattanooga (which has ABET-accredited programs), his undergraduate degree is a Bachelor of Science in Electrical and Electronics Engineering from the University of Khartoum (obtained between 2011 and 2016). The University of Khartoum in Sudan is not an ABET-accredited institution, and its undergraduate engineering programs are not accredited by ABET. Therefore, he does not hold a Bachelor of Science in Electrical Engineering (BSEE) from an ABET-accredited university.",
+          "supported": false,
+          "confidence": "low"
+        },
+        "grounding": [
+          {
+            "field": "summary",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed"
+              },
+              {
+                "url": "https://www.abet.org/global-engagement/substantial-equivalency/",
+                "title": "Substantial Equivalency - ABET"
+              },
+              {
+                "url": "https://www.macrothink.org/journal/index.php/gjes/article/view/14218",
+                "title": "Status of ABET Accreditation in the Arab World | Marzouk | Global Journal of Educational Studies"
+              },
+              {
+                "url": "https://doi.org/10.5296/gjes.v11i2.23024",
+                "title": "ABET Accreditation in Africa: A Comparative Analysis"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "supported",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed"
+              },
+              {
+                "url": "https://www.abet.org/global-engagement/substantial-equivalency/",
+                "title": "Substantial Equivalency - ABET"
+              },
+              {
+                "url": "https://www.macrothink.org/journal/index.php/gjes/article/view/14218",
+                "title": "Status of ABET Accreditation in the Arab World | Marzouk | Global Journal of Educational Studies"
+              },
+              {
+                "url": "https://doi.org/10.5296/gjes.v11i2.23024",
+                "title": "ABET Accreditation in Africa: A Comparative Analysis"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "confidence",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed"
+              }
+            ],
+            "confidence": "high"
+          }
+        ]
+      },
+      "costDollars": {
+        "total": 0.015
+      },
+      "requestId": "b9ee70132f6838938327b62b482af3c8"
+    },
+    "refuted-high": {
+      "output": {
+        "content": {
+          "supported": false,
+          "confidence": "high",
+          "summary": "The evidence identifies Abdalla Mohammed at the exact LinkedIn URL and corroborates the current role/location/company match: Senior Substation Engineer at Burns & McDonnell in Chattanooga, Tennessee. However, the available source data does not explicitly state a field labeled 'Years of professional engineering experience' equal to 2. Instead, the profile\u2019s work history shows engineering roles beginning in 2017 (including Electrical Engineer at Saky International and earlier engineering/research roles), which is far more than 2 years by 2026-07-06. Because the claim\u2019s exact numeric field is not explicitly sourced and the apparent work history contradicts it, the claim is not supported."
+        },
+        "grounding": [
+          {
+            "field": "supported",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://theorg.com/org/mesa-associates-inc/org-chart/abdalla-mohammed",
+                "title": "Abdalla Mohammed - P&c Engineering Specialist at Mesa Associates, Inc. | The Org"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "confidence",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://theorg.com/org/mesa-associates-inc/org-chart/abdalla-mohammed",
+                "title": "Abdalla Mohammed - P&c Engineering Specialist at Mesa Associates, Inc. | The Org"
+              }
+            ],
+            "confidence": "high"
+          },
+          {
+            "field": "summary",
+            "citations": [
+              {
+                "url": "https://www.linkedin.com/in/abdalla-mohammed-utc",
+                "title": "Abdalla Mohammed, P.E.,PMP | Protection & Control (P&C) | LinkedIn"
+              },
+              {
+                "url": "https://theorg.com/org/mesa-associates-inc/org-chart/abdalla-mohammed",
+                "title": "Abdalla Mohammed - P&c Engineering Specialist at Mesa Associates, Inc. | The Org"
+              }
+            ],
+            "confidence": "high"
+          }
+        ]
+      },
+      "costDollars": {
+        "total": 0.015
+      },
+      "requestId": "c4c642c4cda094c78d1f0b087ffffa7e"
+    }
+  }
+}

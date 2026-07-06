@@ -83,6 +83,11 @@ export type ClaimEvidence = z.infer<typeof ClaimEvidenceSchema>;
  * The independent validator's verdict on one claim. `independentEvidence` is false
  * when every evidence URL was already cited by Websets for this claim — such
  * refutations are downgraded to 'unverifiable' by the reducer (filter-only invariant).
+ *
+ * `validator` is the identity stamp the resume filter matches against: a verdict
+ * is settled only if its stamp is the current validator's (s3-exa-validation
+ * design.md §5). `sonar` is the legacy pre-D4 stamp, kept so old sidecars parse;
+ * sonar-stamped verdicts deliberately re-enter the queue on post-D4 resumes.
  */
 export const ClaimVerdictSchema = z.object({
   claimId: z.string(),
@@ -90,6 +95,14 @@ export const ClaimVerdictSchema = z.object({
   summary: z.string(),
   evidence: z.array(ClaimEvidenceSchema),
   independentEvidence: z.boolean(),
+  validator: z
+    .object({
+      name: z.string(),
+      model: z.string(),
+      /** What this one call cost (USD), when the channel prices per call. */
+      costUsd: z.number().nonnegative().optional(),
+    })
+    .optional(),
   sonar: z.object({ model: z.string(), usage: z.unknown() }).optional(),
 });
 
@@ -151,7 +164,10 @@ export const RunReportSchema = z.object({
     flagged: z.number().int().nonnegative(),
     dropped: z.number().int().nonnegative(),
     websetsRejected: z.number().int().nonnegative(),
+    /** Legacy Sonar spend; 0 on post-D4 runs, kept so old reports parse. */
     sonarCostUsd: z.number().nonnegative(),
+    /** Exa validation spend; absent on pre-D4 reports. */
+    exaCostUsd: z.number().nonnegative().optional(),
   }),
 });
 

@@ -6,7 +6,8 @@ import type {
 } from '@srcbook/shared';
 import { ok, type Result } from '../../../types.mjs';
 import type { CandidateClaim } from '../schemas.mjs';
-import { SONAR_MODEL, sonarCostOf, type PersonContext } from '../perplexity.mjs';
+import { sonarCostOf, type PersonContext } from '../perplexity.mjs';
+import { isCurrentExaVerdict } from '../exa-validator.mjs';
 import {
   consumeRecruiterBudget,
   type RecruiterCell,
@@ -137,7 +138,10 @@ export type ClaimValidator = (
 
 export interface ValidateOutput {
   readonly verdicts: ClaimVerdict[];
+  /** Legacy channel spend; 0 post-D4 (kept until the Perplexity channel is deleted). */
   readonly sonarCostUsd: number;
+  /** Exa spend summed from this run's validator stamps. */
+  readonly exaCostUsd: number;
   readonly cells: RecruiterCell[];
 }
 
@@ -149,12 +153,12 @@ export async function runValidate(
   // 'skipped' means no validation was purchased — such claims must re-enter the
   // queue on a resumed run with fresh budget, so only settled verdicts count.
   // A verdict is settled only if the validator that produced it is the current
-  // one: resuming from a sidecar written under an older model (or a failed call,
-  // which carries no stamp) re-purchases the claim rather than trusting a
-  // verdict this pipeline no longer stands behind.
+  // one: resuming from a sidecar written under another validator (a legacy
+  // sonar stamp, or a failed call, which carries no stamp) re-purchases the
+  // claim rather than trusting a verdict this pipeline no longer stands behind.
   const existing = new Set(
     ctx.state.verdicts
-      .filter((v) => v.verdict !== 'skipped' && v.sonar?.model === SONAR_MODEL)
+      .filter((v) => v.verdict !== 'skipped' && isCurrentExaVerdict(v))
       .map((v) => v.claimId),
   );
   const persons = new Map(ctx.state.candidates.map((c) => [c.itemId, personContextOf(c)]));
@@ -195,7 +199,10 @@ export async function runValidate(
       cells.push({
         section: 'validate',
         input: { claim },
-        processing: { validator: SONAR_MODEL, independentEvidence: verdict.independentEvidence },
+        processing: {
+          ...(verdict.validator ? { validator: verdict.validator } : {}),
+          independentEvidence: verdict.independentEvidence,
+        },
         output: { verdict: verdict.verdict, summary: verdict.summary, evidence: verdict.evidence },
       });
       onProgress?.({
@@ -222,6 +229,7 @@ export async function runValidate(
   }
 
   const sonarCostUsd = verdicts.reduce((sum, v) => sum + sonarCostOf(v), 0);
+  const exaCostUsd = verdicts.reduce((sum, v) => sum + (v.validator?.costUsd ?? 0), 0);
   const skipped = verdicts.filter((v) => v.verdict === 'skipped').length;
   if (skipped > 0) {
     await ctx.emitter.section(
@@ -230,5 +238,5 @@ export async function runValidate(
     );
   }
 
-  return ok({ verdicts, sonarCostUsd, cells });
+  return ok({ verdicts, sonarCostUsd, exaCostUsd, cells });
 }

@@ -490,7 +490,10 @@ function TotalsLine({ report }: { report: RunReport }) {
       {' · '}
       <span>{totals.websetsRejected} websets-rejected</span>
       {' · '}
-      <span className="text-tertiary-foreground">Sonar cost ${totals.sonarCostUsd.toFixed(2)}</span>
+      <span className="text-tertiary-foreground">
+        {/* Sum spans the validator swap: old reports carry only Sonar spend, new ones only Exa. */}
+        Validation cost ${((totals.exaCostUsd ?? 0) + totals.sonarCostUsd).toFixed(2)}
+      </span>
     </p>
   );
 }

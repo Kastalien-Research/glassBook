@@ -124,8 +124,10 @@ export interface RecruiterState {
   collectTimedOut?: boolean;
   /** Discovery funnel over the webset's searches, captured at collect time. */
   funnel?: FunnelDiagnostics;
-  /** Summed Sonar spend (USD) across validation calls. */
+  /** Legacy Sonar spend (USD); 0 post-D4, kept until the channel is deleted. */
   sonarCostUsd: number;
+  /** Summed Exa spend (USD) across validation calls. */
+  exaCostUsd: number;
   /** The final deliverable, set by the report section. */
   report?: RunReport;
   cells: RecruiterCell[];
@@ -141,6 +143,7 @@ export function initialRecruiterState(config: RecruiterRunConfig): RecruiterStat
     websetsRejected: [],
     verdicts: [],
     sonarCostUsd: 0,
+    exaCostUsd: 0,
     cells: [],
     budgets: defaultRecruiterBudgets(config.maxValidations),
     failures: [],
@@ -179,6 +182,7 @@ export function serializeRecruiterState(state: RecruiterState): Record<string, u
     collectTimedOut: state.collectTimedOut,
     funnel: state.funnel,
     sonarCostUsd: state.sonarCostUsd,
+    exaCostUsd: state.exaCostUsd,
     report: state.report,
     cells: state.cells,
     budgets: state.budgets,
