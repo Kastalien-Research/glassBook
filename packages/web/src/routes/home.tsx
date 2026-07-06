@@ -22,9 +22,6 @@ import {
   RecruiterUtilityButton,
 } from '@/components/srcbook-cards';
 import DeleteSrcbookModal from '@/components/delete-srcbook-dialog';
-import { ExternalLink } from 'lucide-react';
-import { Button } from '@srcbook/components/src/components/ui/button';
-import MailingListCard from '@/components/mailing-list-card';
 
 export async function loader() {
   const [{ result: config }, { result: srcbooks }, { result: examples }] = await Promise.all([
@@ -137,18 +134,8 @@ export default function Home() {
               />
             ))}
           </div>
-
-          <div className="mt-8 flex justify-center">
-            <a href="https://hub.srcbook.com" target="_blank">
-              <Button size="lg" variant="secondary">
-                <span className="mr-1.5">Explore all in the Hub</span>
-                <ExternalLink size={16} />
-              </Button>
-            </a>
-          </div>
         </div>
       )}
-      <MailingListCard />
     </div>
   );
 }

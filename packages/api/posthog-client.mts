@@ -20,8 +20,11 @@ class PostHogClient {
   }
 
   private get analyticsEnabled(): boolean {
-    const disabled = process.env.SRCBOOK_DISABLE_ANALYTICS || '';
-    return disabled.toLowerCase() !== 'true';
+    // Default OFF in the fork: the hardcoded key above is upstream Srcbook's
+    // PostHog project, so events would ship to a third party. Opt back in
+    // explicitly (with your own key) via SRCBOOK_ENABLE_ANALYTICS=true.
+    const enabled = process.env.SRCBOOK_ENABLE_ANALYTICS || '';
+    return enabled.toLowerCase() === 'true';
   }
 
   private get isEnabled(): boolean {
