@@ -334,8 +334,9 @@ export function makeExaClaimValidator(
       summary: content.summary,
       evidence: [{ url: person.url, stance, excerpt: content.summary }],
       // The profile is the item's own source by construction — never
-      // independent, so refutations here stay downgraded by the reducer
-      // unless/until Q1 scopes the downgrade to criterion claims.
+      // independent. Under Q1 (ratified 2026-07-06) the reducer's downgrade
+      // is scoped to drop-gating claims, so these refutations still correct
+      // cells; the honest false here keeps the audit trail truthful.
       independentEvidence: false,
       validator: {
         name: EXA_VALIDATOR_NAME,

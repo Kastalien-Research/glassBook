@@ -85,29 +85,34 @@ describe('deriveClaims (S1 fixture)', () => {
   });
 });
 
-describe('finalizeVerdict — independence downgrade', () => {
-  it('downgrades a refutation with no independent evidence to unverifiable', () => {
-    const refuted: ClaimVerdict = {
-      claimId: 'c1',
-      verdict: 'refuted',
-      summary: 'stale profile says otherwise',
-      evidence: [],
-      independentEvidence: false,
-    };
-    const finalized = finalizeVerdict(refuted);
+describe('finalizeVerdict — independence downgrade (Q1: scoped to drop-gating claims)', () => {
+  const refuted: ClaimVerdict = {
+    claimId: 'c1',
+    verdict: 'refuted',
+    summary: 'stale profile says otherwise',
+    evidence: [],
+    independentEvidence: false,
+  };
+
+  it('downgrades a criterion refutation with no independent evidence to unverifiable', () => {
+    const finalized = finalizeVerdict(refuted, 'criterion');
     expect(finalized.verdict).toBe('unverifiable');
     expect(finalized.summary).toContain('downgraded');
   });
 
-  it('leaves independently-evidenced refutations alone', () => {
-    const refuted: ClaimVerdict = {
-      claimId: 'c1',
-      verdict: 'refuted',
-      summary: 'registry disagrees',
-      evidence: [],
-      independentEvidence: true,
-    };
-    expect(finalizeVerdict(refuted).verdict).toBe('refuted');
+  it('Q1 (ratified 2026-07-06): an enrichment refutation survives without independent evidence', () => {
+    // The profile is the only reliable source for profile-shaped cells; the
+    // spike found zero wrong profile-cited corrections (findings §Q1). A
+    // refuted enrichment claim only corrects the cell — it can never drop.
+    const finalized = finalizeVerdict(refuted, 'enrichment');
+    expect(finalized.verdict).toBe('refuted');
+    expect(finalized.summary).not.toContain('downgraded');
+  });
+
+  it('leaves independently-evidenced criterion refutations alone', () => {
+    expect(finalizeVerdict({ ...refuted, independentEvidence: true }, 'criterion').verdict).toBe(
+      'refuted',
+    );
   });
 });
 
@@ -296,7 +301,7 @@ describe('runValidate', () => {
     }
   });
 
-  it('applies the independence downgrade to validator output', async () => {
+  it('applies the independence downgrade to criterion claims only (Q1)', async () => {
     const dependentRefuter: ClaimValidator = async (claim) => ({
       claimId: claim.claimId,
       verdict: 'refuted',
@@ -308,7 +313,14 @@ describe('runValidate', () => {
     const result = await runValidate(ctx, dependentRefuter);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.verdicts.every((v) => v.verdict === 'unverifiable')).toBe(true);
+      const criterion = result.value.verdicts.filter((v) => v.claimId.startsWith('crit-'));
+      const enrichment = result.value.verdicts.filter((v) => v.claimId.startsWith('enr-'));
+      expect(criterion.length).toBeGreaterThan(0);
+      expect(enrichment.length).toBeGreaterThan(0);
+      // Drop-gating refutations still need evidence beyond Websets' citations…
+      expect(criterion.every((v) => v.verdict === 'unverifiable')).toBe(true);
+      // …but profile-cited enrichment corrections are effective (Q1 ratified).
+      expect(enrichment.every((v) => v.verdict === 'refuted')).toBe(true);
     }
   });
 });

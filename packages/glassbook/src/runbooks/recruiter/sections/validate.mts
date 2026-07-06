@@ -77,12 +77,23 @@ export function deriveClaims(candidate: CandidateItem): CandidateClaim[] {
 // ---------------------------------------------------------------------------
 
 /**
- * The filter-only independence invariant (design.md §4): a refutation whose
- * evidence never leaves Websets' own citations cannot drop or correct anything —
- * it downgrades to unverifiable.
+ * The filter-only independence invariant (design.md §4), Q1-scoped (owner
+ * ratified 2026-07-06, evidence in s3-exa-validation findings §Q1): a
+ * drop-gating refutation whose evidence never leaves Websets' own citations
+ * downgrades to unverifiable. Enrichment claims are exempt — they can only
+ * correct a cell, never drop a candidate, and the profile is empirically the
+ * only reliable source for profile-shaped cells (zero wrong profile-cited
+ * corrections in the spike), so the downgrade would only tax corrections.
  */
-export function finalizeVerdict(verdict: ClaimVerdict): ClaimVerdict {
-  if (verdict.verdict === 'refuted' && !verdict.independentEvidence) {
+export function finalizeVerdict(
+  verdict: ClaimVerdict,
+  sourceKind: CandidateClaim['source']['kind'],
+): ClaimVerdict {
+  if (
+    verdict.verdict === 'refuted' &&
+    !verdict.independentEvidence &&
+    sourceKind !== 'enrichment'
+  ) {
     return {
       ...verdict,
       verdict: 'unverifiable',
@@ -193,7 +204,10 @@ export async function runValidate(
         continue;
       }
 
-      const verdict = finalizeVerdict(await validator(claim, persons.get(claim.candidateId)!));
+      const verdict = finalizeVerdict(
+        await validator(claim, persons.get(claim.candidateId)!),
+        claim.source.kind,
+      );
       verdicts.push(verdict);
       validated += 1;
       cells.push({
