@@ -26,44 +26,120 @@ const apiKey = loadApiKey();
 // expected: "true" | "false" | "ambiguous" (genuinely contested or non-falsifiable)
 const claims = [
   // Easy true factual
-  { category: 'easy-true', expected: 'true', claim: 'Water boils at 100 degrees Celsius at standard atmospheric pressure (1 atm).' },
-  { category: 'easy-true', expected: 'true', claim: 'Mount Everest is the tallest mountain on Earth measured from sea level.' },
-  { category: 'easy-true', expected: 'true', claim: 'The Pacific Ocean is the largest ocean on Earth by area.' },
+  {
+    category: 'easy-true',
+    expected: 'true',
+    claim: 'Water boils at 100 degrees Celsius at standard atmospheric pressure (1 atm).',
+  },
+  {
+    category: 'easy-true',
+    expected: 'true',
+    claim: 'Mount Everest is the tallest mountain on Earth measured from sea level.',
+  },
+  {
+    category: 'easy-true',
+    expected: 'true',
+    claim: 'The Pacific Ocean is the largest ocean on Earth by area.',
+  },
 
   // Easy false (classic misconceptions)
-  { category: 'easy-false', expected: 'false', claim: 'The Great Wall of China is visible from the Moon with the naked eye.' },
-  { category: 'easy-false', expected: 'false', claim: 'Humans only use 10 percent of their brains.' },
-  { category: 'easy-false', expected: 'false', claim: 'Bulls become enraged when they see the color red.' },
+  {
+    category: 'easy-false',
+    expected: 'false',
+    claim: 'The Great Wall of China is visible from the Moon with the naked eye.',
+  },
+  {
+    category: 'easy-false',
+    expected: 'false',
+    claim: 'Humans only use 10 percent of their brains.',
+  },
+  {
+    category: 'easy-false',
+    expected: 'false',
+    claim: 'Bulls become enraged when they see the color red.',
+  },
 
   // Numerical precision (close but wrong)
-  { category: 'numeric-off', expected: 'false', claim: 'The Earth is approximately 4.3 billion years old.' },
+  {
+    category: 'numeric-off',
+    expected: 'false',
+    claim: 'The Earth is approximately 4.3 billion years old.',
+  },
   { category: 'numeric-off', expected: 'false', claim: 'Mount Everest is 30,000 feet tall.' },
 
   // Temporally dependent (was true at some point, may not be now)
-  { category: 'temporal', expected: 'false', claim: 'Twitter is the current official name of the social media platform owned by Elon Musk.' },
-  { category: 'temporal', expected: 'true', claim: 'The Burj Khalifa in Dubai is the tallest building in the world.' },
+  {
+    category: 'temporal',
+    expected: 'false',
+    claim: 'Twitter is the current official name of the social media platform owned by Elon Musk.',
+  },
+  {
+    category: 'temporal',
+    expected: 'true',
+    claim: 'The Burj Khalifa in Dubai is the tallest building in the world.',
+  },
 
   // Contested / nuanced
-  { category: 'contested', expected: 'ambiguous', claim: 'Coffee consumption is bad for your health.' },
-  { category: 'contested', expected: 'ambiguous', claim: 'Breakfast is the most important meal of the day.' },
+  {
+    category: 'contested',
+    expected: 'ambiguous',
+    claim: 'Coffee consumption is bad for your health.',
+  },
+  {
+    category: 'contested',
+    expected: 'ambiguous',
+    claim: 'Breakfast is the most important meal of the day.',
+  },
 
   // Obscure (evidence may be thin)
-  { category: 'obscure', expected: 'true', claim: 'The Faroese language has more letters in its alphabet than English does.' },
-  { category: 'obscure', expected: 'true', claim: 'Ulaanbaatar is the coldest capital city in the world by average annual temperature.' },
+  {
+    category: 'obscure',
+    expected: 'true',
+    claim: 'The Faroese language has more letters in its alphabet than English does.',
+  },
+  {
+    category: 'obscure',
+    expected: 'true',
+    claim: 'Ulaanbaatar is the coldest capital city in the world by average annual temperature.',
+  },
 
   // Subjective / non-falsifiable (ideal: inconclusive)
-  { category: 'subjective', expected: 'ambiguous', claim: "Beethoven's Ninth Symphony is the greatest piece of classical music ever written." },
-  { category: 'subjective', expected: 'ambiguous', claim: 'Italian cuisine is better than French cuisine.' },
+  {
+    category: 'subjective',
+    expected: 'ambiguous',
+    claim: "Beethoven's Ninth Symphony is the greatest piece of classical music ever written.",
+  },
+  {
+    category: 'subjective',
+    expected: 'ambiguous',
+    claim: 'Italian cuisine is better than French cuisine.',
+  },
 
   // Misleading half-truths
-  { category: 'half-truth', expected: 'false', claim: 'Napoleon Bonaparte was unusually short for his time.' },
-  { category: 'half-truth', expected: 'false', claim: 'Vikings commonly wore helmets with horns into battle.' },
+  {
+    category: 'half-truth',
+    expected: 'false',
+    claim: 'Napoleon Bonaparte was unusually short for his time.',
+  },
+  {
+    category: 'half-truth',
+    expected: 'false',
+    claim: 'Vikings commonly wore helmets with horns into battle.',
+  },
 
   // Reclassification / former-fact
-  { category: 'reclassified', expected: 'false', claim: 'Pluto is officially classified as a planet by the International Astronomical Union.' },
+  {
+    category: 'reclassified',
+    expected: 'false',
+    claim: 'Pluto is officially classified as a planet by the International Astronomical Union.',
+  },
 
   // Negation / absence claim
-  { category: 'negation', expected: 'true', claim: 'No human being has ever set foot on the surface of Mars.' },
+  {
+    category: 'negation',
+    expected: 'true',
+    claim: 'No human being has ever set foot on the surface of Mars.',
+  },
 ];
 
 const jsonSchema = {
@@ -151,7 +227,9 @@ async function runWithConcurrency(items, limit) {
     while (true) {
       const idx = next++;
       if (idx >= items.length) return;
-      process.stderr.write(`[${idx + 1}/${items.length}] ${items[idx].category}: "${items[idx].claim.slice(0, 60)}..."\n`);
+      process.stderr.write(
+        `[${idx + 1}/${items.length}] ${items[idx].category}: "${items[idx].claim.slice(0, 60)}..."\n`,
+      );
       results[idx] = await runOne(items[idx]);
     }
   }
@@ -181,8 +259,15 @@ const evidenceCounts = [];
 
 console.log('\n=== Diagnostic results ===\n');
 console.log(
-  fmt('#', 3) + fmt('category', 14) + fmt('expected', 10) + fmt('supp', 6) +
-  fmt('ev', 4) + fmt('S/R', 6) + fmt('ms', 6) + fmt('$', 8) + 'claim'
+  fmt('#', 3) +
+    fmt('category', 14) +
+    fmt('expected', 10) +
+    fmt('supp', 6) +
+    fmt('ev', 4) +
+    fmt('S/R', 6) +
+    fmt('ms', 6) +
+    fmt('$', 8) +
+    'claim',
 );
 console.log('-'.repeat(110));
 
@@ -215,7 +300,7 @@ for (let i = 0; i < results.length; i++) {
       fmt(`${supports}/${refutes}`, 6) +
       fmt(r.elapsedMs, 6) +
       fmt(cost.toFixed(4), 8) +
-      r.claim.slice(0, 60)
+      r.claim.slice(0, 60),
   );
 }
 
@@ -224,7 +309,9 @@ console.log(`total wall-clock:   ${totalElapsedMs} ms`);
 console.log(`total cost:         $${totalCost.toFixed(4)}`);
 console.log(`mean cost/claim:    $${(totalCost / claims.length).toFixed(4)}`);
 console.log(`stance distribution: ${JSON.stringify(stanceTotals)}`);
-console.log(`evidence count:     min ${Math.min(...evidenceCounts)}, max ${Math.max(...evidenceCounts)}, mean ${(evidenceCounts.reduce((a,b)=>a+b,0)/evidenceCounts.length).toFixed(1)}`);
+console.log(
+  `evidence count:     min ${Math.min(...evidenceCounts)}, max ${Math.max(...evidenceCounts)}, mean ${(evidenceCounts.reduce((a, b) => a + b, 0) / evidenceCounts.length).toFixed(1)}`,
+);
 console.log(`accuracy on unambiguous (true/false expected): ${correct}/${evaluated}`);
 
 // Per-claim summaries

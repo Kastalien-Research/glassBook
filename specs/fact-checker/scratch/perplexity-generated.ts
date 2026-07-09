@@ -50,7 +50,7 @@ const ChatMessage_Input = z
           ChatMessageContentFileChunk,
           ChatMessageContentPDFChunk,
           ChatMessageContentVideoChunk,
-        ])
+        ]),
       ),
       z.null(),
     ]),
@@ -142,7 +142,7 @@ const ChatMessage_Output = z
           ChatMessageContentFileChunk,
           ChatMessageContentPDFChunk,
           ChatMessageContentVideoChunk,
-        ])
+        ]),
       ),
       z.null(),
     ]),

@@ -24,11 +24,11 @@ A new `srcbook run <path>` subcommand will reuse existing primitives (`exec.mts`
 
 The notebook form factor is load-bearing for this project, not decorative:
 
-- **Same artifact, two audiences.** Prose between cells documents intent for the human reviewer *and* is delivered as the user-voice prompt to in-cell LLM calls. No drift between docs and prompts.
+- **Same artifact, two audiences.** Prose between cells documents intent for the human reviewer _and_ is delivered as the user-voice prompt to in-cell LLM calls. No drift between docs and prompts.
 - **Boundary-deterministic, content-stochastic.** Cells fire in fixed order with typed contracts; the LLM/search calls inside cells vary. Cell boundaries are agent-auditable commit points even when cell internals are nondeterministic.
 - **Cell granularity is a design discipline.** Forcing one transformation per cell resists tangled code and produces a runbook a reviewer can audit cell-by-cell.
 
-The prose is a *parameter on a structured input*, not a control-flow signal. The orchestrating agent invokes the notebook; it does not interpret the prose.
+The prose is a _parameter on a structured input_, not a control-flow signal. The orchestrating agent invokes the notebook; it does not interpret the prose.
 
 ---
 
@@ -62,12 +62,12 @@ The Ingest cell consumes `input.json` which conforms to the same shape it export
 
 ```ts
 type Claim = {
-  text: string;                    // the single claim to fact-check
-  overrides?: SonarOverrides;      // optional runtime parameters
+  text: string; // the single claim to fact-check
+  overrides?: SonarOverrides; // optional runtime parameters
 };
 
 type SonarOverrides = {
-  searchMode?: "web" | "academic" | "sec";  // maps to Sonar's search_mode field
+  searchMode?: 'web' | 'academic' | 'sec'; // maps to Sonar's search_mode field
 };
 ```
 
@@ -81,9 +81,9 @@ The canonical Zod source for all types in this section lives in `scratch/schemas
 
 ```ts
 type Verdict = {
-  score: -1 | 0 | 1 | 2 | 3;       // verisimilitude (discrete). 0 = fully refuted, 3 = fully supported. -1 reserved for inconclusive.
-  verdict: boolean | "inconclusive"; // true = supported, false = refuted, "inconclusive" only when inconclusive === true
-  inconclusive: boolean;            // explicit discriminator. true ⇒ verdict === "inconclusive" and score === -1.
+  score: -1 | 0 | 1 | 2 | 3; // verisimilitude (discrete). 0 = fully refuted, 3 = fully supported. -1 reserved for inconclusive.
+  verdict: boolean | 'inconclusive'; // true = supported, false = refuted, "inconclusive" only when inconclusive === true
+  inconclusive: boolean; // explicit discriminator. true ⇒ verdict === "inconclusive" and score === -1.
   evidence: Evidence[];
   provenance: Provenance;
 };
@@ -92,20 +92,21 @@ type Evidence = {
   url: string;
   title: string;
   snippet: string;
-  stance: "supports" | "refutes";
-  weight?: number;                 // omitted in iteration 1 (no weighting scheme yet). Range TBD when introduced.
+  stance: 'supports' | 'refutes';
+  weight?: number; // omitted in iteration 1 (no weighting scheme yet). Range TBD when introduced.
 };
 
 type Provenance = {
-  sonarModel: string;              // e.g. "sonar-pro" — the model that did retrieval + judgment
+  sonarModel: string; // e.g. "sonar-pro" — the model that did retrieval + judgment
   sonarRequestId?: string;
-  timestamp: string;               // ISO-8601
-  sonarUsage: SonarUsage;          // full Sonar `usage` block (token counts + per-component cost)
+  timestamp: string; // ISO-8601
+  sonarUsage: SonarUsage; // full Sonar `usage` block (token counts + per-component cost)
   // additional fields as they become useful
 };
 ```
 
 **Invariants:**
+
 - `inconclusive === true` ⟺ `verdict === "inconclusive"` ⟺ `score === -1`. All three move together; redundancy is intentional for ergonomic filtering by downstream consumers.
 - When `inconclusive === false`, `verdict ∈ {true, false}` and `score ∈ {0, 1, 2, 3}`.
 
@@ -115,16 +116,16 @@ type Provenance = {
 // The structured response we ask Sonar to produce via response_format.json_schema.
 // This is the load-bearing contract — Compose Verdict translates this into Verdict.
 type SonarFactCheckResponse = {
-  supported: boolean;              // best-judgment boolean. Unreliable when confidence === "insufficient_evidence".
-  confidence: "high" | "medium" | "low" | "insufficient_evidence";
-  summary: string;                 // 1-3 sentence narrative for human review
-  evidence: SonarEvidenceItem[];   // per-source classification, selective subset of citations
+  supported: boolean; // best-judgment boolean. Unreliable when confidence === "insufficient_evidence".
+  confidence: 'high' | 'medium' | 'low' | 'insufficient_evidence';
+  summary: string; // 1-3 sentence narrative for human review
+  evidence: SonarEvidenceItem[]; // per-source classification, selective subset of citations
 };
 
 type SonarEvidenceItem = {
-  url: string;                     // matches a URL in citations[] / search_results[]
-  stance: "supports" | "refutes";
-  excerpt: string;                 // short paraphrase of how this source bears on the claim
+  url: string; // matches a URL in citations[] / search_results[]
+  stance: 'supports' | 'refutes';
+  excerpt: string; // short paraphrase of how this source bears on the claim
 };
 
 // Side-channel results returned alongside the structured message content.
@@ -132,10 +133,10 @@ type SonarEvidenceItem = {
 type SonarSearchResult = {
   title: string;
   url: string;
-  snippet: string;                 // may be empty string
-  source: "web" | "attachment";
-  date?: string;                   // publication date (ISO or MM/DD/YYYY observed)
-  last_updated?: string;           // crawl/refresh date (often present even when date is not)
+  snippet: string; // may be empty string
+  source: 'web' | 'attachment';
+  date?: string; // publication date (ISO or MM/DD/YYYY observed)
+  last_updated?: string; // crawl/refresh date (often present even when date is not)
 };
 
 type SonarUsage = {
@@ -150,7 +151,7 @@ type SonarUsage = {
     input_tokens_cost: number;
     output_tokens_cost: number;
     reasoning_tokens_cost?: number;
-    request_cost?: number;         // web search request cost (USD)
+    request_cost?: number; // web search request cost (USD)
     citation_tokens_cost?: number;
     search_queries_cost?: number;
     total_cost: number;
@@ -159,19 +160,20 @@ type SonarUsage = {
 ```
 
 Notes:
-- The `Verdict.score` is *not* surfaced as a confidence field — it represents verisimilitude. The 90% accuracy target is a **project-level** expectation, not an output field. Sonar's `confidence` enum lives on `SonarFactCheckResponse` and is used by Compose Verdict for the inconclusive determination; it does not appear on `Verdict` directly.
+
+- The `Verdict.score` is _not_ surfaced as a confidence field — it represents verisimilitude. The 90% accuracy target is a **project-level** expectation, not an output field. Sonar's `confidence` enum lives on `SonarFactCheckResponse` and is used by Compose Verdict for the inconclusive determination; it does not appear on `Verdict` directly.
 - All cell-to-cell handoffs are Zod-validated structs. The same Zod schemas drive Sonar's `response_format` constraint and the audit-sidecar validation.
 
 **Compose Verdict translation rules** (deterministic mapping from `SonarFactCheckResponse` to `Verdict`):
 
-| Sonar `confidence` | Resulting `verdict` / `score` |
-|---|---|
-| `insufficient_evidence` | `verdict: "inconclusive"`, `score: -1`, `inconclusive: true`. `supported` is **ignored**. |
-| `low` | `verdict: "inconclusive"`, `score: -1`, `inconclusive: true`. `supported` is **ignored** (per Q9 resolution — see below). |
-| `high` + `supported: true` | `verdict: true`, `score: 3` |
-| `high` + `supported: false` | `verdict: false`, `score: 0` |
-| `medium` + `supported: true` | `verdict: true`, `score: 2` |
-| `medium` + `supported: false` | `verdict: false`, `score: 1` |
+| Sonar `confidence`            | Resulting `verdict` / `score`                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `insufficient_evidence`       | `verdict: "inconclusive"`, `score: -1`, `inconclusive: true`. `supported` is **ignored**.                                 |
+| `low`                         | `verdict: "inconclusive"`, `score: -1`, `inconclusive: true`. `supported` is **ignored** (per Q9 resolution — see below). |
+| `high` + `supported: true`    | `verdict: true`, `score: 3`                                                                                               |
+| `high` + `supported: false`   | `verdict: false`, `score: 0`                                                                                              |
+| `medium` + `supported: true`  | `verdict: true`, `score: 2`                                                                                               |
+| `medium` + `supported: false` | `verdict: false`, `score: 1`                                                                                              |
 
 `Evidence[]` is produced by joining each `SonarEvidenceItem.url` against `SonarSearchResult.url` to populate `title` and `snippet`, in Sonar's original order. URL match was 100% across diagnostic probes — if a mismatch is ever observed at runtime, fail loudly. `weight` is **omitted** in iteration 1 (no weighting scheme yet); the field is optional on the schema so it can be added later without a breaking change (see Q8).
 
@@ -179,17 +181,18 @@ Notes:
 
 ## 5. Tool stack
 
-| Concern | Tool |
-|---|---|
-| Notebook runtime | Srcbook (TypeScript) |
-| Invocation | New CLI subcommand `srcbook run <path>` |
+| Concern              | Tool                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Notebook runtime     | Srcbook (TypeScript)                                                                                                                               |
+| Invocation           | New CLI subcommand `srcbook run <path>`                                                                                                            |
 | Retrieval + judgment | Perplexity Sonar `sonar-pro` (structured-output mode, `web_search_options.search_context_size: "medium"`, `search_recency_filter: "year"` per Q10) |
-| Schema definition | Zod (single source of truth for the Sonar `response_format` schema, ESM-typed cell handoffs, and audit-sidecar validation) |
-| Secrets | Env passthrough from the invoking shell (`PERPLEXITY_API_KEY`) |
+| Schema definition    | Zod (single source of truth for the Sonar `response_format` schema, ESM-typed cell handoffs, and audit-sidecar validation)                         |
+| Secrets              | Env passthrough from the invoking shell (`PERPLEXITY_API_KEY`)                                                                                     |
 
 The only LLM call in the pipeline is the Sonar call inside the Search cell. There is no OpenAI dependency in the first-cut design. `sonar-reasoning-pro` is a documented fallback for higher-difficulty claim classes (probe 5 showed it adds 10% cost and 2-3× latency for no observable accuracy gain on this workload).
 
 Reference shape (for structured-in/structured-out only, not to be copied):
+
 - https://github.com/perplexityai/api-cookbook/tree/main/docs/examples/fact-checker-cli
 - https://docs.perplexity.ai/docs/sonar/quickstart
 
@@ -221,13 +224,13 @@ Net effect: the schema is the single source of truth; ESM gives compile-time saf
 
 The CLI invoker can pass flags that augment Sonar's request. These land in `input.json` alongside the claim text and the Search cell maps them onto Sonar fields. Natural landings:
 
-| CLI flag intent | Sonar field |
-|---|---|
-| "prioritize academic sources" | `search_mode: "academic"` |
-| "only recent sources" | `search_recency_filter: "year"` / date filters |
-| "trusted sources only" | `search_domain_filter: ["..."]` |
-| "be thorough" / "be fast" | `web_search_options.search_context_size` |
-| "use the reasoning model" | `model: "sonar-reasoning-pro"` |
+| CLI flag intent               | Sonar field                                    |
+| ----------------------------- | ---------------------------------------------- |
+| "prioritize academic sources" | `search_mode: "academic"`                      |
+| "only recent sources"         | `search_recency_filter: "year"` / date filters |
+| "trusted sources only"        | `search_domain_filter: ["..."]`                |
+| "be thorough" / "be fast"     | `web_search_options.search_context_size`       |
+| "use the reasoning model"     | `model: "sonar-reasoning-pro"`                 |
 
 Specific CLI flag names and parsing are deferred to implementation.
 

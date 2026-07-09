@@ -3,6 +3,7 @@
 Companion document to `design.md`. The spec says **what** we're building; this document says **how** we build it without hallucinating Srcbook APIs or quietly expanding scope.
 
 References:
+
 - `design.md` — the contract
 - `findings-diagnostic-20.md` — empirical basis (probes 1–5)
 - `scratch/schemas-draft.ts` — Zod source of truth, to be promoted into `src/00-schemas.ts`
@@ -39,31 +40,33 @@ TDD is one tool in this category but not the whole category. The broader discipl
 
 Categories of checks we'll use, by where they live:
 
-| Category | Lives at | Example |
-|---|---|---|
-| **Type / schema contract** | Compile-time + parse-time (Zod) | `Verdict.score ∈ {-1, 0, 1, 2, 3}` enforced by `VerdictSchema` |
-| **Invariant / assertion** | Runtime, inside cells | `inconclusive ⟺ verdict === "inconclusive" ⟺ score === -1` (Compose Verdict) |
-| **Cross-record join check** | Runtime, inside cells | Every `SonarEvidenceItem.url` exists in `SonarSearchResult.url` |
-| **Structural filesystem check** | Post-run | Run dir contains exactly `input.json` + one `.out.json` per cell |
-| **Unit test** | CI / local | Compose Verdict translation table maps `(high, true)` to `(score: 3, verdict: true)` |
-| **Property-based test** | CI / local | ∀ Sonar responses, Compose Verdict output satisfies the verdict invariant |
-| **Pipeline smoke test** | CI / local | A known true claim produces `inconclusive: false`, `verdict: true` |
-| **Static lint / type check** | Pre-commit + CI | `tsc --noEmit` + `oxlint` pass |
+| Category                        | Lives at                        | Example                                                                              |
+| ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| **Type / schema contract**      | Compile-time + parse-time (Zod) | `Verdict.score ∈ {-1, 0, 1, 2, 3}` enforced by `VerdictSchema`                       |
+| **Invariant / assertion**       | Runtime, inside cells           | `inconclusive ⟺ verdict === "inconclusive" ⟺ score === -1` (Compose Verdict)         |
+| **Cross-record join check**     | Runtime, inside cells           | Every `SonarEvidenceItem.url` exists in `SonarSearchResult.url`                      |
+| **Structural filesystem check** | Post-run                        | Run dir contains exactly `input.json` + one `.out.json` per cell                     |
+| **Unit test**                   | CI / local                      | Compose Verdict translation table maps `(high, true)` to `(score: 3, verdict: true)` |
+| **Property-based test**         | CI / local                      | ∀ Sonar responses, Compose Verdict output satisfies the verdict invariant            |
+| **Pipeline smoke test**         | CI / local                      | A known true claim produces `inconclusive: false`, `verdict: true`                   |
+| **Static lint / type check**    | Pre-commit + CI                 | `tsc --noEmit` + `oxlint` pass                                                       |
 
-The first column is *what kind of contract*; the second is *where it executes*. A given expectation may have checks at multiple layers — that's fine and additive, not redundant. A schema-level enforcement plus a unit-test enforcement plus a runtime assertion is *defence in depth*, not duplication.
+The first column is _what kind of contract_; the second is _where it executes_. A given expectation may have checks at multiple layers — that's fine and additive, not redundant. A schema-level enforcement plus a unit-test enforcement plus a runtime assertion is _defence in depth_, not duplication.
 
 This is broader than TDD in three ways:
+
 1. **Not all checks are tests.** Some are runtime assertions, some are schema validators, some are filesystem invariants.
-2. **Not all checks are written before code.** A Zod schema *is* a check, written alongside the type definition, not before a "production" implementation.
+2. **Not all checks are written before code.** A Zod schema _is_ a check, written alongside the type definition, not before a "production" implementation.
 3. **The unit is the contract, not the function.** TDD's natural unit is the function under test; ours is "any claim the spec makes about behavior."
 
-When TDD-classical *does* fit cleanly: the Compose Verdict translation table. Pure function, deterministic, table-driven. Write the test cases for each row of the table before writing the function; the function is done when the tests pass.
+When TDD-classical _does_ fit cleanly: the Compose Verdict translation table. Pure function, deterministic, table-driven. Write the test cases for each row of the table before writing the function; the function is done when the tests pass.
 
 ---
 
 ## 3. The nine-step ladder
 
 Each step has the same shape:
+
 - **Scope** — what this step produces.
 - **Not in this step** — what it does NOT produce.
 - **Source-of-truth reads** — which existing files to Read before writing.
@@ -237,6 +240,7 @@ This section proposes that the operating discipline of Section 1 — currently e
 This is a proposal. It does not modify any code, agent, or settings file. Per Section 5, nothing in this section is binding until reviewed and accepted.
 
 References used throughout:
+
 - Hooks guide: <https://code.claude.com/docs/en/hooks-guide>
 - Hooks reference: <https://code.claude.com/docs/en/hooks>
 
@@ -244,34 +248,36 @@ References used throughout:
 
 Each claim below is asserted as load-bearing for this proposal. If any turns out to be wrong, the design collapses on that point.
 
-| # | Claim | Citation |
-|---|---|---|
-| C1 | Hooks are deterministic shell/HTTP/MCP/prompt/agent handlers that fire at specific lifecycle events and can block, modify, or annotate the action that triggered them. | hooks-guide §"Overview" |
-| C2 | The `PreToolUse` event fires before any tool call, receives `tool_name`, `tool_input`, `tool_use_id`, and the session `transcript_path`, and can return a `permissionDecision` of `allow`, `deny`, `ask`, or `defer`. | hooks ref §"PreToolUse" |
-| C3 | The `Agent` tool — used to spawn sub-agents — is itself subject to `PreToolUse` matching; its `tool_input` includes `subagent_type` and `prompt`. | hooks ref §"Tool Input Schemas by Tool Type" → Agent |
-| C4 | Skill and agent frontmatter accept a `hooks:` block. Hooks declared there "run only while component is active; cleaned up when component finishes," and a frontmatter `Stop` hook is automatically rewritten to `SubagentStop` for sub-agents. | hooks ref §"Skill & Agent Frontmatter Hooks" |
-| C5 | `SubagentStart` and `SubagentStop` events exist, are matched by agent type name, and receive `subagent_type`, `agent_id`, and (for stop) `response`. | hooks ref §"Hook Events Summary" |
-| C6 | The hook receives the session `transcript_path` on stdin as part of the universal input fields. The transcript is a JSONL file containing the session's tool calls and their inputs. | hooks ref §"Common Input Fields" |
-| C7 | A `PreToolUse` hook that exits 0 with a JSON body containing `hookSpecificOutput.permissionDecision: "deny"` and `permissionDecisionReason: "..."` blocks the tool call and surfaces the reason to the calling agent. Exit code 2 also blocks, via stderr, but ignores any JSON output. | hooks ref §"Exit Code Semantics" and §"PreToolUse Decision Control" |
-| C8 | Hooks may also return `updatedInput` to silently rewrite the tool call before execution. This proposal recommends **against** using `updatedInput` for enforcement, on the grounds that silent rewrites violate the "no renames or aliases" and citation-traceability spirit of Section 1. | hooks ref §"PreToolUse Decision Control" |
-| C9 | `additionalContext` returned by a hook (capped at 10,000 characters) is injected into the relevant context — alongside the tool result for tool-level hooks, or at the start of the conversation for `SubagentStart`. | hooks ref §"Context Injection" |
-| C10 | Settings-level hook configuration lives in `.claude/settings.json` (shareable, checked in) or `.claude/settings.local.json` (per-developer). Frontmatter hooks live in the agent's YAML. Resolution order is documented in the reference. | hooks ref §"Hook Locations & Scope" and §"Settings JSON Structure" |
+| #   | Claim                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Citation                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| C1  | Hooks are deterministic shell/HTTP/MCP/prompt/agent handlers that fire at specific lifecycle events and can block, modify, or annotate the action that triggered them.                                                                                                                                                                                                                                                                                             | hooks-guide §"Overview"                                                              |
+| C2  | The `PreToolUse` event fires before any tool call, receives `tool_name`, `tool_input`, `tool_use_id`, and the session `transcript_path`, and can return a `permissionDecision` of `allow`, `deny`, `ask`, or `defer`.                                                                                                                                                                                                                                              | hooks ref §"PreToolUse"                                                              |
+| C3  | The `Agent` tool — used to spawn sub-agents — is itself subject to `PreToolUse` matching; its `tool_input` includes `subagent_type` and `prompt`.                                                                                                                                                                                                                                                                                                                  | hooks ref §"Tool Input Schemas by Tool Type" → Agent                                 |
+| C4  | Skill and agent frontmatter accept a `hooks:` block. Hooks declared there "run only while component is active; cleaned up when component finishes," and a frontmatter `Stop` hook is automatically rewritten to `SubagentStop` for sub-agents.                                                                                                                                                                                                                     | hooks ref §"Skill & Agent Frontmatter Hooks"                                         |
+| C5  | `SubagentStart` and `SubagentStop` events exist, are matched by agent type name, and receive `subagent_type`, `agent_id`, and (for stop) `response`.                                                                                                                                                                                                                                                                                                               | hooks ref §"Hook Events Summary"                                                     |
+| C6  | The hook receives the session `transcript_path` on stdin as part of the universal input fields. The transcript is a JSONL file containing the session's tool calls and their inputs.                                                                                                                                                                                                                                                                               | hooks ref §"Common Input Fields"                                                     |
+| C7  | A `PreToolUse` hook that exits 0 with a JSON body containing `hookSpecificOutput.permissionDecision: "deny"` and `permissionDecisionReason: "..."` blocks the tool call and surfaces the reason to the calling agent. Exit code 2 also blocks, via stderr, but ignores any JSON output.                                                                                                                                                                            | hooks ref §"Exit Code Semantics" and §"PreToolUse Decision Control"                  |
+| C8  | Hooks may also return `updatedInput` to silently rewrite the tool call before execution. This proposal recommends **against** using `updatedInput` for enforcement, on the grounds that silent rewrites violate the "no renames or aliases" and citation-traceability spirit of Section 1.                                                                                                                                                                         | hooks ref §"PreToolUse Decision Control"                                             |
+| C9  | `additionalContext` returned by a hook (capped at 10,000 characters) is injected into the relevant context — alongside the tool result for tool-level hooks, or at the start of the conversation for `SubagentStart`.                                                                                                                                                                                                                                              | hooks ref §"Context Injection"                                                       |
+| C10 | Settings-level hook configuration lives in `.claude/settings.json` (shareable, checked in) or `.claude/settings.local.json` (per-developer). Frontmatter hooks live in the agent's YAML. Resolution order is documented in the reference.                                                                                                                                                                                                                          | hooks ref §"Hook Locations & Scope" and §"Settings JSON Structure"                   |
 | C11 | The Read tool exposes `offset` and `limit` parameters. **Empirical correction (2026-05-12):** the documented "2000 line" default is wrong. The real cap is a ~256 KB byte ceiling. Files at or below that size return their full content on a single default Read; files above it error with `File content (XKB) exceeds maximum allowed size (256KB). Use offset and limit parameters …` and force the caller to chunk explicitly. There is no silent truncation. | Read tool description (system surface) **contradicted by** Q4 experiment, 2026-05-12 |
-| C12 | Settings-level hook configuration **hot-loads mid-session**. Adding `.claude/settings.local.json` while a session is running causes its hooks to fire on the very next matching tool call; no session restart needed. | Q1/Q2/Q3 probe, 2026-05-12 |
-| C13 | Custom sub-agent definitions (markdown files in `.claude/agents/<dir>/<name>.md`) **do NOT hot-load mid-session.** A `subagent_type` introduced after session start is rejected with "Agent type 'X' not found." Every step's sub-agent definition must therefore exist at the moment the orchestrating session begins. | Q1/Q2/Q3 probe, 2026-05-12 |
-| C14 | The hook input distinguishes orchestrator from sub-agent tool calls cleanly: for orchestrator calls, `agent_id` and `agent_type` are `null`; for sub-agent calls, both are populated (e.g. `agent_id: "a51a0f289b64e298e"`, `agent_type: "general-purpose"`). A hook can cheaply gate on `agent_type != null` to filter out orchestrator activity. | Q1/Q2/Q3 probe, 2026-05-12 |
-| C15 | The hook input's `transcript_path` always points to the **main session transcript**, even when the hook fires from inside a sub-agent's tool call. Sub-agents have their own per-agent transcript at `${transcript_path%.jsonl}/subagents/agent-${agent_id}.jsonl`. The sub-agent's tool calls appear only in its per-agent file, not in the main transcript. The main transcript only records that an `Agent` tool call was made. | Q1/Q2/Q3 probe, 2026-05-12 |
-| C16 | The transcript JSONL schema (relevant subset): one event per line. Tool calls live in `assistant` events at `.message.content[]`, where entries with `type: "tool_use"` carry `.name` and `.input`. Each event has `.uuid`, `.parentUuid`, `.timestamp`, `.sessionId`, `.isSidechain`, and (for sub-agent events) `.agentId`. Sub-agent events have `isSidechain: true`. The Read tool's input is shaped `{file_path: <abs>, offset?: number, limit?: number}`. | Q1/Q2/Q3 probe, 2026-05-12 |
+| C12 | Settings-level hook configuration **hot-loads mid-session**. Adding `.claude/settings.local.json` while a session is running causes its hooks to fire on the very next matching tool call; no session restart needed.                                                                                                                                                                                                                                              | Q1/Q2/Q3 probe, 2026-05-12                                                           |
+| C13 | Custom sub-agent definitions (markdown files in `.claude/agents/<dir>/<name>.md`) **do NOT hot-load mid-session.** A `subagent_type` introduced after session start is rejected with "Agent type 'X' not found." Every step's sub-agent definition must therefore exist at the moment the orchestrating session begins.                                                                                                                                            | Q1/Q2/Q3 probe, 2026-05-12                                                           |
+| C14 | The hook input distinguishes orchestrator from sub-agent tool calls cleanly: for orchestrator calls, `agent_id` and `agent_type` are `null`; for sub-agent calls, both are populated (e.g. `agent_id: "a51a0f289b64e298e"`, `agent_type: "general-purpose"`). A hook can cheaply gate on `agent_type != null` to filter out orchestrator activity.                                                                                                                 | Q1/Q2/Q3 probe, 2026-05-12                                                           |
+| C15 | The hook input's `transcript_path` always points to the **main session transcript**, even when the hook fires from inside a sub-agent's tool call. Sub-agents have their own per-agent transcript at `${transcript_path%.jsonl}/subagents/agent-${agent_id}.jsonl`. The sub-agent's tool calls appear only in its per-agent file, not in the main transcript. The main transcript only records that an `Agent` tool call was made.                                 | Q1/Q2/Q3 probe, 2026-05-12                                                           |
+| C16 | The transcript JSONL schema (relevant subset): one event per line. Tool calls live in `assistant` events at `.message.content[]`, where entries with `type: "tool_use"` carry `.name` and `.input`. Each event has `.uuid`, `.parentUuid`, `.timestamp`, `.sessionId`, `.isSidechain`, and (for sub-agent events) `.agentId`. Sub-agent events have `isSidechain: true`. The Read tool's input is shaped `{file_path: <abs>, offset?: number, limit?: number}`.    | Q1/Q2/Q3 probe, 2026-05-12                                                           |
 
 ### 6.2 Proposed architecture
 
 **Asymmetric enforcement.** The orchestrator is not constrained by content-inspection hooks. Each step has one named sub-agent (`step-2-cli-runner`, `step-6-search-cell`, …) whose YAML frontmatter declares the hooks that bind that role. Hooks in frontmatter are auto-scoped to the sub-agent's session (C4), so the orchestrator inherits none of them.
 
 **Settings.json hooks are limited to two responsibilities:**
+
 1. `PreToolUse` matched to `Agent` — the **ladder-progression gate**. Verifies that the step's predecessor has emitted its completion artifact (e.g. `state/step-<n-1>.done`) before allowing `Agent({ subagent_type: "step-<n>-..." })` to spawn.
 2. `SubagentStop` matched to any of the step sub-agents — **observability**. Appends a structured record (step ID, agent ID, exit reason, hook-denial count, timestamps) to a run-local log file. No blocking.
 
 **Per-step manifest** at `specs/fact-checker/step-manifests.json` declares, for each step ID:
+
 - `allowedPaths`: paths the sub-agent may `Write` or `Edit`. Anything else is denied.
 - `mustFullyRead`: paths the sub-agent must have **fully read** before any `Edit`, `Write`, or `Bash` call. (Definition in §6.4.)
 - `forbiddenTokens`: regex patterns that, if present in proposed file content, deny the write. Encodes Section 1's "Section 9 is a wall" and "no renames or aliases" rules.
@@ -282,15 +288,15 @@ The Section 1 rules map to manifest entries and a small set of generic hook scri
 
 ### 6.3 Mapping Section 1 rules to enforcement
 
-| Rule from §1 | Mechanism | Hook |
-|---|---|---|
-| Re-read source-of-truth file before each integration point | Transcript-scan against `mustFullyRead` (§6.4) | `PreToolUse(Edit\|Write\|Bash)` in agent frontmatter |
-| File:line citations on every existing-code claim | Not deterministically enforceable. Remains prompt-level. | — |
-| OpenAPI spec is truth for Sonar fields | Diff scan; cross-reference identifiers against `openApiContract` field set | `PreToolUse(Edit\|Write)` in `step-6-search-cell` frontmatter |
-| No renames or aliases | Forbidden-token regex against `canonicalSymbols` aliases | Same hook as above |
-| Spec is the contract / no "while I'm here" refactors | `tool_input.file_path` ∉ `allowedPaths` ⇒ deny | `PreToolUse(Edit\|Write)` in agent frontmatter |
-| Section 9 is a wall | `forbiddenTokens` regex against proposed content | Same hook as above |
-| No speculative abstraction | Not deterministically enforceable. Could become a `prompt`-type `SubagentStop` judge in a later iteration. | — |
+| Rule from §1                                               | Mechanism                                                                                                  | Hook                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Re-read source-of-truth file before each integration point | Transcript-scan against `mustFullyRead` (§6.4)                                                             | `PreToolUse(Edit\|Write\|Bash)` in agent frontmatter          |
+| File:line citations on every existing-code claim           | Not deterministically enforceable. Remains prompt-level.                                                   | —                                                             |
+| OpenAPI spec is truth for Sonar fields                     | Diff scan; cross-reference identifiers against `openApiContract` field set                                 | `PreToolUse(Edit\|Write)` in `step-6-search-cell` frontmatter |
+| No renames or aliases                                      | Forbidden-token regex against `canonicalSymbols` aliases                                                   | Same hook as above                                            |
+| Spec is the contract / no "while I'm here" refactors       | `tool_input.file_path` ∉ `allowedPaths` ⇒ deny                                                             | `PreToolUse(Edit\|Write)` in agent frontmatter                |
+| Section 9 is a wall                                        | `forbiddenTokens` regex against proposed content                                                           | Same hook as above                                            |
+| No speculative abstraction                                 | Not deterministically enforceable. Could become a `prompt`-type `SubagentStop` judge in a later iteration. | —                                                             |
 
 ### 6.4 Enforcing "fully read"
 
@@ -298,7 +304,7 @@ This is the rule the previous review flagged as unenforceable. With the user's a
 
 **Key correction (post-experiment).** Two findings reshape the original algorithm:
 
-1. By C15, the hook input's `transcript_path` is the main session transcript — *not* the sub-agent's own transcript. A naive "scan `transcript_path` for Reads of F" would see the orchestrator's prior Reads and let the sub-agent through without ever opening F. The hook must derive the effective transcript path from `agent_id`.
+1. By C15, the hook input's `transcript_path` is the main session transcript — _not_ the sub-agent's own transcript. A naive "scan `transcript_path` for Reads of F" would see the orchestrator's prior Reads and let the sub-agent through without ever opening F. The hook must derive the effective transcript path from `agent_id`.
 2. By C11, the Read cap is byte-based (~256 KB), not line-based. For source-of-truth files under 256 KB — which is almost all of them — "fully read" collapses to "one successful default Read appears in the sub-agent's transcript." The interval-union math is only needed for files above the byte cap.
 
 **Definitions.**
@@ -355,7 +361,7 @@ Items that **were** open and are now resolved have been promoted to claims in §
    (b) Accept that each new step requires a session restart, and design the orchestrator's flow around natural break points.
    Picking (a) needs an authoring helper; picking (b) needs explicit checkpoint conventions. This is a judgment call.
 3. **Hook script language and dependencies.** The proposal assumes the scripts are small enough to be plain `bash` + `jq`. If the per-agent transcript scan turns out to be performance-sensitive (many `mustFullyRead` files, many tool calls), a small Node or Python script may be cleaner. Decide before writing the first script. This will only be answerable once the first step's hook fires against a realistic workload.
-4. **Behavior under `disableAllHooks`.** Per the reference, settings-level `disableAllHooks: true` cannot disable managed-policy hooks, but it *can* disable everything in `.claude/settings.json`. The empirical probe didn't test this flag. We need a policy: does the ladder still run with hooks off (yes by default, but without enforcement) or should the orchestrator refuse to spawn step sub-agents when the flag is set?
+4. **Behavior under `disableAllHooks`.** Per the reference, settings-level `disableAllHooks: true` cannot disable managed-policy hooks, but it _can_ disable everything in `.claude/settings.json`. The empirical probe didn't test this flag. We need a policy: does the ladder still run with hooks off (yes by default, but without enforcement) or should the orchestrator refuse to spawn step sub-agents when the flag is set?
 5. **Marker file race condition.** The ladder-progression gate (§6.5) reads `state/step-<n-1>.done`. Nothing in the proposal prevents the orchestrator from spawning step `n` immediately after the marker is written but before any verification of step `n-1`'s outputs. The marker is currently a presence check, not a correctness check. Whether to bind the marker to a deterministic-check result (e.g. the marker contains a hash of step outputs that the gate validates) is a design question, not an empirical one.
 
 ### 6.9 Empirical verification log

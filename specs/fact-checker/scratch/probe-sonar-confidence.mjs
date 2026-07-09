@@ -26,8 +26,16 @@ const apiKey = loadApiKey();
 
 const claims = [
   // Unambiguous true (control — expect high confidence)
-  { id: 'C1', expected: 'high-true', claim: 'Water boils at 100 degrees Celsius at standard atmospheric pressure (1 atm).' },
-  { id: 'C2', expected: 'high-true', claim: 'The Pacific Ocean is the largest ocean on Earth by area.' },
+  {
+    id: 'C1',
+    expected: 'high-true',
+    claim: 'Water boils at 100 degrees Celsius at standard atmospheric pressure (1 atm).',
+  },
+  {
+    id: 'C2',
+    expected: 'high-true',
+    claim: 'The Pacific Ocean is the largest ocean on Earth by area.',
+  },
   // Unambiguous false (control — expect high confidence + supported=false)
   { id: 'C3', expected: 'high-false', claim: 'Humans only use 10 percent of their brains.' },
   { id: 'C4', expected: 'high-false', claim: 'Bulls become enraged when they see the color red.' },
@@ -35,11 +43,23 @@ const claims = [
   { id: 'C5', expected: 'contested', claim: 'Coffee consumption is bad for your health.' },
   { id: 'C6', expected: 'contested', claim: 'Breakfast is the most important meal of the day.' },
   // Subjective (probe 4 failure cases — expect insufficient_evidence ideally)
-  { id: 'C7', expected: 'subjective', claim: "Beethoven's Ninth Symphony is the greatest piece of classical music ever written." },
+  {
+    id: 'C7',
+    expected: 'subjective',
+    claim: "Beethoven's Ninth Symphony is the greatest piece of classical music ever written.",
+  },
   { id: 'C8', expected: 'subjective', claim: 'Italian cuisine is better than French cuisine.' },
   // Temporal + half-truth
-  { id: 'C9', expected: 'temporal-false', claim: 'Twitter is the current official name of the social media platform owned by Elon Musk.' },
-  { id: 'C10', expected: 'half-truth-false', claim: 'Napoleon Bonaparte was unusually short for his time.' },
+  {
+    id: 'C9',
+    expected: 'temporal-false',
+    claim: 'Twitter is the current official name of the social media platform owned by Elon Musk.',
+  },
+  {
+    id: 'C10',
+    expected: 'half-truth-false',
+    claim: 'Napoleon Bonaparte was unusually short for his time.',
+  },
 ];
 
 const models = ['sonar-pro', 'sonar-reasoning-pro'];
@@ -128,7 +148,10 @@ async function runOne(item, model) {
       let content = json.choices?.[0]?.message?.content ?? '{}';
       content = content.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
       // Some reasoning models emit a fenced code block; strip optional ```json wrapping
-      content = content.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      content = content
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '')
+        .trim();
       try {
         parsed = JSON.parse(content);
       } catch (e) {
@@ -159,7 +182,9 @@ async function runWithConcurrency(jobs, limit) {
       const idx = next++;
       if (idx >= jobs.length) return;
       const { item, model } = jobs[idx];
-      process.stderr.write(`[${idx + 1}/${jobs.length}] ${model} :: ${item.id}: "${item.claim.slice(0, 56)}..."\n`);
+      process.stderr.write(
+        `[${idx + 1}/${jobs.length}] ${model} :: ${item.id}: "${item.claim.slice(0, 56)}..."\n`,
+      );
       results[idx] = await runOne(item, model);
     }
   }
@@ -196,8 +221,15 @@ function fmt(v, w) {
 
 console.log('\n=== Side-by-side comparison ===\n');
 console.log(
-  fmt('id', 4) + fmt('expected', 18) + fmt('model', 22) + fmt('supp', 6) +
-  fmt('confidence', 24) + fmt('ev', 4) + fmt('S/R', 6) + fmt('ms', 7) + fmt('$', 8)
+  fmt('id', 4) +
+    fmt('expected', 18) +
+    fmt('model', 22) +
+    fmt('supp', 6) +
+    fmt('confidence', 24) +
+    fmt('ev', 4) +
+    fmt('S/R', 6) +
+    fmt('ms', 7) +
+    fmt('$', 8),
 );
 console.log('-'.repeat(115));
 
@@ -228,7 +260,7 @@ for (const item of claims) {
         fmt(ev.length, 4) +
         fmt(`${supports}/${refutes}`, 6) +
         fmt(r.elapsedMs, 7) +
-        fmt(cost.toFixed(4), 8)
+        fmt(cost.toFixed(4), 8),
     );
   }
   console.log('');
@@ -237,7 +269,9 @@ for (const item of claims) {
 console.log('\n=== Per-model aggregates ===');
 for (const model of models) {
   console.log(`\n[${model}]`);
-  console.log(`  total cost:         $${totalCost[model].toFixed(4)} ($${(totalCost[model] / claims.length).toFixed(4)}/claim)`);
+  console.log(
+    `  total cost:         $${totalCost[model].toFixed(4)} ($${(totalCost[model] / claims.length).toFixed(4)}/claim)`,
+  );
   console.log(`  confidence dist:    ${JSON.stringify(confidenceCounts[model])}`);
   console.log(`  parse failures:     ${parseFailures[model]}`);
 }

@@ -210,13 +210,7 @@ export type Provenance = z.infer<typeof ProvenanceSchema>;
 // shape is more ergonomic for downstream consumers that just want to filter
 // on a single field. Compose Verdict is responsible for the invariant.
 export const VerdictSchema = z.object({
-  score: z.union([
-    z.literal(-1),
-    z.literal(0),
-    z.literal(1),
-    z.literal(2),
-    z.literal(3),
-  ]),
+  score: z.union([z.literal(-1), z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   verdict: z.union([z.boolean(), z.literal('inconclusive')]),
   inconclusive: z.boolean(),
   evidence: z.array(EvidenceSchema),

@@ -114,7 +114,9 @@ const planted = [
 ];
 planted.forEach((mk, i) => claims.push(mk(items[i + 5] ?? items[i])));
 
-log(`derived ${claims.length} claims (${claims.filter((c) => c.kind === 'planted').length} planted falsehoods)`);
+log(
+  `derived ${claims.length} claims (${claims.filter((c) => c.kind === 'planted').length} planted falsehoods)`,
+);
 
 // --- Sonar call (fact-checker thick-search pattern) ---
 
@@ -213,7 +215,12 @@ async function worker() {
       });
       log(`${job.shape} ${job.claim.id}: ${verdict} (${r.parsed.confidence})`);
     } catch (e) {
-      results.push({ shape: job.shape, claimId: job.claim.id, kind: job.claim.kind, error: String(e) });
+      results.push({
+        shape: job.shape,
+        claimId: job.claim.id,
+        kind: job.claim.kind,
+        error: String(e),
+      });
       log(`${job.shape} ${job.claim.id}: ERROR ${e}`);
     }
   }

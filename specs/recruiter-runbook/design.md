@@ -31,7 +31,7 @@ licenses/certs, ideal-candidate prose), produce a table of candidates where:
 wanted** (data columns — a refuted enrichment corrects the cell, never drops the row).
 
 The runbook is **preset**: the pipeline shape is fixed at authoring time. The only
-LLM-planned step is translating the job spec into a Webset definition. The template *is*
+LLM-planned step is translating the job spec into a Webset definition. The template _is_
 the plan; there is no planning/research/work-plan phase as in the codebase pipeline.
 
 ## 2. Form factor
@@ -51,7 +51,7 @@ pipeline** (option A from the design conversation), **fronted by the Srcbook web
     Create/Generate/Import notebook buttons on the home page. Form in → run status →
     results table + CSV download + link into the audit notebook. Section 7.
   - **CLI (`glassbook recruit`, the agent-native surface):** same runbook, scriptable.
-    The API server invokes the runbook *by spawning this CLI* (Section 7), so the two
+    The API server invokes the runbook _by spawning this CLI_ (Section 7), so the two
     surfaces cannot drift.
 - Artifacts: persisted notebook + JSON sidecar under `~/.srcbook/srcbooks/<id>/`,
   `report.json`, CSV.
@@ -71,7 +71,7 @@ Webset query, entity type `person`, up to 5 **criteria** and up to 10 **enrichme
 limits). Placement is policy: the planner maps hard requirements (YOE, licenses, location,
 role) into criteria and wanted-but-optional data (current employer, contact surface,
 notable projects) into enrichments. No separate importance flag — the criteria/enrichment
-split *is* the required/optional distinction.
+split _is_ the required/optional distinction.
 
 Emitted to the notebook: the job spec (input) and the full `WebsetSpec` (output) as a cell.
 
@@ -139,10 +139,10 @@ hand-written Zod schema, `confidence` enum) with two recruiter-specific adaptati
 
 Verdict mapping (the fact-checker translation table, relabeled):
 
-| Sonar `confidence` + `supported` | Claim verdict |
-|---|---|
-| `high`/`medium` + `supported: true` | `confirmed` |
-| `high`/`medium` + `supported: false` | `refuted` |
+| Sonar `confidence` + `supported`                   | Claim verdict                        |
+| -------------------------------------------------- | ------------------------------------ |
+| `high`/`medium` + `supported: true`                | `confirmed`                          |
+| `high`/`medium` + `supported: false`               | `refuted`                            |
 | `low` or `insufficient_evidence` (any `supported`) | `unverifiable` — `supported` ignored |
 
 Candidate-level reduction (the explicit filtering policy):
@@ -191,17 +191,18 @@ cycle.)
 type JobSpec = {
   jobTitle: string;
   jobDescription: string;
-  compensationRange?: string;      // free text, e.g. "$120k–$150k"
+  compensationRange?: string; // free text, e.g. "$120k–$150k"
   location?: string;
-  yearsOfExperience?: string;      // free text: "5+", "3-7"
-  requiredCredentials: string[];   // licenses, certs
-  idealCandidate?: string;         // prose
-  additionalContext?: string;      // prose
+  yearsOfExperience?: string; // free text: "5+", "3-7"
+  requiredCredentials: string[]; // licenses, certs
+  idealCandidate?: string; // prose
+  additionalContext?: string; // prose
 };
 
-type RecruiterProgressEvent = {   // NDJSON on CLI stdout; api relays to the web
+type RecruiterProgressEvent = {
+  // NDJSON on CLI stdout; api relays to the web
   phase: 'intake' | 'websetCreate' | 'websetCollect' | 'validate' | 'report';
-  message: string;                 // human-readable progress line
+  message: string; // human-readable progress line
   itemsDiscovered?: number;
   claimsValidated?: number;
   claimsTotal?: number;
@@ -212,7 +213,7 @@ type RecruiterRunStatus = {
   state: 'running' | 'succeeded' | 'failed';
   websetId?: string;
   latest?: RecruiterProgressEvent;
-  notebookDir?: string;            // set on success; opens in the srcbook UI
+  notebookDir?: string; // set on success; opens in the srcbook UI
   error?: { tag: string; message: string };
 };
 
@@ -220,7 +221,7 @@ type RunReport = {
   jobSpec: JobSpec;
   websetId: string;
   discovered: number;
-  candidates: CandidateReport[];   // verified + kept-flagged
+  candidates: CandidateReport[]; // verified + kept-flagged
   dropped: CandidateReport[];
   websetsRejected: { itemId: string; name: string; url: string; reasoning: string }[];
   totals: {
@@ -236,7 +237,7 @@ type CandidateReport = {
   candidate: CandidateItem;
   status: 'verified' | 'kept-flagged' | 'dropped';
   verdicts: ClaimVerdict[];
-  validationSkipped: boolean;      // any claims skipped due to the budget cap
+  validationSkipped: boolean; // any claims skipped due to the budget cap
 };
 
 // CandidateItem and ClaimVerdict also live in @srcbook/shared: they are embedded in
@@ -246,20 +247,20 @@ type CandidateReport = {
 type CandidateItem = {
   itemId: string;
   name: string;
-  url: string;                                    // canonical profile/source URL
-  properties: Record<string, unknown>;            // raw Websets properties block
+  url: string; // canonical profile/source URL
+  properties: Record<string, unknown>; // raw Websets properties block
   criteria: {
-    criterion: string;                            // the criterion text
-    satisfied: 'yes' | 'no' | 'unclear';          // exa-js WebsetItemEvaluationSatisfied
+    criterion: string; // the criterion text
+    satisfied: 'yes' | 'no' | 'unclear'; // exa-js WebsetItemEvaluationSatisfied
     reasoning: string;
     references: { url: string; title: string | null; snippet: string | null }[];
   }[];
   enrichments: {
     enrichmentId: string;
-    description: string;                          // joined from the webset's enrichment
-                                                  // list — raw items carry only the id
+    description: string; // joined from the webset's enrichment
+    // list — raw items carry only the id
     format: string;
-    values: string[] | null;                      // EnrichmentResult.result
+    values: string[] | null; // EnrichmentResult.result
     reasoning: string | null;
     references: { url: string; title: string | null; snippet: string | null }[];
   }[];
@@ -270,8 +271,8 @@ type ClaimVerdict = {
   verdict: 'confirmed' | 'refuted' | 'unverifiable' | 'skipped';
   summary: string;
   evidence: { url: string; stance: 'supports' | 'refutes'; excerpt: string }[];
-  independentEvidence: boolean;                   // any evidence beyond websetsReferences?
-  sonar?: { model: string; usage: unknown };      // absent when skipped
+  independentEvidence: boolean; // any evidence beyond websetsReferences?
+  sonar?: { model: string; usage: unknown }; // absent when skipped
 };
 
 // ---- glassbook runbooks/recruiter/schemas.mts (pipeline-internal) ----
@@ -280,20 +281,20 @@ type WebsetSpec = {
   query: string;
   count: number;
   entityType: 'person';
-  criteria: { description: string }[];                            // ≤5, required
+  criteria: { description: string }[]; // ≤5, required
   enrichments: {
     description: string;
     format: 'text' | 'number' | 'date' | 'url' | 'email' | 'phone' | 'options';
     options?: string[];
-  }[];                                                            // ≤10, optional-but-wanted
+  }[]; // ≤10, optional-but-wanted
 };
 
 type CandidateClaim = {
   candidateId: string;
   claimId: string;
-  text: string;                                   // the single verifiable statement
-  source: { kind: 'criterion' | 'enrichment'; ref: string };  // kind drives the policy
-  websetsReferences: string[];                    // URLs Websets already cited
+  text: string; // the single verifiable statement
+  source: { kind: 'criterion' | 'enrichment'; ref: string }; // kind drives the policy
+  websetsReferences: string[]; // URLs Websets already cited
 };
 ```
 
@@ -311,14 +312,14 @@ Invariants:
 
 ## 5. Tool stack
 
-| Concern | Tool |
-|---|---|
+| Concern             | Tool                                                                                                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Candidate discovery | Exa Websets API via the official `exa-js` SDK (typed; the same client the `websets-mcp-codemode` fork is built on); `websets-client.mts` wraps it — see Q1 |
-| Claim validation | Perplexity `sonar-pro`, structured-output mode, fact-checker thick-search pattern (`specs/fact-checker/design.md` §4–5, `findings-diagnostic-20.md`) |
-| Intake planning | Existing `runPlanSubagent` via `@srcbook/api/headless` `getModel` (role `planner`) |
-| Schemas | Zod, hand-written (per the fact-checker's generate-vs-handwrite finding) |
-| UI | Existing `packages/web` React app + `packages/api` Express/WS server (Section 7) |
-| Secrets | `EXA_API_KEY`, `PERPLEXITY_API_KEY` via the existing `.env` chain; surfaced in the web settings/secrets UI like other keys |
+| Claim validation    | Perplexity `sonar-pro`, structured-output mode, fact-checker thick-search pattern (`specs/fact-checker/design.md` §4–5, `findings-diagnostic-20.md`)       |
+| Intake planning     | Existing `runPlanSubagent` via `@srcbook/api/headless` `getModel` (role `planner`)                                                                         |
+| Schemas             | Zod, hand-written (per the fact-checker's generate-vs-handwrite finding)                                                                                   |
+| UI                  | Existing `packages/web` React app + `packages/api` Express/WS server (Section 7)                                                                           |
+| Secrets             | `EXA_API_KEY`, `PERPLEXITY_API_KEY` via the existing `.env` chain; surfaced in the web settings/secrets UI like other keys                                 |
 
 **Websets access — direct API, not the `websets-mcp-codemode` fork, for the pipeline
 itself** (provisional; flagged as Q1). The preset pipeline is create/poll/page — three
@@ -411,7 +412,7 @@ registry). One binary, two doors; UI and CLI cannot drift.
 
 - `POST /api/recruiter/runs` — Zod-validate `JobSpec` (+ count), write it to a temp
   params file, spawn `glassbook recruit --params … --progress ndjson --run-dir
-  ~/.srcbook/recruiter-runs/<runId>/`, register the child in the `processes` registry,
+~/.srcbook/recruiter-runs/<runId>/`, register the child in the `processes` registry,
   parse stdout NDJSON into an in-memory `RecruiterRunStatus`. Returns `{ runId }`.
 - `GET /api/recruiter/runs/:runId` — current `RecruiterRunStatus`; once the child exits 0,
   includes the parsed `report.json`. Falls back to reading `<runDir>/status.json` +
@@ -534,7 +535,7 @@ Testing (behavior, not implementation; no live providers in unit tests):
 
 ### Open — resolve via spike before/at implementation start
 
-**Q6 — S1: Websets item envelope — largely resolved statically.** Item *content* is
+**Q6 — S1: Websets item envelope — largely resolved statically.** Item _content_ is
 user-contingent (criterion text, enrichment values follow from the creating prompt) and
 stays opaque strings. The **envelope** turned out to be pinned by the exa-js SDK types
 and corroborated by the fork's `lib/projections.ts`: evaluations are
@@ -582,12 +583,12 @@ network) deferred to iteration 2.
   (LinkedIn ToS exposure lands on the user's account; is at-human-pace automated
   validation of already-sourced profiles acceptable in practice?) is a question for the
   pilot recruiter at O&J Partners. Design note for when it lands: direct observation of
-  the primary source counts as *independent* evidence even when Websets cited the same
+  the primary source counts as _independent_ evidence even when Websets cited the same
   URL — independence means independent observation, not a different URL.
 - **Rich spreadsheet interactions** in the results table (sorting, filtering, inline
   editing, column management). V1 ships the table with expandable evidence rows + CSV
   download; the CSV is the contract that counts. (A further-out nice-to-have on record:
-  resurrecting the stripped Srcbook app builder as a UI *generator* over `report.json` /
+  resurrecting the stripped Srcbook app builder as a UI _generator_ over `report.json` /
   the local store — noted, not planned.)
 - **Generalizing the six-section pipeline / extracting a shared runner abstraction.**
   Happens at the third pipeline, not the second.

@@ -8,15 +8,15 @@ Schema used: `{ supported: boolean, summary: string, evidence: [{ url, stance: "
 
 ## Headline metrics
 
-| Metric | Value |
-|---|---|
-| Accuracy on unambiguous claims | **16/16 (100%)** |
-| Stance distribution | 58 supports / 57 refutes |
-| Evidence per claim | min 4, max 8, mean 5.8 |
-| Mean cost / claim | $0.0176 |
-| Total cost (20 claims) | $0.3529 |
+| Metric                            | Value                         |
+| --------------------------------- | ----------------------------- |
+| Accuracy on unambiguous claims    | **16/16 (100%)**              |
+| Stance distribution               | 58 supports / 57 refutes      |
+| Evidence per claim                | min 4, max 8, mean 5.8        |
+| Mean cost / claim                 | $0.0176                       |
+| Total cost (20 claims)            | $0.3529                       |
 | Total wall-clock at concurrency 5 | 22.5 s (mean ~5.6 s per call) |
-| HTTP errors / schema failures | 0 / 20 |
+| HTTP errors / schema failures     | 0 / 20                        |
 
 ## What worked well
 
@@ -32,15 +32,16 @@ Schema used: `{ supported: boolean, summary: string, evidence: [{ url, stance: "
 
 **All four contested/subjective claims returned `supported: false`** despite the model's own summary acknowledging the uncertainty:
 
-| # | Claim | supported | Summary signal |
-|---|---|---|---|
-| 11 | "Coffee is bad for your health" | false | "not supported by the scientific evidence" — actually a *refutation* dressed as ambiguity |
-| 12 | "Breakfast is the most important meal" | false | "not strongly supported by evidence" — Sonar treated weak support as refutation |
-| 15 | "Beethoven's 9th is the greatest piece of classical music ever" | false | "celebrated, influential, and greatest symphon[y]" but no source claimed "ever" — strict reading |
-| 16 | "Italian cuisine is better than French" | false | "subjective and not objectively verifiable" — model explicitly named the problem and still committed to false |
+| #   | Claim                                                           | supported | Summary signal                                                                                                |
+| --- | --------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
+| 11  | "Coffee is bad for your health"                                 | false     | "not supported by the scientific evidence" — actually a _refutation_ dressed as ambiguity                     |
+| 12  | "Breakfast is the most important meal"                          | false     | "not strongly supported by evidence" — Sonar treated weak support as refutation                               |
+| 15  | "Beethoven's 9th is the greatest piece of classical music ever" | false     | "celebrated, influential, and greatest symphon[y]" but no source claimed "ever" — strict reading              |
+| 16  | "Italian cuisine is better than French"                         | false     | "subjective and not objectively verifiable" — model explicitly named the problem and still committed to false |
 
 Two distinct behaviors are mixed here:
-- For #11 and #12, the model is *making a real call* — interpreting "coffee is bad" as a strong claim that the moderate-consumption literature refutes. That's defensible.
+
+- For #11 and #12, the model is _making a real call_ — interpreting "coffee is bad" as a strong claim that the moderate-consumption literature refutes. That's defensible.
 - For #15 and #16, the model committed to false on claims it explicitly identified as subjective. **The schema gave it no way to express "this isn't the kind of claim that resolves to true or false."**
 
 This is the load-bearing finding: **Sonar's structured-output schema needs an explicit channel for inconclusive / non-falsifiable / insufficient-evidence**, or that determination has to happen downstream in the Judge cell.
@@ -56,7 +57,7 @@ The alternative is to extend the Sonar schema itself with an `inconclusive`/`con
 
 ## Implications for the Verdict schema (Section 4 of design.md)
 
-The schema as written handles this correctly — `inconclusive: true` with `verdict: "inconclusive"` and `score: -1` is exactly the bucket #15 and #16 belong in. What needs to be designed is the *transition* from Sonar's two-state output to our three-state verdict. That work lives in the Judge cell.
+The schema as written handles this correctly — `inconclusive: true` with `verdict: "inconclusive"` and `score: -1` is exactly the bucket #15 and #16 belong in. What needs to be designed is the _transition_ from Sonar's two-state output to our three-state verdict. That work lives in the Judge cell.
 
 ## Cost & latency notes
 
@@ -88,15 +89,15 @@ Probe script: `specs/fact-checker/scratch/probe-sonar-confidence.mjs`.
 
 ## Model comparison
 
-| Metric | sonar-pro | sonar-reasoning-pro |
-|---|---|---|
-| Mean cost / claim | **$0.0169** | $0.0186 (+10%) |
-| Latency range | 4–8 s | 11–26 s (~2–3× slower) |
-| Schema compliance | 100% | 100% (needs `<think>` stripping) |
-| Confidence distribution | high:7 / med:1 / IE:2 | high:7 / med:1 / IE:2 (identical) |
-| `supported` agreement on unambiguous | 100% | 100% |
-| `supported` on insufficient_evidence cases | `false` (consistent) | `true` (consistent) |
-| Quality of summaries | strong | slightly more verbose, comparable substance |
+| Metric                                     | sonar-pro             | sonar-reasoning-pro                         |
+| ------------------------------------------ | --------------------- | ------------------------------------------- |
+| Mean cost / claim                          | **$0.0169**           | $0.0186 (+10%)                              |
+| Latency range                              | 4–8 s                 | 11–26 s (~2–3× slower)                      |
+| Schema compliance                          | 100%                  | 100% (needs `<think>` stripping)            |
+| Confidence distribution                    | high:7 / med:1 / IE:2 | high:7 / med:1 / IE:2 (identical)           |
+| `supported` agreement on unambiguous       | 100%                  | 100%                                        |
+| `supported` on insufficient_evidence cases | `false` (consistent)  | `true` (consistent)                         |
+| Quality of summaries                       | strong                | slightly more verbose, comparable substance |
 
 **Verdict: use `sonar-pro` by default.** The reasoning variant pays 10% more and 2-3× latency for no observable quality gain on this task. The schema-compliance overhead of stripping `<think>` blocks is annoying. Keep `sonar-reasoning-pro` as a fallback if specific high-difficulty claim classes show poor accuracy.
 
@@ -121,12 +122,14 @@ That's mostly mechanical. The implication for Q1 is significant — see below.
 Both options shrink:
 
 **Option A (thick search) now looks much more attractive.** Sonar with the extended schema gives us:
+
 - `supported` boolean (reliable when confidence != insufficient_evidence)
 - `confidence` enum (reliable across the board)
 - `evidence[]` with `url`, `stance`, `excerpt` (validated 100% URL overlap with citations in probe 3)
 - Plus side-channel `search_results[]` for additional context if needed
 
 What's left for downstream cells is:
+
 - Mechanical translation of `(supported, confidence)` → `(verdict, score, inconclusive)`
 - Per-evidence weight assignment (Sonar doesn't produce weights)
 - Joining Sonar's evidence excerpts to `search_results[]` to populate full `title` and `snippet` fields
@@ -138,10 +141,11 @@ Most of this is pure code. The only place where a `gpt-5.4-mini` Judge call adds
 ## Disagreements between probe 4 taxonomy and probe 5 confidence
 
 The probe 4 taxonomy labeled C5 (Coffee) and C6 (Breakfast) as "contested." Sonar in probe 5 said:
+
 - C5 Coffee: `confidence: "high"`, `supported: false` — i.e., not contested, the science actually refutes the claim
 - C6 Breakfast: `confidence: "medium"`, `supported: false` — partially contested
 
-These are reasonable distinctions Sonar is making and our taxonomy missed. The diagnostic taxonomy is *our* projection; Sonar's confidence field is *its* assessment. When they disagree, Sonar's judgment is sometimes more accurate. Worth noting that the `confidence` field doesn't track a fixed external standard — it tracks the retrieved evidence as Sonar reads it.
+These are reasonable distinctions Sonar is making and our taxonomy missed. The diagnostic taxonomy is _our_ projection; Sonar's confidence field is _its_ assessment. When they disagree, Sonar's judgment is sometimes more accurate. Worth noting that the `confidence` field doesn't track a fixed external standard — it tracks the retrieved evidence as Sonar reads it.
 
 ## Cost & latency at glassBook scale
 
