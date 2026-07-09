@@ -20,7 +20,7 @@ overlaying stale product files, committing machine state, exposing secrets, or l
   submodule, symlink, or linked worktree.
 - The outer tracked `srcbook/` deletions are not part of the migration. The canonical nested
   checkout contains the current `srcbook/` tree.
-- No tracked nested file refers to the old absolute nested path. Four comments in outer S3 probe
+- No tracked nested file refers to the old absolute nested path. Five comments in outer S3 probe
   scripts refer to `../../../../glassBook/.env` and must become `../../../../.env` after the move.
 
 ## Operating rules
@@ -102,6 +102,12 @@ while retaining every outer dirty, untracked, local, and secret file for rollbac
 **Gate:** all four outer commits are reachable, canonical product files remain at their
 `40142a1` versions, and the diff contains only the expected spec history.
 
+**Execution note (2026-07-09):** the user required live fixtures to stay out of repository
+history. The outer commits were therefore cherry-picked selectively instead of merged. The S3
+commit was recreated without `scratch/fixtures/**`; the original outer refs remain recoverable from
+the 30-day filesystem backup and verified Git bundle, but temporary archive refs were removed from
+the canonical repository so fixture history cannot be pushed accidentally.
+
 ### Phase 4 — Import current authored work
 
 Import from the backup in separate, reviewable commits:
@@ -112,7 +118,7 @@ Import from the backup in separate, reviewable commits:
 4. The populated Loop Library and `scripts/glassbook_loop_lint.py`.
 5. Reconciled repository instructions/harness files that remain useful in the canonical repo.
 
-Update the four S3 probe comments from `../../../../glassBook/.env` to `../../../../.env`.
+Update the five S3 probe comments from `../../../../glassBook/.env` to `../../../../.env`.
 
 Do not import generated state, caches, databases, dependency directories, the duplicate scaffold,
 or ambiguous local tooling without an explicit decision.
@@ -159,7 +165,8 @@ Also verify:
 - `git remote -v` points to `Kastalien-Research/glassBook` for `origin`.
 - Live remote `main` is still the expected base or any drift is reviewed before push.
 - No nested `.git` directory or accidental `glassBook/glassBook` path remains.
-- All four outer commits, the recruiter/fact-checker specs, and the Loop Library are present.
+- Approved content from the four outer commits, the recruiter/fact-checker specs, and the Loop
+  Library are present.
 - No tracked file contains the old absolute nested path or the obsolete relative probe path.
 - No secret or unapproved private fixture is staged.
 - A local app/notebook smoke starts from the flattened root and exercises the affected path.
@@ -167,6 +174,23 @@ Also verify:
 **Gate:** all deterministic checks pass, or failures are documented and classified as
 pre-existing, migration-caused, or environment-only. Do not call the migration complete on local
 file inspection alone.
+
+**Verification result (2026-07-09):** passed under Node `22.22.3` and pnpm `9.12.1`:
+
+- frozen-lockfile install
+- all seven build tasks
+- all eleven lint tasks
+- all six typecheck tasks
+- 51 test files / 341 tests
+- repository-wide Prettier check
+- both Loop Library specs and Python byte-compilation
+- `glassbook --help` and `glassbook recruit --help` smoke
+- root/remote identity, no nested checkout, no reachable live fixtures, and no obsolete path
+  references
+
+Turbo required execution outside the filesystem sandbox for macOS TLS/keychain access, and its
+child tasks required a temporary Corepack PATH shim so every process used the pinned pnpm version.
+No repository workaround was added for either environment constraint.
 
 ### Phase 7 — Review and cleanup
 
@@ -191,23 +215,26 @@ outer dirty state without reconstructing individual files.
 
 ## Acceptance criteria
 
-- [ ] The intended root is the sole canonical Git checkout and matches the Kastalien remote shape.
-- [ ] No nested `glassBook/.git` remains.
-- [ ] Canonical product history through `40142a1` is intact.
-- [ ] Outer spec history and approved authored artifacts are preserved.
-- [ ] Stale outer product files and tracked `srcbook/` deletions are not carried forward.
-- [ ] Loop Library files and lint remain functional at the flattened root.
-- [ ] Secrets, caches, databases, and unapproved private fixtures are not committed.
-- [ ] Full build, lint, typecheck, test, format, loop lint, and local smoke results are recorded.
-- [ ] A complete rollback backup remains until explicit cleanup approval.
+- [x] The intended root is the sole canonical Git checkout and matches the Kastalien remote shape.
+- [x] No nested `glassBook/.git` remains.
+- [x] Canonical product history through `40142a1` is intact.
+- [x] Outer spec history and approved authored artifacts are preserved.
+- [x] Stale outer product files and tracked `srcbook/` deletions are not carried forward.
+- [x] Loop Library files and lint remain functional at the flattened root.
+- [x] Secrets, caches, databases, and unapproved private fixtures are not committed.
+- [x] Full build, lint, typecheck, test, format, loop lint, and local smoke results are recorded.
+- [x] A complete rollback backup remains until explicit cleanup approval.
 
-## Explicit decisions deferred to implementation
+## Resolved implementation decisions
 
-These do not block the reversible physical flatten because the full outer tree remains in backup,
-but they block importing or deleting the affected data:
-
-1. Which `AGENTS.md`/`CLAUDE.md`/`.claude` surface becomes canonical.
-2. Whether recruiter/fact-checker live fixtures are approved for repository history.
-3. Whether `ai_docs`, local agent harnesses, and MCP configuration belong in the repo.
-4. Which local credential file is recreated at the final root.
-5. How long the timestamped backup is retained.
+1. Canonical tracked surface: the live `Kastalien-Research/glassBook` repository. Inner
+   `AGENTS.md`/`CLAUDE.md` remain local-only via `.git/info/exclude`; the outer harness was not
+   imported.
+2. Live recruiter/fact-checker fixtures: excluded from branch and reachable canonical history.
+3. `ai_docs`, outer agent harnesses, MCP configuration, generated state, caches, and the duplicate
+   scaffold: retained only in the backup, not imported.
+4. Credential source: the inner checkout's `.env`, promoted in place without being read or
+   committed. The outer credential files remain isolated in the backup.
+5. Backup retention: keep
+   `glassBook-outer-backup-20260709T151543-retain-until-20260808` through 2026-08-08. Deletion after
+   that date still requires explicit approval.
