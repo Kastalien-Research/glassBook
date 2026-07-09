@@ -1,0 +1,167 @@
+id: recruiter-runbook-factory
+version: v0
+name: Recruiter Runbook Factory
+status: production
+owner: Aleph
+
+goal: >-
+  Given a recruiter workflow brief and source materials, produce an inspectable glassBook notebook/runbook artifact that demonstrates a repeated recruiter pain, verifies the workflow, packages the result for direct send/post/demo, and records reusable learning for future artifacts.
+
+trigger: >-
+  Run this loop when Aleph has a recruiter-facing workflow candidate, such as a sourcing, candidate-screening, market-map, role-calibration, outreach-prioritization, or verification workflow, and wants to turn it into a ship-ready notebook/runbook artifact.
+
+human_inputs:
+  target_customer_or_company: USER_INPUT_REQUIRED
+  intended_user: USER_INPUT_REQUIRED
+  workflow_to_model: USER_INPUT_REQUIRED
+  repeated_pain: USER_INPUT_REQUIRED
+  source_materials: USER_INPUT_REQUIRED
+  desired_artifact_type: notebook_or_runbook
+  existing_template_or_example: USER_INPUT_REQUIRED
+  acceptance_criteria: USER_INPUT_REQUIRED
+  privacy_constraints: USER_INPUT_REQUIRED
+  distribution_target: USER_INPUT_REQUIRED
+  follow_up_ask: USER_INPUT_REQUIRED
+  deadline_or_timebox: USER_INPUT_REQUIRED
+  approval_gates:
+    - approve_use_of_private_source_materials
+    - approve_final_send_or_post_package
+
+machine_inputs:
+  repo_paths:
+    - README.md
+    - docs/
+    - notebooks/
+    - examples/
+    - templates/
+  existing_templates: []
+  test_commands: []
+  prior_run_records:
+    - .glassbook/loop-library/runs/
+  relevant_memory:
+    - .glassbook/loop-library/memory/
+
+roles:
+  - name: planner
+    responsibility: Validate intake, map the recruiter workflow, define the artifact spec, and identify missing human input.
+  - name: builder
+    responsibility: Create or modify the notebook/runbook using existing project conventions and templates.
+  - name: verifier
+    responsibility: Test the artifact from the target recruiter's perspective and produce a verification report.
+  - name: repairer
+    responsibility: Fix only the issues found by verification, preserving scope.
+  - name: packager
+    responsibility: Produce README/demo notes, direct-send copy, public post draft, and explicit follow-up ask.
+  - name: librarian
+    responsibility: Write the run record and propose memory updates for reusable patterns.
+
+steps:
+  - id: 1
+    name: Intake validation
+    actor: planner
+    action: >-
+      Read the intake. Confirm all required human inputs are present. If any required field is missing, stop and produce a blocker report with exact missing fields marked USER_INPUT_REQUIRED.
+    output: intake_status
+  - id: 2
+    name: Workflow mapping
+    actor: planner
+    action: >-
+      Convert the recruiter workflow into a short map: user, job-to-be-done, repeated pain, input data, transformation steps, judgment points, output artifact, and follow-up ask.
+    output: workflow_map
+  - id: 3
+    name: Artifact specification
+    actor: planner
+    action: >-
+      Define the artifact shape using existing glassBook conventions. Specify sections/cells, sample data boundaries, inspectability requirements, and acceptance criteria.
+    output: artifact_spec
+  - id: 4
+    name: Build artifact
+    actor: builder
+    action: >-
+      Create or update the notebook/runbook using the artifact spec. Prefer existing templates and minimal new abstractions. Keep private data out unless explicitly approved.
+    output: draft_artifact
+  - id: 5
+    name: Self-verification
+    actor: verifier
+    action: >-
+      Run normal repo checks where feasible. Walk through the artifact as the target recruiter. Use the runbook verifier checklist. Produce a concrete issue list.
+    output: verification_report
+  - id: 6
+    name: Repair pass
+    actor: repairer
+    action: >-
+      Repair only verifier-identified issues. Do not expand scope. Repeat verification after repairs until checks pass or the repair-cycle limit is reached.
+    output: repaired_artifact
+  - id: 7
+    name: Package for distribution
+    actor: packager
+    action: >-
+      Produce a concise demo note, direct-send message, public post draft, and explicit next ask. Include what changed, why it matters, and how the recipient should respond.
+    output: send_post_demo_package
+  - id: 8
+    name: Record run and learning
+    actor: librarian
+    action: >-
+      Write a run record and propose memory candidates. Do not silently update production loop specs.
+    output: run_record_and_memory_candidates
+
+verification:
+  required_checks:
+    - artifact_runs_or_renders_using_repo_conventions
+    - workflow_is_legible_to_recruiter
+    - repeated_pain_is_specific_and_visible
+    - claims_and_source_steps_are_inspectable
+    - next_ask_is_explicit
+    - no_unapproved_private_or_confidential_data_exposed
+    - send_post_demo_package_exists
+  checklist: .glassbook/loop-library/checklists/runbook-verifier.md
+  report_required: true
+
+stopping_rules:
+  max_repair_cycles: 3
+  stop_on_missing_required_human_input: true
+  stop_on_ambiguous_target_user: true
+  stop_on_unverifiable_source_material: true
+  stop_on_unapproved_private_data_use: true
+  stop_after_failed_verification_at_repair_limit: true
+  blocked_output: blocker_report
+
+outputs:
+  primary_artifact: USER_INPUT_REQUIRED
+  workflow_map: USER_INPUT_REQUIRED
+  artifact_spec: USER_INPUT_REQUIRED
+  verification_report: USER_INPUT_REQUIRED
+  send_post_demo_package: USER_INPUT_REQUIRED
+  run_record: .glassbook/loop-library/runs/USER_INPUT_REQUIRED.md
+  memory_candidates: .glassbook/loop-library/memory/USER_INPUT_REQUIRED.md
+
+metrics:
+  cycle_time_minutes: null
+  repair_cycles_used: null
+  human_interventions_required: null
+  verification_passed: null
+  sent_or_posted: null
+  recipient_feedback_received: null
+  reusable_patterns_extracted: null
+
+memory_updates:
+  candidates:
+    - reusable_recruiter_workflow_primitives
+    - artifact_sections_that_worked
+    - verifier_failures_to_prevent_next_time
+    - send_or_post_language_that_got_response
+    - anti_patterns
+  approval_required: true
+
+failure_modes:
+  - missing_required_human_input
+  - recruiter_pain_too_generic
+  - target_user_unclear
+  - source_material_unverifiable
+  - artifact_overfit_to_one_company_without_reusable_workflow
+  - artifact_does_not_run_or_render
+  - send_package_has_no_specific_ask
+  - privacy_or_confidentiality_leak
+
+escalation: >-
+  Stop and produce a blocker report containing: blocked step, reason, exact missing input, smallest next human decision, and whether the loop should retry, narrow scope, or be killed.

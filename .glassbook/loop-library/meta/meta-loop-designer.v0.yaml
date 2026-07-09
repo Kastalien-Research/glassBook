@@ -1,0 +1,125 @@
+id: meta-loop-designer
+version: v0
+name: Meta Loop Designer
+status: candidate
+owner: Aleph
+
+goal: >-
+  When no existing glassBook loop fits a new situation, propose a new loop or an extension to an existing loop by reusing proven components from the loop library, prior run records, and memory.
+
+trigger: >-
+  Run this when Aleph or Codex identifies a recurring workflow that is not well covered by the current loop library, or when a run record recommends a new loop.
+
+human_inputs:
+  new_situation_description: USER_INPUT_REQUIRED
+  desired_outcome: USER_INPUT_REQUIRED
+  why_existing_loops_do_not_fit: USER_INPUT_REQUIRED
+  target_user_or_operator: USER_INPUT_REQUIRED
+  source_examples: USER_INPUT_REQUIRED
+  acceptance_criteria_for_new_loop: USER_INPUT_REQUIRED
+  approval_to_promote_to_production: USER_INPUT_REQUIRED
+
+machine_inputs:
+  loop_library:
+    - .glassbook/loop-library/loops/
+    - .glassbook/loop-library/meta/
+  run_records:
+    - .glassbook/loop-library/runs/
+  memory:
+    - .glassbook/loop-library/memory/
+  schema:
+    - .glassbook/loop-library/schema/loop-spec.schema.json
+
+roles:
+  - name: librarian
+    responsibility: Read existing loops, run records, and memory.
+  - name: comparator
+    responsibility: Identify closest existing loops and decide whether to extend or create.
+  - name: designer
+    responsibility: Draft the candidate loop spec.
+  - name: verifier
+    responsibility: Validate the candidate against schema, bounded-autonomy rules, and non-duplication.
+  - name: reviewer
+    responsibility: Prepare human approval request and keep candidate status until approved.
+
+steps:
+  - id: 1
+    name: Library scan
+    actor: librarian
+    action: Read current loops, meta loops, recent run records, and reusable memory.
+    output: library_summary
+  - id: 2
+    name: Closest-loop comparison
+    actor: comparator
+    action: Identify closest existing loops and list reusable roles, steps, checks, outputs, stopping rules, and failure modes.
+    output: comparison_report
+  - id: 3
+    name: Extension-or-new decision
+    actor: comparator
+    action: Decide whether to extend an existing loop or propose a new loop. Prefer extension unless the trigger, target user, verification, or outputs materially differ.
+    output: design_decision
+  - id: 4
+    name: Draft candidate loop
+    actor: designer
+    action: Draft a loop spec using the template and required schema fields.
+    output: candidate_loop_spec
+  - id: 5
+    name: Validate candidate
+    actor: verifier
+    action: Validate required fields, stopping rules, human input gates, memory behavior, and non-duplication against existing loops.
+    output: candidate_verification_report
+  - id: 6
+    name: Human approval request
+    actor: reviewer
+    action: Produce a short approval request explaining why the loop should exist, what it reuses, what it changes, and what risk it introduces.
+    output: approval_request
+
+verification:
+  required_checks:
+    - candidate_has_all_required_loop_spec_fields
+    - candidate_has_explicit_human_inputs
+    - candidate_has_hard_stopping_rules
+    - candidate_does_not_duplicate_existing_loop_without_reason
+    - candidate_defines_verification_outputs
+    - candidate_keeps_status_candidate_until_human_approval
+  report_required: true
+
+stopping_rules:
+  stop_on_missing_required_human_input: true
+  stop_on_unclear_difference_from_existing_loops: true
+  stop_before_production_promotion_without_human_approval: true
+  max_design_revisions: 2
+  blocked_output: loop_design_blocker_report
+
+outputs:
+  library_summary: USER_INPUT_REQUIRED
+  comparison_report: USER_INPUT_REQUIRED
+  design_decision: USER_INPUT_REQUIRED
+  candidate_loop_spec: USER_INPUT_REQUIRED
+  candidate_verification_report: USER_INPUT_REQUIRED
+  approval_request: USER_INPUT_REQUIRED
+
+metrics:
+  reused_existing_components_count: null
+  new_fields_introduced_count: null
+  design_revisions_used: null
+  human_approval_status: null
+  later_runs_successful: null
+
+memory_updates:
+  candidates:
+    - useful_loop_components
+    - failed_loop_design_patterns
+    - repeated_situations_not_yet_covered
+  approval_required: true
+
+failure_modes:
+  - vague_new_situation
+  - duplicate_loop_proliferation
+  - loop_without_verification
+  - unbounded_repair_or_design_cycle
+  - premature_production_promotion
+  - overfitting_to_single_event
+
+escalation: >-
+  Produce a loop-design blocker report with the closest existing loop, the unclear distinction, and the smallest human decision needed: extend, create, defer, or kill.
