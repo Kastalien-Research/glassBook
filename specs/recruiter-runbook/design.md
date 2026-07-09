@@ -87,10 +87,10 @@ iteration cheap (Websets runs cost real money and minutes).
 Deterministic. Poll via the `exa-js` client until status `idle` (`paused` fails loudly as
 `WebsetError`), emitting progress events (`found`/`analyzed`) as the search advances.
 Observed wall-clock to idle can exceed 20 minutes, so the default overall timeout is
-generous (45 min) and — since the items list endpoint works while the webset is still
-running — collect **pages items into the local store incrementally during the poll
-loop**, so the status view shows real candidates arriving and a timeout still leaves a
-usable partial store. (Webhooks would deliver the same populate-as-they-arrive effect
+generous (45 min); every poll surfaces `found`/`analyzed` progress to the status view,
+and **a timeout is not an error** — collect still runs afterward (the items list
+endpoint works regardless), so a timed-out run leaves a usable partial store marked as
+partial. (Webhooks would deliver the same populate-as-they-arrive effect
 but require a publicly reachable receiver; a localhost server can't take Exa callbacks
 without tunnel infra — see Out of scope.) Each raw item is Zod-parsed into `CandidateItem`, capturing identity
 properties, per-criterion evaluations **including Websets' reasoning and references**
@@ -129,9 +129,13 @@ hand-written Zod schema, `confidence` enum) with two recruiter-specific adaptati
 1. The prompt names the entity precisely (name + canonical URL + current employer if
    enriched) to fight namesake collisions, and instructs the model to report
    `insufficient_evidence` when it cannot disambiguate the person.
-2. The prompt includes the URLs Websets already cited for this claim and asks for
-   **independent corroboration or contradiction**; a refutation supported only by
-   Websets' own sources cannot drop or correct anything (invariant, Section 4).
+2. Independence is **computed, not prompted** (per S2: person-context-only beat the
+   with-references shape): the validator's evidence URLs are compared against the URLs
+   Websets cited for the claim, and a refutation supported only by Websets' own sources
+   cannot drop or correct anything (invariant, Section 4).
+3. Numeric claims templated with "approximately N" carry an explicit tolerance clause
+   (±1 year for YOE-style claims) — S2 showed Sonar otherwise refutes on ~1-year
+   deltas, which is technically right but wrong for recruiting purposes.
 
 Verdict mapping (the fact-checker translation table, relabeled):
 
@@ -218,7 +222,14 @@ type RunReport = {
   discovered: number;
   candidates: CandidateReport[];   // verified + kept-flagged
   dropped: CandidateReport[];
-  totals: { verified: number; flagged: number; dropped: number; sonarCostUsd: number };
+  websetsRejected: { itemId: string; name: string; url: string; reasoning: string }[];
+  totals: {
+    verified: number;
+    flagged: number;
+    dropped: number;
+    websetsRejected: number;
+    sonarCostUsd: number;
+  };
 };
 
 type CandidateReport = {
@@ -471,6 +482,9 @@ Changed files (small, additive):
   `'WebsetError' | 'ValidationError'`.
 - `packages/glassbook/src/emitter.mts` — new `persistJson(filename, value)`;
   `persistState` becomes a one-line caller of it.
+- `packages/glassbook/src/effect-runtime.mts` — `runResultSection`/`resultSectionEffect`
+  accept any section name (`string`) instead of the closed six-section union; the name
+  is only used in error messages.
 - `packages/glassbook/bin/cli.mts` — new `recruit` subcommand.
 - `packages/api/server/http.mts` — mounts the recruiter routes.
 - `packages/web/src/routes/home.tsx` + `srcbook-cards.tsx` — the Recruiter Utility card;
@@ -536,15 +550,17 @@ default timeout and incremental collect). Remaining spike, reduced to a smoke te
 live ~10-person run to capture a raw fixture for the parsing unit tests and to verify
 the live payload matches exa-js 2.3.0's types. Script + fixture land in
 `specs/recruiter-runbook/scratch/`.
-**Q7 — S2: Sonar calibration on person-claims.** The fact-checker's 16/16 was on
-general-knowledge claims; person-claims are harder (namesake collisions, stale
-profiles) and `unverifiable` is expected to be common. Spike: run
-`validateClaim`-shaped prompts over ~15 claims from S1's real candidates; measure the
-confirmed/refuted/unverifiable distribution and disambiguation behavior. In the
-two-stage v1 this is **calibration, not go/no-go**: an unverifiable-heavy outcome is
-acceptable (flagged cells are the recruiter's worklist), but the measurement tunes
-the validation prompt, tells us what fraction of the table Sonar actually settles,
-and quantifies what a future browser tier would carry.
+**Q7 — S2: Sonar calibration on person-claims — resolved (2026-07-05).** Ran 18 claims
+(15 real from S1 candidates + 3 planted falsehoods) × 3 prompt shapes; see
+`scratch/findings.md`. Person-context anchoring (canonical LinkedIn URL + role/employer/
+location) won decisively: **~87% of real claims settled** (9 confirmed, 4 refuted, 2
+unverifiable), zero planted falsehoods falsely confirmed under any shape, and one
+genuine Websets error caught (criterion `yes` contradicted by Websets' own enrichment).
+Consequences: the shape-C prompt + a numeric-tolerance clause is frozen for
+`perplexity.mts`; no extra confidence gate on drops (medium-confidence refutations were
+correct; the independence downgrade is the sufficient guard — it fired correctly once
+in the sample); pilot coverage expectation ≈ 60% confirmed / 25% refuted-or-corrected /
+15% worklist (n=15, recalibrate after real runs).
 **Q8 — Server-restart recovery for in-flight runs.** V1: finished runs recover from
 disk; an in-flight run orphaned by restart reports failed with its `websetId` for manual
 resume. Automatic re-adoption deferred to iteration 2.
