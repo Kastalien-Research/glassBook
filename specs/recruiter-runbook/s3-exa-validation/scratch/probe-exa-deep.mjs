@@ -5,8 +5,8 @@
 // Evidence URLs come from output.grounding (automatic; docs say do NOT put
 // citation fields in outputSchema).
 //
-//   node --env-file=../../../../glassBook/.env probe-exa-deep.mjs --type deep-reasoning --limit 2
-//   node --env-file=../../../../glassBook/.env probe-exa-deep.mjs --type deep
+//   node --env-file=../../../../.env probe-exa-deep.mjs --type deep-reasoning --limit 2
+//   node --env-file=../../../../.env probe-exa-deep.mjs --type deep
 //
 // Writes fixtures/deep-<type>-results.json (raw output + normalized verdicts).
 import fs from 'node:fs';

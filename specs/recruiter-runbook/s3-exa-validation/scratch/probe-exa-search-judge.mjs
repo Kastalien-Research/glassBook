@@ -4,8 +4,8 @@
 // mirrors the Sonar response schema (stance-tagged evidence included, since
 // unlike deep search there is no automatic grounding here).
 //
-//   node --env-file=../../../../glassBook/.env probe-exa-search-judge.mjs --limit 2
-//   node --env-file=../../../../glassBook/.env probe-exa-search-judge.mjs
+//   node --env-file=../../../../.env probe-exa-search-judge.mjs --limit 2
+//   node --env-file=../../../../.env probe-exa-search-judge.mjs
 //
 // Writes fixtures/search-judge-results.json.
 import fs from 'node:fs';

@@ -5,7 +5,7 @@
 // unverifiable mass is "the profile itself was enough" and (b) the Q1 evidence
 // (enrichment corrections from profile-shaped sources).
 //
-//   node --env-file=../../../../glassBook/.env probe-exa-contents.mjs --limit 2
+//   node --env-file=../../../../.env probe-exa-contents.mjs --limit 2
 //
 // Writes fixtures/contents-judge-results.json.
 import fs from 'node:fs';
