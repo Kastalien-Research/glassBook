@@ -48,7 +48,7 @@ docs/
 
 # Local/live research fixtures
 specs/**/scratch/fixtures/
-specs/**/scratch/*-sample.json
-specs/**/scratch/*-results.json
+specs/**/scratch/*.json
+specs/**/scratch/*.md
 
 vite.config.ts.timestamp-*.mjs
