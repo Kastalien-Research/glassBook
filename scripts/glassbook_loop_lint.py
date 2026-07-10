@@ -66,6 +66,18 @@ def lint_with_yaml(path: pathlib.Path) -> list[str]:
     for field in REQUIRED_FIELDS:
         if field not in data:
             errors.append(f"missing required field: {field}")
+    if "id" in data and not isinstance(data["id"], str):
+        errors.append("field id must be a string")
+    if (
+        "id" in data
+        and isinstance(data["id"], str)
+        and re.fullmatch(r"[a-z0-9][a-z0-9-]*", data["id"]) is None
+    ):
+        errors.append("field id must match ^[a-z0-9][a-z0-9-]*$")
+    if data.get("status") not in {"draft", "candidate", "production", "deprecated"}:
+        errors.append("field status must be one of: draft, candidate, production, deprecated")
+    if "steps" in data and not isinstance(data["steps"], list):
+        errors.append("field steps must be an array")
     return errors
 
 
