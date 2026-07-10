@@ -1,0 +1,89 @@
+id: USER_INPUT_REQUIRED
+version: v0
+name: USER_INPUT_REQUIRED
+status: draft
+owner: Aleph
+
+# What this loop exists to accomplish.
+goal: USER_INPUT_REQUIRED
+
+# When this loop should run.
+trigger: USER_INPUT_REQUIRED
+
+# Human-provided inputs that must be supplied or explicitly marked absent.
+human_inputs:
+  target_customer_or_company: USER_INPUT_REQUIRED
+  intended_user: USER_INPUT_REQUIRED
+  workflow_to_model: USER_INPUT_REQUIRED
+  repeated_pain: USER_INPUT_REQUIRED
+  source_materials: USER_INPUT_REQUIRED
+  desired_artifact_type: USER_INPUT_REQUIRED
+  acceptance_criteria: USER_INPUT_REQUIRED
+  privacy_constraints: USER_INPUT_REQUIRED
+  distribution_target: USER_INPUT_REQUIRED
+  follow_up_ask: USER_INPUT_REQUIRED
+  deadline_or_timebox: USER_INPUT_REQUIRED
+  approval_gates: USER_INPUT_REQUIRED
+
+# Repo-derived or machine-readable inputs.
+machine_inputs:
+  repo_paths: []
+  existing_templates: []
+  test_commands: []
+  prior_run_records: []
+  relevant_memory: []
+
+roles:
+  - name: planner
+    responsibility: USER_INPUT_REQUIRED
+  - name: builder
+    responsibility: USER_INPUT_REQUIRED
+  - name: verifier
+    responsibility: USER_INPUT_REQUIRED
+  - name: repairer
+    responsibility: USER_INPUT_REQUIRED
+  - name: packager
+    responsibility: USER_INPUT_REQUIRED
+  - name: librarian
+    responsibility: USER_INPUT_REQUIRED
+
+steps:
+  - id: 1
+    name: Validate intake
+    actor: planner
+    action: Confirm required human inputs are present; otherwise produce a blocker report.
+    output: intake_status
+
+verification:
+  required_checks: []
+
+stopping_rules:
+  max_repair_cycles: 3
+  stop_on_missing_required_human_input: true
+  stop_on_unverifiable_source_material: true
+  stop_after_failed_verification: true
+
+outputs:
+  primary_artifact: USER_INPUT_REQUIRED
+  verification_report: USER_INPUT_REQUIRED
+  run_record: USER_INPUT_REQUIRED
+
+metrics:
+  cycle_time_minutes: null
+  repair_cycles_used: null
+  human_interventions_required: null
+  verification_passed: null
+  sent_or_posted: null
+
+memory_updates:
+  candidates: []
+  approval_required: true
+
+failure_modes:
+  - missing_required_human_input
+  - ambiguous_target_user
+  - unverifiable_source_material
+  - artifact_does_not_run_or_render
+  - generic_demo_without_repeated_pain
+
+escalation: Produce a blocker report with the smallest concrete human input needed to resume.

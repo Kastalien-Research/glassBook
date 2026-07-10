@@ -46,4 +46,9 @@ srcbook/lib/**/*
 # Docs folder
 docs/
 
+# Local/live research fixtures
+specs/**/scratch/fixtures/
+specs/**/scratch/*.json
+specs/**/scratch/*.md
+
 vite.config.ts.timestamp-*.mjs
