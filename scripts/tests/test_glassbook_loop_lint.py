@@ -53,5 +53,16 @@ class LoopSpecSchemaValidationTest(unittest.TestCase):
         self.assertIn("field steps must be an array", self.lint(data))
 
 
+class LoopSpecPathValidationTest(unittest.TestCase):
+    def test_rejects_missing_path_even_when_another_path_has_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / "loop.yaml").write_text("id: valid-loop\n")
+            missing = root / "metta"
+
+            with self.assertRaisesRegex(ValueError, f"not a YAML file or directory: {missing}"):
+                LINTER.iter_spec_files([str(root), str(missing)])
+
+
 if __name__ == "__main__":
     unittest.main()

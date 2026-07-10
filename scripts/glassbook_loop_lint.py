@@ -48,8 +48,10 @@ def iter_spec_files(paths: Iterable[str]) -> list[pathlib.Path]:
         if path.is_dir():
             files.extend(sorted(path.rglob("*.yaml")))
             files.extend(sorted(path.rglob("*.yml")))
-        elif path.suffix in {".yaml", ".yml"}:
+        elif path.is_file() and path.suffix in {".yaml", ".yml"}:
             files.append(path)
+        else:
+            raise ValueError(f"not a YAML file or directory: {path}")
     return files
 
 
